@@ -1,0 +1,70 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---------- Virtual environments ----------
+.venv/
+venv/
+env/
+ENV/
+
+# ---------- Tooling caches ----------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+*.log
+
+# ---------- Secrets / broker credentials ----------
+# MT5 logins, server names, API keys - never commit these
+.env
+.env.*
+!.env.example
+secrets.py
+credentials.json
+*.pem
+*.key
+config.local.*
+
+# ---------- Generated market data ----------
+# Re-fetchable with scripts/fetch_data.py
+data/cache/*.csv
+data/cache/*.parquet
+data/cache/*.pkl
+
+# ---------- Generated charts ----------
+# Written by scripts/verify_visual.py
+chart_*.html
+*.png
+!docs/**/*.png
+
+# ---------- Runtime execution output ----------
+# Appended every run; local trading record, not source
+execution/audit_log.csv
+execution/*.jsonl
+backtest/results/
+reports/
+
+# ---------- Editors / IDE ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---------- OS ----------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
