@@ -53,12 +53,20 @@ def symbol_report(symbol):
 
 
 def fetch(symbol, timeframe, start, end, cache=True):
-    """Pull OHLCV between two dates. start and end are plain dates in UTC."""
-    tf = TIMEFRAMES[timeframe]
-    utc_from = datetime(start[0], start[1], start[2], tzinfo=timezone.utc)
-    utc_to = datetime(end[0], end[1], end[2], tzinfo=timezone.utc)
+    """
+    Pull OHLCV between two dates. start and end are (year, month, day) in
+    BROKER SERVER time, both ends inclusive.
 
-    rates = mt5.copy_rates_range(symbol, tf, utc_from, utc_to)
+    MT5 matches the requested clock reading directly against its server time
+    bar labels; it does no timezone conversion. tzinfo=UTC is set only so
+    Python does not shift a naive datetime by the PC's local offset (GMT+8)
+    before handing it to MT5. It does not make the request UTC.
+    """
+    tf = TIMEFRAMES[timeframe]
+    server_from = datetime(start[0], start[1], start[2], tzinfo=timezone.utc)
+    server_to = datetime(end[0], end[1], end[2], tzinfo=timezone.utc)
+
+    rates = mt5.copy_rates_range(symbol, tf, server_from, server_to)
     if rates is None or len(rates) == 0:
         raise RuntimeError(f"no data for {symbol} {timeframe}: {mt5.last_error()}")
 

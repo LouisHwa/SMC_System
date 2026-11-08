@@ -1,0 +1,3614 @@
+# Raw data verification and validation report
+
+Written by `data/raw/verification_validation/run_all.py`. Rules: `data/raw/raw_data_verification_steps.md`. Read only: no raw file is changed.
+
+Raw data: the pull of 2026-10-08 21:40:35 +08 (Malaysia time). Every row behind every finding is listed under its check. What the results mean (notes and hand-checks, the points carried forward to the interim stage, the limitations): `data/raw/raw_verification_findings.md`.
+
+## Input files
+
+| file | rows |
+|---|---|
+| `raw/mt5/XAUUSD_M15_20220701_20260930.csv` | 100,526 |
+| `raw/mt5/XAUUSD_H4_20220701_20260930.csv` | 6,580 |
+| `raw/yahoo/DXY_D1_20220701_20260930.csv` | 1,068 |
+| `raw/yahoo/SPX_D1_20220701_20260930.csv` | 1,066 |
+| `raw/yahoo/TNX_D1_20220701_20260930.csv` | 1,066 |
+| `raw/mt5/XAUUSD_symbol_info.json` | 13 |
+| `raw/verification_validation/calendars/tickmill_xauusd_calendar_2022-07_2026-09.csv` | 1,553 |
+| `raw/verification_validation/calendars/GSPC_calendar_2022-07_2026-09.csv` | 1,553 |
+| `raw/verification_validation/calendars/TNX_calendar_2022-07_2026-09.csv` | 1,553 |
+| `raw/verification_validation/calendars/DX-Y.NYB_calendar_2022-07_2026-09.csv` | 1,553 |
+| `raw/verification_validation/calendars/notice_review_xauusd.csv` | 107 |
+| `raw/verification_validation/calendars/notice_review_yahoo.csv` | 264 |
+| `raw/verification_validation/second_source/fred/DGS10.csv` | 1,109 |
+| `raw/verification_validation/second_source/fred/SP500.csv` | 1,109 |
+| `raw/verification_validation/second_source/fred/DEXUSEU.csv` | 1,109 |
+| `raw/verification_validation/second_source/fred/DEXJPUS.csv` | 1,109 |
+| `raw/verification_validation/second_source/fred/DEXUSUK.csv` | 1,109 |
+| `raw/verification_validation/second_source/fred/DEXCAUS.csv` | 1,109 |
+| `raw/verification_validation/second_source/fred/DEXSDUS.csv` | 1,109 |
+| `raw/verification_validation/second_source/fred/DEXSZUS.csv` | 1,109 |
+| `raw/verification_validation/second_source/FXTM_XAUUSD/XAUUSD_M15_20220701_20260930.csv` | 98,302 |
+
+Second-source pull record (FRED, FXTM): `raw/verification_validation/second_source/SOURCES.md`.
+
+## Summary
+
+| ID | Check | Type | Status | Result |
+|---|---|---|---|---|
+| V0 | Clock of each file | Verification | **PASS** | M15: 100,526 timestamps, 0 unreadable, 0 off the 15-minute grid<br>H4: 6,580 timestamps, 0 unreadable, 0 off the 4-hour grid<br>DXY: 1,068 dates, 0 not a plain date<br>SPX: 1,066 dates, 0 not a plain date<br>TNX: 1,066 dates, 0 not a plain date |
+| V1 | Integrity | Verification | **PASS** | M15: 100,526 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells<br>H4: 6,580 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells<br>DXY: 1,068 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells<br>SPX: 1,066 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells<br>TNX: 1,066 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells |
+| V2 | Candle validity | Verification | **WARN** | WARN: M15: 100,526 candles, 0 impossible, 2 flat, 0 not checkable<br>H4: 6,580 candles, 0 impossible, 0 flat, 0 not checkable<br>DXY: 1,068 candles, 0 impossible, 0 flat, 0 not checkable<br>SPX: 1,066 candles, 0 impossible, 0 flat, 0 not checkable<br>WARN: TNX: 1,066 candles, 0 impossible, 7 flat, 0 not checkable |
+| V3 | Coverage | Verification | **WARN** | M15: 2022-07-01 01:00:00 to 2026-09-30 23:45:00, 100,526 rows; covers the window<br>H4: 2022-07-01 00:00:00 to 2026-10-01 00:00:00, 6,580 rows; covers the window<br>WARN: H4: 1 row(s) after 2026-09-30, trim in cleaning<br>DXY: 2022-07-01 to 2026-09-30, 1,068 rows; covers the window<br>SPX: 2022-07-01 to 2026-09-30, 1,066 rows; covers the window<br>TNX: 2022-07-01 to 2026-09-30, 1,066 rows; covers the window |
+| V4b | Official calendars | Validation | **PASS** | XAUUSD calendar: 1,553 days (1,059 OPEN, 444 WEEKEND, 38 EARLY_CLOSE, 12 CLOSED_HOLIDAY), 0 problems<br>SPX calendar: 1,553 days (1,057 OPEN, 444 WEEKEND, 43 CLOSED_HOLIDAY, 9 EARLY_CLOSE), 0 problems<br>TNX calendar: 1,553 days (1,057 OPEN, 444 WEEKEND, 43 CLOSED_HOLIDAY, 9 EARLY_CLOSE), 0 problems<br>DXY calendar: 1,553 days (1,061 OPEN, 444 WEEKEND, 28 HOLIDAY_TRADING, 10 CLOSED_HOLIDAY, 6 EARLY_CLOSE, 3 HOLIDAY_EARLY_CLOSE, 1 MODIFIED_HOURS), 0 problems<br>Gold sources: 50 reviewed, 107 entries, 0 contradict the calendar<br>Cross-market sources: 56 reviewed, 264 entries, 0 contradict the calendars |
+| V4a | Missing candles | Verification | **WARN** | WARN: M15: 100,520 bars scheduled, 100,526 in the window; 1 missing, 7 outside the scheduled hours, 0 on closed days<br>H4: 6,579 bars scheduled, 6,579 in the window; 0 missing, 0 outside the scheduled hours, 0 on closed days<br>WARN: DXY: calendar expects 1,099 rows, file has 1,068; 31 missing, 0 on closed days<br>SPX: calendar expects 1,066 rows, file has 1,066; 0 missing, 0 on closed days<br>TNX: calendar expects 1,066 rows, file has 1,066; 0 missing, 0 on closed days |
+| V5 | M15 and H4 agree | Verification | **WARN** | 6,580 H4 bars, 6,579 with M15 bars behind them: 6,579 match on all five values, 0 do not<br>WARN: 1 H4 bar(s) after the window with no M15 bars (V3 trims them)<br>WARN: 6 slot(s) where the number of M15 bars differs from the calendar (see V4a) |
+| V7 | Columns you cannot trust | Verification | **WARN** | WARN: M15 spread: 0 on 27,674 of 100,526 bars (27.5%); last zero 2026-04-02 01:00. The column is not usable<br>M15 tick volume: 0 on 0 bars<br>M15 tick volume: quarterly median changes by more than x2 0 time(s) (largest x1.88 up, x0.76 down)<br>WARN: H4 spread: 0 on 2,833 of 6,579 bars (43.1%); last zero 2026-04-02 00:00. The column is not usable<br>H4 tick volume: 0 on 0 bars<br>H4 tick volume: quarterly median changes by more than x2 0 time(s) (largest x1.84 up, x0.77 down) |
+| V8 | Dates line up between files | Verification | **WARN** | WARN: DXY: 29 of 1,097 gold trading days have no DXY row; 0 DXY days have no gold bars<br>WARN: SPX: 31 of 1,097 gold trading days have no SPX row; 0 SPX days have no gold bars<br>WARN: TNX: 31 of 1,097 gold trading days have no TNX row; 0 TNX days have no gold bars |
+| V6 | The broker's clock | Validation | **PASS** | 74 trading days with US and European clocks out of step: first bar at 01:00 on 74, elsewhere on 0<br>1,023 other trading days: first bar at 01:00 on 1,023, elsewhere on 0 |
+| V9 | Values make sense | Validation | **PASS** | M15: lowest 1,614.830 on 2022-09-28 10:15:00, highest 5,597.410 on 2026-01-29 01:30:00; bounds 1,000-10,000; 0 outside<br>H4: lowest 1,614.830 on 2022-09-28 08:00:00, highest 5,597.410 on 2026-01-29 00:00:00; bounds 1,000-10,000; 0 outside<br>DXY: lowest 95.550 on 2026-01-27, highest 114.780 on 2022-09-28; bounds 70-130; 0 outside<br>SPX: lowest 3,491.580 on 2022-10-13, highest 7,816.700 on 2026-08-13; bounds 1,000-15,000; 0 outside<br>TNX: lowest 2.525 on 2022-08-02, highest 5.306 on 2026-09-30; bounds 0-10; 0 outside<br>M15: 0 price(s) with more than 2 decimals<br>H4: 0 price(s) with more than 2 decimals<br>symbol_info: digits 2, point 0.01, trade_tick_size 0.01; params.py POINT = 0.01: agree |
+| V9b | Second source check | Validation | **FAIL** | WARN: Gold M15 vs FXTM: 100,526 Tickmill candles; 98,285 matched, 2,241 with no FXTM candle at the same time<br>FAIL: Gold M15 vs FXTM: 97,838 agree (within 0.1%), 425 in the WARN band, 22 beyond it; largest gap 2.505% on 2026-01-29 17:15:00 server<br>SPX vs FRED SP500: 1,066 shared dates; 1,066 agree, 0 in the WARN band, 0 beyond it<br>SPX: 0 close(s) equal to the day before, 0 confirmed stale by FRED SP500<br>WARN: TNX vs FRED DGS10: 1,059 shared dates; 1,058 agree, 1 in the WARN band, 0 beyond it<br>TNX: 13 close(s) equal to the day before, 0 confirmed stale by FRED DGS10<br>WARN: DXY vs DXY rebuilt from FRED: 1,059 shared dates; 1,054 agree, 5 in the WARN band, 0 beyond it<br>WARN: DXY: 17 close(s) equal to the day before, 1 confirmed stale by DXY rebuilt from FRED |
+| V10 | Spikes and opening jumps | Validation | **WARN** | Gold M15 spikes: 348 of 100,434 bars (167 not at a usual release time, 160 at a usual US release time (time match only), 21 first hour after the 01:00 reopen)<br>WARN: Gold M15: 21 spike(s) are an isolated wick, a possible bad price (12 at a usual US release time (time match only), 5 first hour after the 01:00 reopen, 4 not at a usual release time)<br>WARN: Gold M15 opening jumps over 5x: 9; 1 given back by 80% or more on the next candle<br>Gold M15: 1 candle(s) identical to the one before<br>DXY big days: 4; 0 given back by 80% or more the next day<br>SPX big days: 7; 0 given back by 80% or more the next day<br>TNX big days: 2; 0 given back by 80% or more the next day |
+
+## V0. Clock of each file: PASS
+
+Rule: Every timestamp is readable and on its grid; cross-market dates have no time of day
+
+- M15: 100,526 timestamps, 0 unreadable, 0 off the 15-minute grid
+- H4: 6,580 timestamps, 0 unreadable, 0 off the 4-hour grid
+- DXY: 1,068 dates, 0 not a plain date
+- SPX: 1,066 dates, 0 not a plain date
+- TNX: 1,066 dates, 0 not a plain date
+
+**Clock of each file**
+
+| File | Clock | What a time means |
+|---|---|---|
+| Gold M15 and H4 | Broker server time = New York time + 7 hours (GMT+2 in US winter, GMT+3 in US summer) | The moment the candle opens: 10:15 is the candle from 10:15:00 to 10:29:59 |
+| DXY, S&P 500, TNX | New York trading day, date only | The value belongs to that whole trading day; its Close is the price at that market's close |
+
+## V1. Integrity: PASS
+
+Rule: No repeated timestamps, every timestamp later than the one before, no empty cells
+
+- M15: 100,526 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells
+- H4: 6,580 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells
+- DXY: 1,068 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells
+- SPX: 1,066 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells
+- TNX: 1,066 rows, 0 rows share a timestamp, 0 out of order, 0 empty cells
+
+## V2. Candle validity: WARN
+
+Rule: low <= open <= high, low <= close <= high, every price above 0; flat candles (high = low) counted
+
+- WARN: M15: 100,526 candles, 0 impossible, 2 flat, 0 not checkable
+- H4: 6,580 candles, 0 impossible, 0 flat, 0 not checkable
+- DXY: 1,068 candles, 0 impossible, 0 flat, 0 not checkable
+- SPX: 1,066 candles, 0 impossible, 0 flat, 0 not checkable
+- WARN: TNX: 1,066 candles, 0 impossible, 7 flat, 0 not checkable
+
+<details><summary>Rows</summary>
+
+- M15 flat candle: 2024-12-24 21:00:00 price 2616.27
+- M15 flat candle: 2024-12-24 21:15:00 price 2616.27
+- TNX flat candle: 2022-10-10 price 3.888000011444092
+- TNX flat candle: 2022-11-11 price 3.812999963760376
+- TNX flat candle: 2023-10-09 price 4.796999931335449
+- TNX flat candle: 2024-10-14 price 4.0980000495910645
+- TNX flat candle: 2024-11-11 price 4.308000087738037
+- TNX flat candle: 2025-10-13 price 4.051000118255615
+- TNX flat candle: 2025-11-11 price 4.119999885559082
+
+</details>
+
+## V3. Coverage: WARN
+
+Rule: First date on or before 2022-07-01, last date on or after 2026-09-30; rows after the window listed
+
+- M15: 2022-07-01 01:00:00 to 2026-09-30 23:45:00, 100,526 rows; covers the window
+- H4: 2022-07-01 00:00:00 to 2026-10-01 00:00:00, 6,580 rows; covers the window
+- WARN: H4: 1 row(s) after 2026-09-30, trim in cleaning
+- DXY: 2022-07-01 to 2026-09-30, 1,068 rows; covers the window
+- SPX: 2022-07-01 to 2026-09-30, 1,066 rows; covers the window
+- TNX: 2022-07-01 to 2026-09-30, 1,066 rows; covers the window
+
+<details><summary>Rows</summary>
+
+- H4 row after the window: 2026-10-01 00:00:00
+
+</details>
+
+## V4b. Official calendars: PASS
+
+Rule: Each calendar has one row per day on the right clock, every row is consistent, every cited source is reviewed and agrees
+
+- XAUUSD calendar: 1,553 days (1,059 OPEN, 444 WEEKEND, 38 EARLY_CLOSE, 12 CLOSED_HOLIDAY), 0 problems
+- SPX calendar: 1,553 days (1,057 OPEN, 444 WEEKEND, 43 CLOSED_HOLIDAY, 9 EARLY_CLOSE), 0 problems
+- TNX calendar: 1,553 days (1,057 OPEN, 444 WEEKEND, 43 CLOSED_HOLIDAY, 9 EARLY_CLOSE), 0 problems
+- DXY calendar: 1,553 days (1,061 OPEN, 444 WEEKEND, 28 HOLIDAY_TRADING, 10 CLOSED_HOLIDAY, 6 EARLY_CLOSE, 3 HOLIDAY_EARLY_CLOSE, 1 MODIFIED_HOURS), 0 problems
+- Gold sources: 50 reviewed, 107 entries, 0 contradict the calendar
+- Cross-market sources: 56 reviewed, 264 entries, 0 contradict the calendars
+
+## V4a. Missing candles: WARN
+
+Rule: Every bar or trading day the calendar schedules is present, nothing outside the scheduled hours, nothing on closed days
+
+- WARN: M15: 100,520 bars scheduled, 100,526 in the window; 1 missing, 7 outside the scheduled hours, 0 on closed days
+- H4: 6,579 bars scheduled, 6,579 in the window; 0 missing, 0 outside the scheduled hours, 0 on closed days
+- WARN: DXY: calendar expects 1,099 rows, file has 1,068; 31 missing, 0 on closed days
+- SPX: calendar expects 1,066 rows, file has 1,066; 0 missing, 0 on closed days
+- TNX: calendar expects 1,066 rows, file has 1,066; 0 missing, 0 on closed days
+
+<details><summary>Rows</summary>
+
+- M15 missing bar: 2026-09-09 02:00 (Wed OPEN); bar before 01:45, bar after 02:15
+- M15 bar outside the scheduled hours: 2024-01-15 21:30 (Martin Luther King Jr. Day, scheduled close 21:30) O 2054.67 H 2054.67 L 2054.48 C 2054.48, tickvol 2, spread 18 pts
+- M15 bar outside the scheduled hours: 2024-02-19 21:30 (US Presidents' Day, scheduled close 21:30) O 2017.80 H 2017.80 L 2017.66 C 2017.66, tickvol 3, spread 35 pts
+- M15 bar outside the scheduled hours: 2024-12-24 20:45 (Christmas Eve, scheduled close 20:45) O 2616.51 H 2616.51 L 2616.27 C 2616.27, tickvol 5, spread 125 pts
+- M15 bar outside the scheduled hours: 2024-12-24 21:00 (Christmas Eve, scheduled close 20:45) O 2616.27 H 2616.27 L 2616.27 C 2616.27, tickvol 12, spread 164 pts
+- M15 bar outside the scheduled hours: 2024-12-24 21:15 (Christmas Eve, scheduled close 20:45) O 2616.27 H 2616.27 L 2616.27 C 2616.27, tickvol 3, spread 164 pts
+- M15 bar outside the scheduled hours: 2025-12-24 20:45 (Christmas Eve, scheduled close 20:45) O 4479.35 H 4479.35 L 4478.48 C 4478.68, tickvol 5, spread 7 pts
+- M15 bar outside the scheduled hours: 2026-09-07 21:30 (US Labour Day, scheduled close 21:30) O 4406.24 H 4406.36 L 4406.24 C 4406.31, tickvol 14, spread 8 pts
+- DXY missing day: 2022-07-04 Mon HOLIDAY_TRADING Independence Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2022-09-05 Mon HOLIDAY_TRADING Labor Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2022-11-24 Thu HOLIDAY_TRADING Thanksgiving Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2023-01-16 Mon HOLIDAY_TRADING Martin Luther King Jr. Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2023-02-20 Mon HOLIDAY_TRADING Presidents Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2023-04-07 Fri MODIFIED_HOURS Good Friday: calendar expects a row: yes, file has one: no
+- DXY missing day: 2023-05-29 Mon HOLIDAY_TRADING Memorial Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2023-06-19 Mon HOLIDAY_TRADING Juneteenth: calendar expects a row: yes, file has one: no
+- DXY missing day: 2023-07-04 Tue HOLIDAY_TRADING Independence Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2023-09-04 Mon HOLIDAY_TRADING Labor Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2023-11-23 Thu HOLIDAY_TRADING Thanksgiving Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2024-01-15 Mon HOLIDAY_TRADING Martin Luther King Jr. Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2024-02-19 Mon HOLIDAY_TRADING Presidents Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2024-05-27 Mon HOLIDAY_TRADING Memorial Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2024-06-19 Wed HOLIDAY_TRADING Juneteenth: calendar expects a row: yes, file has one: no
+- DXY missing day: 2024-07-04 Thu HOLIDAY_TRADING Independence Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2024-09-02 Mon HOLIDAY_TRADING Labor Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2024-11-28 Thu HOLIDAY_TRADING Thanksgiving Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2025-01-20 Mon HOLIDAY_TRADING Martin Luther King Jr. Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2025-02-17 Mon HOLIDAY_TRADING Presidents Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2025-06-19 Thu HOLIDAY_TRADING Juneteenth: calendar expects a row: yes, file has one: no
+- DXY missing day: 2025-07-04 Fri HOLIDAY_EARLY_CLOSE Independence Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2025-09-01 Mon HOLIDAY_TRADING Labor Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2025-11-27 Thu HOLIDAY_TRADING Thanksgiving Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2026-01-19 Mon HOLIDAY_TRADING Martin Luther King Jr. Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2026-02-16 Mon HOLIDAY_TRADING Presidents Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2026-04-03 Fri HOLIDAY_TRADING Good Friday: calendar expects a row: yes, file has one: no
+- DXY missing day: 2026-05-25 Mon HOLIDAY_EARLY_CLOSE Memorial Day: calendar expects a row: yes, file has one: no
+- DXY missing day: 2026-06-19 Fri HOLIDAY_EARLY_CLOSE Juneteenth: calendar expects a row: yes, file has one: no
+- DXY missing day: 2026-07-03 Fri HOLIDAY_TRADING Independence Day (observed): calendar expects a row: yes, file has one: no
+- DXY missing day: 2026-09-07 Mon HOLIDAY_TRADING Labor Day: calendar expects a row: yes, file has one: no
+
+</details>
+
+## V5. M15 and H4 agree: WARN
+
+Rule: Every H4 bar equals its rebuild from the M15 bars in its slot; no bar without a partner; M15 bars per slot match the calendar
+
+- 6,580 H4 bars, 6,579 with M15 bars behind them: 6,579 match on all five values, 0 do not
+- WARN: 1 H4 bar(s) after the window with no M15 bars (V3 trims them)
+- WARN: 6 slot(s) where the number of M15 bars differs from the calendar (see V4a)
+
+<details><summary>Rows</summary>
+
+- H4 bar with no M15 bars: 2026-10-01 00:00
+- slot with an unscheduled M15 count: 2024-01-15 20:00: scheduled 6, present 7, difference +1; outside the scheduled hours 21:30; H4 equals its rebuild
+- slot with an unscheduled M15 count: 2024-02-19 20:00: scheduled 6, present 7, difference +1; outside the scheduled hours 21:30; H4 equals its rebuild
+- slot with an unscheduled M15 count: 2024-12-24 20:00: scheduled 3, present 6, difference +3; outside the scheduled hours 20:45, 21:00, 21:15; H4 equals its rebuild
+- slot with an unscheduled M15 count: 2025-12-24 20:00: scheduled 3, present 4, difference +1; outside the scheduled hours 20:45; H4 equals its rebuild
+- slot with an unscheduled M15 count: 2026-09-07 20:00: scheduled 6, present 7, difference +1; outside the scheduled hours 21:30; H4 equals its rebuild
+- slot with an unscheduled M15 count: 2026-09-09 00:00: scheduled 12, present 11, difference -1; missing 02:00; H4 equals its rebuild
+
+</details>
+
+## V7. Columns you cannot trust: WARN
+
+Rule: Gold spread never 0; gold tick volume never 0 and steady from quarter to quarter
+
+- WARN: M15 spread: 0 on 27,674 of 100,526 bars (27.5%); last zero 2026-04-02 01:00. The column is not usable
+- M15 tick volume: 0 on 0 bars
+- M15 tick volume: quarterly median changes by more than x2 0 time(s) (largest x1.88 up, x0.76 down)
+- WARN: H4 spread: 0 on 2,833 of 6,579 bars (43.1%); last zero 2026-04-02 00:00. The column is not usable
+- H4 tick volume: 0 on 0 bars
+- H4 tick volume: quarterly median changes by more than x2 0 time(s) (largest x1.84 up, x0.77 down)
+
+<details><summary>Rows</summary>
+
+- M15 spread by quarter: 2022Q3: 0 on 2,922 of 6,052 bars (48.3%)
+- M15 spread by quarter: 2022Q4: 0 on 4,119 of 5,865 bars (70.2%)
+- M15 spread by quarter: 2023Q1: 0 on 3,961 of 5,868 bars (67.5%)
+- M15 spread by quarter: 2023Q2: 0 on 1,676 of 5,868 bars (28.6%)
+- M15 spread by quarter: 2023Q3: 0 on 2,277 of 5,960 bars (38.2%)
+- M15 spread by quarter: 2023Q4: 0 on 4,877 of 5,865 bars (83.2%)
+- M15 spread by quarter: 2024Q1: 0 on 4,678 of 5,778 bars (81.0%)
+- M15 spread by quarter: 2024Q2: 0 on 3,063 of 5,960 bars (51.4%)
+- M15 spread by quarter: 2024Q3: 0 on 4 of 6,052 bars (0.1%)
+- M15 spread by quarter: 2024Q4: 0 on 0 of 5,943 bars (0.0%)
+- M15 spread by quarter: 2025Q1: 0 on 0 of 5,776 bars (0.0%)
+- M15 spread by quarter: 2025Q2: 0 on 33 of 5,868 bars (0.6%)
+- M15 spread by quarter: 2025Q3: 0 on 61 of 6,046 bars (1.0%)
+- M15 spread by quarter: 2025Q4: 0 on 1 of 5,941 bars (0.0%)
+- M15 spread by quarter: 2026Q1: 0 on 1 of 5,776 bars (0.0%)
+- M15 spread by quarter: 2026Q2: 0 on 1 of 5,862 bars (0.0%)
+- M15 spread by quarter: 2026Q3: 0 on 0 of 6,046 bars (0.0%)
+- M15 tick volume median by quarter: 2022Q3: 922
+- M15 tick volume median by quarter: 2022Q4: 1,129 (x1.22)
+- M15 tick volume median by quarter: 2023Q1: 1,164 (x1.03)
+- M15 tick volume median by quarter: 2023Q2: 1,168 (x1.00)
+- M15 tick volume median by quarter: 2023Q3: 882 (x0.76)
+- M15 tick volume median by quarter: 2023Q4: 1,057 (x1.20)
+- M15 tick volume median by quarter: 2024Q1: 1,027 (x0.97)
+- M15 tick volume median by quarter: 2024Q2: 1,618 (x1.58)
+- M15 tick volume median by quarter: 2024Q3: 1,884 (x1.16)
+- M15 tick volume median by quarter: 2024Q4: 2,338 (x1.24)
+- M15 tick volume median by quarter: 2025Q1: 2,015 (x0.86)
+- M15 tick volume median by quarter: 2025Q2: 2,162 (x1.07)
+- M15 tick volume median by quarter: 2025Q3: 1,824 (x0.84)
+- M15 tick volume median by quarter: 2025Q4: 3,426 (x1.88)
+- M15 tick volume median by quarter: 2026Q1: 3,799 (x1.11)
+- M15 tick volume median by quarter: 2026Q2: 3,349 (x0.88)
+- M15 tick volume median by quarter: 2026Q3: 3,049 (x0.91)
+- H4 spread by quarter: 2022Q3: 0 on 378 of 396 bars (95.5%)
+- H4 spread by quarter: 2022Q4: 0 on 381 of 384 bars (99.2%)
+- H4 spread by quarter: 2023Q1: 0 on 377 of 384 bars (98.2%)
+- H4 spread by quarter: 2023Q2: 0 on 292 of 384 bars (76.0%)
+- H4 spread by quarter: 2023Q3: 0 on 323 of 390 bars (82.8%)
+- H4 spread by quarter: 2023Q4: 0 on 384 of 384 bars (100.0%)
+- H4 spread by quarter: 2024Q1: 0 on 378 of 378 bars (100.0%)
+- H4 spread by quarter: 2024Q2: 0 on 259 of 390 bars (66.4%)
+- H4 spread by quarter: 2024Q3: 0 on 3 of 396 bars (0.8%)
+- H4 spread by quarter: 2024Q4: 0 on 0 of 390 bars (0.0%)
+- H4 spread by quarter: 2025Q1: 0 on 0 of 378 bars (0.0%)
+- H4 spread by quarter: 2025Q2: 0 on 22 of 384 bars (5.7%)
+- H4 spread by quarter: 2025Q3: 0 on 33 of 395 bars (8.4%)
+- H4 spread by quarter: 2025Q4: 0 on 1 of 390 bars (0.3%)
+- H4 spread by quarter: 2026Q1: 0 on 1 of 378 bars (0.3%)
+- H4 spread by quarter: 2026Q2: 0 on 1 of 383 bars (0.3%)
+- H4 spread by quarter: 2026Q3: 0 on 0 of 395 bars (0.0%)
+- H4 tick volume median by quarter: 2022Q3: 14,766
+- H4 tick volume median by quarter: 2022Q4: 17,632 (x1.19)
+- H4 tick volume median by quarter: 2023Q1: 19,342 (x1.10)
+- H4 tick volume median by quarter: 2023Q2: 18,336 (x0.95)
+- H4 tick volume median by quarter: 2023Q3: 14,156 (x0.77)
+- H4 tick volume median by quarter: 2023Q4: 16,710 (x1.18)
+- H4 tick volume median by quarter: 2024Q1: 16,084 (x0.96)
+- H4 tick volume median by quarter: 2024Q2: 25,086 (x1.56)
+- H4 tick volume median by quarter: 2024Q3: 31,130 (x1.24)
+- H4 tick volume median by quarter: 2024Q4: 37,961 (x1.22)
+- H4 tick volume median by quarter: 2025Q1: 30,634 (x0.81)
+- H4 tick volume median by quarter: 2025Q2: 35,093 (x1.15)
+- H4 tick volume median by quarter: 2025Q3: 28,668 (x0.82)
+- H4 tick volume median by quarter: 2025Q4: 52,744 (x1.84)
+- H4 tick volume median by quarter: 2026Q1: 57,056 (x1.08)
+- H4 tick volume median by quarter: 2026Q2: 51,845 (x0.91)
+- H4 tick volume median by quarter: 2026Q3: 47,411 (x0.91)
+
+</details>
+
+## V8. Dates line up between files: WARN
+
+Rule: Gold days without a cross-market row and cross-market days without gold are listed
+
+- WARN: DXY: 29 of 1,097 gold trading days have no DXY row; 0 DXY days have no gold bars
+- WARN: SPX: 31 of 1,097 gold trading days have no SPX row; 0 SPX days have no gold bars
+- WARN: TNX: 31 of 1,097 gold trading days have no TNX row; 0 TNX days have no gold bars
+
+<details><summary>Rows</summary>
+
+- gold day with no DXY row: 2022-07-04: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Independence Day
+- gold day with no DXY row: 2022-09-05: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Labor Day
+- gold day with no DXY row: 2022-11-24: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Thanksgiving Day
+- gold day with no DXY row: 2023-01-16: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Martin Luther King Jr. Day
+- gold day with no DXY row: 2023-02-20: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Presidents Day
+- gold day with no DXY row: 2023-05-29: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Memorial Day
+- gold day with no DXY row: 2023-06-19: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Juneteenth
+- gold day with no DXY row: 2023-07-04: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Independence Day
+- gold day with no DXY row: 2023-09-04: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Labor Day
+- gold day with no DXY row: 2023-11-23: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Thanksgiving Day
+- gold day with no DXY row: 2024-01-15: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Martin Luther King Jr. Day
+- gold day with no DXY row: 2024-02-19: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Presidents Day
+- gold day with no DXY row: 2024-05-27: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Memorial Day
+- gold day with no DXY row: 2024-06-19: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Juneteenth
+- gold day with no DXY row: 2024-07-04: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Independence Day
+- gold day with no DXY row: 2024-09-02: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Labor Day
+- gold day with no DXY row: 2024-11-28: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Thanksgiving Day
+- gold day with no DXY row: 2025-01-20: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Martin Luther King Jr. Day
+- gold day with no DXY row: 2025-02-17: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Presidents Day
+- gold day with no DXY row: 2025-06-19: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Juneteenth
+- gold day with no DXY row: 2025-07-04: gold EARLY_CLOSE; DXY HOLIDAY_EARLY_CLOSE Independence Day
+- gold day with no DXY row: 2025-09-01: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Labor Day
+- gold day with no DXY row: 2025-11-27: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Thanksgiving Day
+- gold day with no DXY row: 2026-01-19: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Martin Luther King Jr. Day
+- gold day with no DXY row: 2026-02-16: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Presidents Day
+- gold day with no DXY row: 2026-05-25: gold EARLY_CLOSE; DXY HOLIDAY_EARLY_CLOSE Memorial Day
+- gold day with no DXY row: 2026-06-19: gold EARLY_CLOSE; DXY HOLIDAY_EARLY_CLOSE Juneteenth
+- gold day with no DXY row: 2026-07-03: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Independence Day (observed)
+- gold day with no DXY row: 2026-09-07: gold EARLY_CLOSE; DXY HOLIDAY_TRADING Labor Day
+- gold day with no SPX row: 2022-07-04: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Independence Day
+- gold day with no SPX row: 2022-09-05: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Labor Day
+- gold day with no SPX row: 2022-11-24: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Thanksgiving Day
+- gold day with no SPX row: 2023-01-16: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Martin Luther King Jr. Day
+- gold day with no SPX row: 2023-02-20: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Washington's Birthday
+- gold day with no SPX row: 2023-05-29: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Memorial Day
+- gold day with no SPX row: 2023-06-19: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Juneteenth
+- gold day with no SPX row: 2023-07-04: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Independence Day
+- gold day with no SPX row: 2023-09-04: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Labor Day
+- gold day with no SPX row: 2023-11-23: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Thanksgiving Day
+- gold day with no SPX row: 2024-01-15: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Martin Luther King Jr. Day
+- gold day with no SPX row: 2024-02-19: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Washington's Birthday
+- gold day with no SPX row: 2024-05-27: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Memorial Day
+- gold day with no SPX row: 2024-06-19: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Juneteenth
+- gold day with no SPX row: 2024-07-04: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Independence Day
+- gold day with no SPX row: 2024-09-02: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Labor Day
+- gold day with no SPX row: 2024-11-28: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Thanksgiving Day
+- gold day with no SPX row: 2025-01-09: gold OPEN; SPX CLOSED_HOLIDAY National Day of Mourning (President Carter)
+- gold day with no SPX row: 2025-01-20: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Martin Luther King Jr. Day
+- gold day with no SPX row: 2025-02-17: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Washington's Birthday
+- gold day with no SPX row: 2025-05-26: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Memorial Day
+- gold day with no SPX row: 2025-06-19: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Juneteenth
+- gold day with no SPX row: 2025-07-04: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Independence Day
+- gold day with no SPX row: 2025-09-01: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Labor Day
+- gold day with no SPX row: 2025-11-27: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Thanksgiving Day
+- gold day with no SPX row: 2026-01-19: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Martin Luther King Jr. Day
+- gold day with no SPX row: 2026-02-16: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Washington's Birthday
+- gold day with no SPX row: 2026-05-25: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Memorial Day
+- gold day with no SPX row: 2026-06-19: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Juneteenth
+- gold day with no SPX row: 2026-07-03: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Independence Day (observed)
+- gold day with no SPX row: 2026-09-07: gold EARLY_CLOSE; SPX CLOSED_HOLIDAY Labor Day
+- gold day with no TNX row: 2022-07-04: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Independence Day
+- gold day with no TNX row: 2022-09-05: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Labor Day
+- gold day with no TNX row: 2022-11-24: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Thanksgiving Day
+- gold day with no TNX row: 2023-01-16: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Martin Luther King Jr. Day
+- gold day with no TNX row: 2023-02-20: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Washington's Birthday
+- gold day with no TNX row: 2023-05-29: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Memorial Day
+- gold day with no TNX row: 2023-06-19: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Juneteenth
+- gold day with no TNX row: 2023-07-04: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Independence Day
+- gold day with no TNX row: 2023-09-04: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Labor Day
+- gold day with no TNX row: 2023-11-23: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Thanksgiving Day
+- gold day with no TNX row: 2024-01-15: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Martin Luther King Jr. Day
+- gold day with no TNX row: 2024-02-19: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Washington's Birthday
+- gold day with no TNX row: 2024-05-27: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Memorial Day
+- gold day with no TNX row: 2024-06-19: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Juneteenth
+- gold day with no TNX row: 2024-07-04: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Independence Day
+- gold day with no TNX row: 2024-09-02: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Labor Day
+- gold day with no TNX row: 2024-11-28: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Thanksgiving Day
+- gold day with no TNX row: 2025-01-09: gold OPEN; TNX CLOSED_HOLIDAY National Day of Mourning (President Carter)
+- gold day with no TNX row: 2025-01-20: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Martin Luther King Jr. Day
+- gold day with no TNX row: 2025-02-17: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Washington's Birthday
+- gold day with no TNX row: 2025-05-26: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Memorial Day
+- gold day with no TNX row: 2025-06-19: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Juneteenth
+- gold day with no TNX row: 2025-07-04: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Independence Day
+- gold day with no TNX row: 2025-09-01: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Labor Day
+- gold day with no TNX row: 2025-11-27: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Thanksgiving Day
+- gold day with no TNX row: 2026-01-19: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Martin Luther King Jr. Day
+- gold day with no TNX row: 2026-02-16: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Washington's Birthday
+- gold day with no TNX row: 2026-05-25: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Memorial Day
+- gold day with no TNX row: 2026-06-19: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Juneteenth
+- gold day with no TNX row: 2026-07-03: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Independence Day (observed)
+- gold day with no TNX row: 2026-09-07: gold EARLY_CLOSE; TNX CLOSED_HOLIDAY Labor Day
+
+</details>
+
+## V6. The broker's clock: PASS
+
+Rule: Every trading day opens at 01:00 server (18:00 New York), including the days US and European clocks are out of step
+
+- 74 trading days with US and European clocks out of step: first bar at 01:00 on 74, elsewhere on 0
+- 1,023 other trading days: first bar at 01:00 on 1,023, elsewhere on 0
+
+<details><summary>Rows</summary>
+
+- out-of-step trading day: 2022-10-31 Mon: first bar 01:00
+- out-of-step trading day: 2022-11-01 Tue: first bar 01:00
+- out-of-step trading day: 2022-11-02 Wed: first bar 01:00
+- out-of-step trading day: 2022-11-03 Thu: first bar 01:00
+- out-of-step trading day: 2022-11-04 Fri: first bar 01:00
+- out-of-step trading day: 2023-03-13 Mon: first bar 01:00
+- out-of-step trading day: 2023-03-14 Tue: first bar 01:00
+- out-of-step trading day: 2023-03-15 Wed: first bar 01:00
+- out-of-step trading day: 2023-03-16 Thu: first bar 01:00
+- out-of-step trading day: 2023-03-17 Fri: first bar 01:00
+- out-of-step trading day: 2023-03-20 Mon: first bar 01:00
+- out-of-step trading day: 2023-03-21 Tue: first bar 01:00
+- out-of-step trading day: 2023-03-22 Wed: first bar 01:00
+- out-of-step trading day: 2023-03-23 Thu: first bar 01:00
+- out-of-step trading day: 2023-03-24 Fri: first bar 01:00
+- out-of-step trading day: 2023-10-30 Mon: first bar 01:00
+- out-of-step trading day: 2023-10-31 Tue: first bar 01:00
+- out-of-step trading day: 2023-11-01 Wed: first bar 01:00
+- out-of-step trading day: 2023-11-02 Thu: first bar 01:00
+- out-of-step trading day: 2023-11-03 Fri: first bar 01:00
+- out-of-step trading day: 2024-03-11 Mon: first bar 01:00
+- out-of-step trading day: 2024-03-12 Tue: first bar 01:00
+- out-of-step trading day: 2024-03-13 Wed: first bar 01:00
+- out-of-step trading day: 2024-03-14 Thu: first bar 01:00
+- out-of-step trading day: 2024-03-15 Fri: first bar 01:00
+- out-of-step trading day: 2024-03-18 Mon: first bar 01:00
+- out-of-step trading day: 2024-03-19 Tue: first bar 01:00
+- out-of-step trading day: 2024-03-20 Wed: first bar 01:00
+- out-of-step trading day: 2024-03-21 Thu: first bar 01:00
+- out-of-step trading day: 2024-03-22 Fri: first bar 01:00
+- out-of-step trading day: 2024-03-25 Mon: first bar 01:00
+- out-of-step trading day: 2024-03-26 Tue: first bar 01:00
+- out-of-step trading day: 2024-03-27 Wed: first bar 01:00
+- out-of-step trading day: 2024-03-28 Thu: first bar 01:00
+- out-of-step trading day: 2024-10-28 Mon: first bar 01:00
+- out-of-step trading day: 2024-10-29 Tue: first bar 01:00
+- out-of-step trading day: 2024-10-30 Wed: first bar 01:00
+- out-of-step trading day: 2024-10-31 Thu: first bar 01:00
+- out-of-step trading day: 2024-11-01 Fri: first bar 01:00
+- out-of-step trading day: 2025-03-10 Mon: first bar 01:00
+- out-of-step trading day: 2025-03-11 Tue: first bar 01:00
+- out-of-step trading day: 2025-03-12 Wed: first bar 01:00
+- out-of-step trading day: 2025-03-13 Thu: first bar 01:00
+- out-of-step trading day: 2025-03-14 Fri: first bar 01:00
+- out-of-step trading day: 2025-03-17 Mon: first bar 01:00
+- out-of-step trading day: 2025-03-18 Tue: first bar 01:00
+- out-of-step trading day: 2025-03-19 Wed: first bar 01:00
+- out-of-step trading day: 2025-03-20 Thu: first bar 01:00
+- out-of-step trading day: 2025-03-21 Fri: first bar 01:00
+- out-of-step trading day: 2025-03-24 Mon: first bar 01:00
+- out-of-step trading day: 2025-03-25 Tue: first bar 01:00
+- out-of-step trading day: 2025-03-26 Wed: first bar 01:00
+- out-of-step trading day: 2025-03-27 Thu: first bar 01:00
+- out-of-step trading day: 2025-03-28 Fri: first bar 01:00
+- out-of-step trading day: 2025-10-27 Mon: first bar 01:00
+- out-of-step trading day: 2025-10-28 Tue: first bar 01:00
+- out-of-step trading day: 2025-10-29 Wed: first bar 01:00
+- out-of-step trading day: 2025-10-30 Thu: first bar 01:00
+- out-of-step trading day: 2025-10-31 Fri: first bar 01:00
+- out-of-step trading day: 2026-03-09 Mon: first bar 01:00
+- out-of-step trading day: 2026-03-10 Tue: first bar 01:00
+- out-of-step trading day: 2026-03-11 Wed: first bar 01:00
+- out-of-step trading day: 2026-03-12 Thu: first bar 01:00
+- out-of-step trading day: 2026-03-13 Fri: first bar 01:00
+- out-of-step trading day: 2026-03-16 Mon: first bar 01:00
+- out-of-step trading day: 2026-03-17 Tue: first bar 01:00
+- out-of-step trading day: 2026-03-18 Wed: first bar 01:00
+- out-of-step trading day: 2026-03-19 Thu: first bar 01:00
+- out-of-step trading day: 2026-03-20 Fri: first bar 01:00
+- out-of-step trading day: 2026-03-23 Mon: first bar 01:00
+- out-of-step trading day: 2026-03-24 Tue: first bar 01:00
+- out-of-step trading day: 2026-03-25 Wed: first bar 01:00
+- out-of-step trading day: 2026-03-26 Thu: first bar 01:00
+- out-of-step trading day: 2026-03-27 Fri: first bar 01:00
+
+</details>
+
+## V9. Values make sense: PASS
+
+Rule: Every price inside broad bounds; gold prices to 2 decimals; symbol settings match params.py
+
+- M15: lowest 1,614.830 on 2022-09-28 10:15:00, highest 5,597.410 on 2026-01-29 01:30:00; bounds 1,000-10,000; 0 outside
+- H4: lowest 1,614.830 on 2022-09-28 08:00:00, highest 5,597.410 on 2026-01-29 00:00:00; bounds 1,000-10,000; 0 outside
+- DXY: lowest 95.550 on 2026-01-27, highest 114.780 on 2022-09-28; bounds 70-130; 0 outside
+- SPX: lowest 3,491.580 on 2022-10-13, highest 7,816.700 on 2026-08-13; bounds 1,000-15,000; 0 outside
+- TNX: lowest 2.525 on 2022-08-02, highest 5.306 on 2026-09-30; bounds 0-10; 0 outside
+- M15: 0 price(s) with more than 2 decimals
+- H4: 0 price(s) with more than 2 decimals
+- symbol_info: digits 2, point 0.01, trade_tick_size 0.01; params.py POINT = 0.01: agree
+
+## V9b. Second source check: FAIL
+
+Rule: Every gold M15 candle against FXTM, and every shared date of S&P 500, TNX and DXY against FRED, inside fixed bands; repeated cross-market closes checked for stale values
+
+- WARN: Gold M15 vs FXTM: 100,526 Tickmill candles; 98,285 matched, 2,241 with no FXTM candle at the same time
+- FAIL: Gold M15 vs FXTM: 97,838 agree (within 0.1%), 425 in the WARN band, 22 beyond it; largest gap 2.505% on 2026-01-29 17:15:00 server
+- SPX vs FRED SP500: 1,066 shared dates; 1,066 agree, 0 in the WARN band, 0 beyond it
+- SPX: 0 close(s) equal to the day before, 0 confirmed stale by FRED SP500
+- WARN: TNX vs FRED DGS10: 1,059 shared dates; 1,058 agree, 1 in the WARN band, 0 beyond it
+- TNX: 13 close(s) equal to the day before, 0 confirmed stale by FRED DGS10
+- WARN: DXY vs DXY rebuilt from FRED: 1,059 shared dates; 1,054 agree, 5 in the WARN band, 0 beyond it
+- WARN: DXY: 17 close(s) equal to the day before, 1 confirmed stale by DXY rebuilt from FRED
+
+<details><summary>Rows</summary>
+
+- gold candle with no FXTM candle: 2022-07-01 23:00:00 server: O 1,805.37 H 1,807.11 L 1,805.37 C 1,807.08
+- gold candle with no FXTM candle: 2022-07-01 23:15:00 server: O 1,807.08 H 1,808.10 L 1,806.99 C 1,807.18
+- gold candle with no FXTM candle: 2022-07-01 23:30:00 server: O 1,807.17 H 1,807.58 L 1,806.74 C 1,807.46
+- gold candle with no FXTM candle: 2022-07-01 23:45:00 server: O 1,807.46 H 1,809.10 L 1,807.33 C 1,809.03
+- gold candle with no FXTM candle: 2022-07-05 23:00:00 server: O 1,767.04 H 1,768.16 L 1,767.00 C 1,767.07
+- gold candle with no FXTM candle: 2022-07-05 23:15:00 server: O 1,767.06 H 1,767.55 L 1,765.44 C 1,765.56
+- gold candle with no FXTM candle: 2022-07-05 23:30:00 server: O 1,765.56 H 1,766.29 L 1,765.41 C 1,765.90
+- gold candle with no FXTM candle: 2022-07-05 23:45:00 server: O 1,765.90 H 1,766.20 L 1,765.34 C 1,765.35
+- gold candle with no FXTM candle: 2022-07-06 23:00:00 server: O 1,739.43 H 1,740.54 L 1,739.43 C 1,740.14
+- gold candle with no FXTM candle: 2022-07-06 23:15:00 server: O 1,740.11 H 1,740.23 L 1,739.22 C 1,739.42
+- gold candle with no FXTM candle: 2022-07-06 23:30:00 server: O 1,739.46 H 1,739.46 L 1,738.22 C 1,738.54
+- gold candle with no FXTM candle: 2022-07-06 23:45:00 server: O 1,738.64 H 1,739.38 L 1,738.34 C 1,739.38
+- gold candle with no FXTM candle: 2022-07-07 23:00:00 server: O 1,740.74 H 1,740.89 L 1,740.02 C 1,740.87
+- gold candle with no FXTM candle: 2022-07-07 23:15:00 server: O 1,740.87 H 1,741.04 L 1,740.29 C 1,740.30
+- gold candle with no FXTM candle: 2022-07-07 23:30:00 server: O 1,740.30 H 1,740.42 L 1,740.07 C 1,740.18
+- gold candle with no FXTM candle: 2022-07-07 23:45:00 server: O 1,740.18 H 1,740.41 L 1,739.64 C 1,740.09
+- gold candle with no FXTM candle: 2022-07-08 23:00:00 server: O 1,741.34 H 1,742.33 L 1,741.30 C 1,742.24
+- gold candle with no FXTM candle: 2022-07-08 23:15:00 server: O 1,742.24 H 1,742.24 L 1,741.24 C 1,741.44
+- gold candle with no FXTM candle: 2022-07-08 23:30:00 server: O 1,741.44 H 1,741.77 L 1,741.23 C 1,741.75
+- gold candle with no FXTM candle: 2022-07-08 23:45:00 server: O 1,741.73 H 1,742.58 L 1,741.36 C 1,742.38
+- gold candle with no FXTM candle: 2022-07-11 23:00:00 server: O 1,732.21 H 1,733.55 L 1,732.01 C 1,733.43
+- gold candle with no FXTM candle: 2022-07-11 23:15:00 server: O 1,733.41 H 1,733.58 L 1,733.12 C 1,733.47
+- gold candle with no FXTM candle: 2022-07-11 23:30:00 server: O 1,733.46 H 1,733.74 L 1,733.42 C 1,733.44
+- gold candle with no FXTM candle: 2022-07-11 23:45:00 server: O 1,733.45 H 1,734.04 L 1,733.22 C 1,733.86
+- gold candle with no FXTM candle: 2022-07-12 23:00:00 server: O 1,725.72 H 1,726.02 L 1,724.92 C 1,725.02
+- gold candle with no FXTM candle: 2022-07-12 23:15:00 server: O 1,725.02 H 1,725.65 L 1,724.99 C 1,725.56
+- gold candle with no FXTM candle: 2022-07-12 23:30:00 server: O 1,725.56 H 1,726.24 L 1,725.46 C 1,726.10
+- gold candle with no FXTM candle: 2022-07-12 23:45:00 server: O 1,726.15 H 1,726.45 L 1,725.86 C 1,726.35
+- gold candle with no FXTM candle: 2022-07-13 23:00:00 server: O 1,733.12 H 1,733.45 L 1,731.97 C 1,733.15
+- gold candle with no FXTM candle: 2022-07-13 23:15:00 server: O 1,733.14 H 1,735.34 L 1,732.77 C 1,735.32
+- gold candle with no FXTM candle: 2022-07-13 23:30:00 server: O 1,735.32 H 1,735.41 L 1,733.87 C 1,733.87
+- gold candle with no FXTM candle: 2022-07-13 23:45:00 server: O 1,733.87 H 1,735.69 L 1,733.48 C 1,735.48
+- gold candle with no FXTM candle: 2022-07-14 23:00:00 server: O 1,709.04 H 1,710.20 L 1,708.81 C 1,709.68
+- gold candle with no FXTM candle: 2022-07-14 23:15:00 server: O 1,709.68 H 1,710.50 L 1,709.44 C 1,710.49
+- gold candle with no FXTM candle: 2022-07-14 23:30:00 server: O 1,710.45 H 1,711.21 L 1,710.41 C 1,711.10
+- gold candle with no FXTM candle: 2022-07-14 23:45:00 server: O 1,711.05 H 1,711.11 L 1,709.86 C 1,709.86
+- gold candle with no FXTM candle: 2022-07-15 23:00:00 server: O 1,705.54 H 1,705.89 L 1,704.90 C 1,705.47
+- gold candle with no FXTM candle: 2022-07-15 23:15:00 server: O 1,705.48 H 1,705.82 L 1,705.17 C 1,705.78
+- gold candle with no FXTM candle: 2022-07-15 23:30:00 server: O 1,705.77 H 1,706.52 L 1,705.43 C 1,706.45
+- gold candle with no FXTM candle: 2022-07-15 23:45:00 server: O 1,706.41 H 1,707.34 L 1,706.23 C 1,707.18
+- gold candle with no FXTM candle: 2022-07-18 23:00:00 server: O 1,707.48 H 1,708.86 L 1,706.87 C 1,708.21
+- gold candle with no FXTM candle: 2022-07-18 23:15:00 server: O 1,708.21 H 1,708.89 L 1,707.92 C 1,708.58
+- gold candle with no FXTM candle: 2022-07-18 23:30:00 server: O 1,708.63 H 1,709.20 L 1,708.53 C 1,709.20
+- gold candle with no FXTM candle: 2022-07-18 23:45:00 server: O 1,709.20 H 1,709.37 L 1,708.75 C 1,709.05
+- gold candle with no FXTM candle: 2022-07-19 23:00:00 server: O 1,712.12 H 1,712.20 L 1,711.78 C 1,712.02
+- gold candle with no FXTM candle: 2022-07-19 23:15:00 server: O 1,712.00 H 1,712.02 L 1,711.04 C 1,711.33
+- gold candle with no FXTM candle: 2022-07-19 23:30:00 server: O 1,711.33 H 1,711.85 L 1,711.33 C 1,711.65
+- gold candle with no FXTM candle: 2022-07-19 23:45:00 server: O 1,711.61 H 1,711.73 L 1,711.06 C 1,711.22
+- gold candle with no FXTM candle: 2022-07-20 23:00:00 server: O 1,695.69 H 1,696.18 L 1,692.46 C 1,695.17
+- gold candle with no FXTM candle: 2022-07-20 23:15:00 server: O 1,695.20 H 1,695.69 L 1,694.83 C 1,695.22
+- gold candle with no FXTM candle: 2022-07-20 23:30:00 server: O 1,695.17 H 1,696.44 L 1,695.14 C 1,696.11
+- gold candle with no FXTM candle: 2022-07-20 23:45:00 server: O 1,696.03 H 1,696.98 L 1,696.03 C 1,696.70
+- gold candle with no FXTM candle: 2022-07-21 23:00:00 server: O 1,719.60 H 1,719.98 L 1,718.72 C 1,719.90
+- gold candle with no FXTM candle: 2022-07-21 23:15:00 server: O 1,719.89 H 1,720.23 L 1,719.20 C 1,719.96
+- gold candle with no FXTM candle: 2022-07-21 23:30:00 server: O 1,719.96 H 1,719.98 L 1,719.21 C 1,719.23
+- gold candle with no FXTM candle: 2022-07-21 23:45:00 server: O 1,719.22 H 1,720.32 L 1,718.95 C 1,719.42
+- gold candle with no FXTM candle: 2022-07-22 23:00:00 server: O 1,724.14 H 1,724.60 L 1,723.43 C 1,724.09
+- gold candle with no FXTM candle: 2022-07-22 23:15:00 server: O 1,724.09 H 1,724.78 L 1,723.81 C 1,724.75
+- gold candle with no FXTM candle: 2022-07-22 23:30:00 server: O 1,724.75 H 1,727.04 L 1,724.74 C 1,727.04
+- gold candle with no FXTM candle: 2022-07-22 23:45:00 server: O 1,727.04 H 1,727.58 L 1,726.56 C 1,727.15
+- gold candle with no FXTM candle: 2022-07-25 23:00:00 server: O 1,719.11 H 1,719.83 L 1,718.30 C 1,718.30
+- gold candle with no FXTM candle: 2022-07-25 23:15:00 server: O 1,718.30 H 1,718.80 L 1,718.16 C 1,718.23
+- gold candle with no FXTM candle: 2022-07-25 23:30:00 server: O 1,718.24 H 1,718.97 L 1,718.19 C 1,718.96
+- gold candle with no FXTM candle: 2022-07-25 23:45:00 server: O 1,718.96 H 1,719.85 L 1,718.96 C 1,719.66
+- gold candle with no FXTM candle: 2022-07-26 23:00:00 server: O 1,717.61 H 1,717.71 L 1,717.17 C 1,717.34
+- gold candle with no FXTM candle: 2022-07-26 23:15:00 server: O 1,717.36 H 1,717.52 L 1,717.15 C 1,717.25
+- gold candle with no FXTM candle: 2022-07-26 23:30:00 server: O 1,717.26 H 1,717.45 L 1,717.09 C 1,717.15
+- gold candle with no FXTM candle: 2022-07-26 23:45:00 server: O 1,717.15 H 1,717.39 L 1,716.89 C 1,717.16
+- gold candle with no FXTM candle: 2022-07-27 23:00:00 server: O 1,734.48 H 1,735.89 L 1,733.15 C 1,735.00
+- gold candle with no FXTM candle: 2022-07-27 23:15:00 server: O 1,734.98 H 1,735.89 L 1,733.93 C 1,733.98
+- gold candle with no FXTM candle: 2022-07-27 23:30:00 server: O 1,733.98 H 1,735.37 L 1,733.96 C 1,734.85
+- gold candle with no FXTM candle: 2022-07-27 23:45:00 server: O 1,734.93 H 1,735.55 L 1,734.20 C 1,734.65
+- gold candle with no FXTM candle: 2022-07-28 23:00:00 server: O 1,755.32 H 1,755.83 L 1,754.81 C 1,755.74
+- gold candle with no FXTM candle: 2022-07-28 23:15:00 server: O 1,755.74 H 1,756.98 L 1,755.54 C 1,756.62
+- gold candle with no FXTM candle: 2022-07-28 23:30:00 server: O 1,756.62 H 1,757.11 L 1,756.34 C 1,756.34
+- gold candle with no FXTM candle: 2022-07-28 23:45:00 server: O 1,756.33 H 1,756.70 L 1,756.06 C 1,756.12
+- gold candle with no FXTM candle: 2022-07-29 23:00:00 server: O 1,761.46 H 1,763.59 L 1,761.46 C 1,763.42
+- gold candle with no FXTM candle: 2022-07-29 23:15:00 server: O 1,763.42 H 1,765.45 L 1,763.35 C 1,765.40
+- gold candle with no FXTM candle: 2022-07-29 23:30:00 server: O 1,765.39 H 1,765.94 L 1,765.27 C 1,765.67
+- gold candle with no FXTM candle: 2022-07-29 23:45:00 server: O 1,765.67 H 1,766.33 L 1,765.22 C 1,766.06
+- gold candle with no FXTM candle: 2022-08-01 23:00:00 server: O 1,770.94 H 1,772.16 L 1,770.83 C 1,771.54
+- gold candle with no FXTM candle: 2022-08-01 23:15:00 server: O 1,771.54 H 1,771.92 L 1,771.45 C 1,771.90
+- gold candle with no FXTM candle: 2022-08-01 23:30:00 server: O 1,771.88 H 1,772.22 L 1,771.81 C 1,772.11
+- gold candle with no FXTM candle: 2022-08-01 23:45:00 server: O 1,772.11 H 1,772.56 L 1,771.91 C 1,771.97
+- gold candle with no FXTM candle: 2022-08-02 23:00:00 server: O 1,760.62 H 1,762.85 L 1,760.55 C 1,762.85
+- gold candle with no FXTM candle: 2022-08-02 23:15:00 server: O 1,762.81 H 1,763.24 L 1,761.93 C 1,763.24
+- gold candle with no FXTM candle: 2022-08-02 23:30:00 server: O 1,763.24 H 1,763.52 L 1,762.03 C 1,763.44
+- gold candle with no FXTM candle: 2022-08-02 23:45:00 server: O 1,763.45 H 1,763.62 L 1,760.84 C 1,760.90
+- gold candle with no FXTM candle: 2022-08-03 23:00:00 server: O 1,765.31 H 1,765.74 L 1,764.96 C 1,764.99
+- gold candle with no FXTM candle: 2022-08-03 23:15:00 server: O 1,764.99 H 1,765.58 L 1,764.89 C 1,764.91
+- gold candle with no FXTM candle: 2022-08-03 23:30:00 server: O 1,764.89 H 1,765.39 L 1,764.79 C 1,765.01
+- gold candle with no FXTM candle: 2022-08-03 23:45:00 server: O 1,765.00 H 1,766.06 L 1,764.76 C 1,765.75
+- gold candle with no FXTM candle: 2022-08-04 23:00:00 server: O 1,793.57 H 1,793.68 L 1,792.67 C 1,792.72
+- gold candle with no FXTM candle: 2022-08-04 23:15:00 server: O 1,792.72 H 1,792.74 L 1,790.88 C 1,791.35
+- gold candle with no FXTM candle: 2022-08-04 23:30:00 server: O 1,791.29 H 1,791.72 L 1,790.95 C 1,791.52
+- gold candle with no FXTM candle: 2022-08-04 23:45:00 server: O 1,791.54 H 1,791.60 L 1,790.70 C 1,790.79
+- gold candle with no FXTM candle: 2022-08-05 23:00:00 server: O 1,773.54 H 1,774.69 L 1,773.02 C 1,774.69
+- gold candle with no FXTM candle: 2022-08-05 23:15:00 server: O 1,774.69 H 1,775.24 L 1,774.07 C 1,774.63
+- gold candle with no FXTM candle: 2022-08-05 23:30:00 server: O 1,774.63 H 1,774.91 L 1,774.32 C 1,774.65
+- gold candle with no FXTM candle: 2022-08-05 23:45:00 server: O 1,774.64 H 1,775.70 L 1,773.75 C 1,775.23
+- gold candle with no FXTM candle: 2022-08-08 23:00:00 server: O 1,788.55 H 1,789.55 L 1,788.40 C 1,789.52
+- gold candle with no FXTM candle: 2022-08-08 23:15:00 server: O 1,789.52 H 1,789.52 L 1,788.50 C 1,788.70
+- gold candle with no FXTM candle: 2022-08-08 23:30:00 server: O 1,788.71 H 1,788.82 L 1,788.22 C 1,788.81
+- gold candle with no FXTM candle: 2022-08-08 23:45:00 server: O 1,788.81 H 1,789.53 L 1,788.42 C 1,789.39
+- gold candle with no FXTM candle: 2022-08-09 23:00:00 server: O 1,793.98 H 1,794.69 L 1,793.98 C 1,794.48
+- gold candle with no FXTM candle: 2022-08-09 23:15:00 server: O 1,794.50 H 1,794.98 L 1,794.47 C 1,794.82
+- gold candle with no FXTM candle: 2022-08-09 23:30:00 server: O 1,794.80 H 1,794.82 L 1,794.29 C 1,794.35
+- gold candle with no FXTM candle: 2022-08-09 23:45:00 server: O 1,794.34 H 1,794.62 L 1,793.53 C 1,794.60
+- gold candle with no FXTM candle: 2022-08-10 23:00:00 server: O 1,790.25 H 1,791.82 L 1,789.93 C 1,791.24
+- gold candle with no FXTM candle: 2022-08-10 23:15:00 server: O 1,791.05 H 1,791.67 L 1,791.05 C 1,791.67
+- gold candle with no FXTM candle: 2022-08-10 23:30:00 server: O 1,791.67 H 1,791.94 L 1,790.99 C 1,791.30
+- gold candle with no FXTM candle: 2022-08-10 23:45:00 server: O 1,791.30 H 1,792.27 L 1,791.13 C 1,792.16
+- gold candle with no FXTM candle: 2022-08-11 23:00:00 server: O 1,785.64 H 1,787.01 L 1,785.56 C 1,786.75
+- gold candle with no FXTM candle: 2022-08-11 23:15:00 server: O 1,786.75 H 1,787.96 L 1,786.68 C 1,787.82
+- gold candle with no FXTM candle: 2022-08-11 23:30:00 server: O 1,787.82 H 1,789.32 L 1,787.77 C 1,789.12
+- gold candle with no FXTM candle: 2022-08-11 23:45:00 server: O 1,789.12 H 1,790.20 L 1,788.90 C 1,789.42
+- gold candle with no FXTM candle: 2022-08-12 23:00:00 server: O 1,801.47 H 1,801.47 L 1,800.42 C 1,800.50
+- gold candle with no FXTM candle: 2022-08-12 23:15:00 server: O 1,800.47 H 1,800.53 L 1,800.24 C 1,800.43
+- gold candle with no FXTM candle: 2022-08-12 23:30:00 server: O 1,800.42 H 1,801.02 L 1,800.34 C 1,800.90
+- gold candle with no FXTM candle: 2022-08-12 23:45:00 server: O 1,800.90 H 1,802.03 L 1,800.51 C 1,801.53
+- gold candle with no FXTM candle: 2022-08-15 23:00:00 server: O 1,778.95 H 1,780.42 L 1,778.88 C 1,779.66
+- gold candle with no FXTM candle: 2022-08-15 23:15:00 server: O 1,779.66 H 1,779.66 L 1,779.06 C 1,779.14
+- gold candle with no FXTM candle: 2022-08-15 23:30:00 server: O 1,779.14 H 1,779.23 L 1,778.82 C 1,778.96
+- gold candle with no FXTM candle: 2022-08-15 23:45:00 server: O 1,778.97 H 1,779.29 L 1,778.57 C 1,779.22
+- gold candle with no FXTM candle: 2022-08-16 23:00:00 server: O 1,775.79 H 1,775.93 L 1,775.46 C 1,775.86
+- gold candle with no FXTM candle: 2022-08-16 23:15:00 server: O 1,775.85 H 1,775.94 L 1,775.47 C 1,775.71
+- gold candle with no FXTM candle: 2022-08-16 23:30:00 server: O 1,775.71 H 1,775.71 L 1,775.12 C 1,775.44
+- gold candle with no FXTM candle: 2022-08-16 23:45:00 server: O 1,775.44 H 1,775.92 L 1,775.03 C 1,775.78
+- gold candle with no FXTM candle: 2022-08-17 23:00:00 server: O 1,764.52 H 1,765.01 L 1,764.12 C 1,764.96
+- gold candle with no FXTM candle: 2022-08-17 23:15:00 server: O 1,764.96 H 1,765.31 L 1,763.47 C 1,763.58
+- gold candle with no FXTM candle: 2022-08-17 23:30:00 server: O 1,763.56 H 1,763.82 L 1,761.97 C 1,762.92
+- gold candle with no FXTM candle: 2022-08-17 23:45:00 server: O 1,762.93 H 1,763.10 L 1,762.16 C 1,762.35
+- gold candle with no FXTM candle: 2022-08-18 23:00:00 server: O 1,759.58 H 1,759.67 L 1,758.78 C 1,759.50
+- gold candle with no FXTM candle: 2022-08-18 23:15:00 server: O 1,759.50 H 1,759.57 L 1,759.06 C 1,759.12
+- gold candle with no FXTM candle: 2022-08-18 23:30:00 server: O 1,759.16 H 1,759.22 L 1,758.75 C 1,759.13
+- gold candle with no FXTM candle: 2022-08-18 23:45:00 server: O 1,759.14 H 1,759.17 L 1,758.27 C 1,758.33
+- gold candle with no FXTM candle: 2022-08-19 23:00:00 server: O 1,746.51 H 1,747.19 L 1,746.26 C 1,747.07
+- gold candle with no FXTM candle: 2022-08-19 23:15:00 server: O 1,747.06 H 1,747.45 L 1,746.72 C 1,746.78
+- gold candle with no FXTM candle: 2022-08-19 23:30:00 server: O 1,746.79 H 1,747.55 L 1,746.76 C 1,747.46
+- gold candle with no FXTM candle: 2022-08-19 23:45:00 server: O 1,747.40 H 1,747.49 L 1,746.35 C 1,747.18
+- gold candle with no FXTM candle: 2022-08-22 23:00:00 server: O 1,734.94 H 1,735.38 L 1,734.61 C 1,734.61
+- gold candle with no FXTM candle: 2022-08-22 23:15:00 server: O 1,734.61 H 1,735.77 L 1,734.39 C 1,735.77
+- gold candle with no FXTM candle: 2022-08-22 23:30:00 server: O 1,735.77 H 1,735.87 L 1,734.77 C 1,734.91
+- gold candle with no FXTM candle: 2022-08-22 23:45:00 server: O 1,734.90 H 1,736.03 L 1,734.69 C 1,735.99
+- gold candle with no FXTM candle: 2022-08-23 23:00:00 server: O 1,747.20 H 1,747.73 L 1,746.93 C 1,747.70
+- gold candle with no FXTM candle: 2022-08-23 23:15:00 server: O 1,747.68 H 1,747.76 L 1,747.42 C 1,747.69
+- gold candle with no FXTM candle: 2022-08-23 23:30:00 server: O 1,747.69 H 1,747.80 L 1,747.57 C 1,747.57
+- gold candle with no FXTM candle: 2022-08-23 23:45:00 server: O 1,747.57 H 1,748.50 L 1,747.47 C 1,748.05
+- gold candle with no FXTM candle: 2022-08-24 23:00:00 server: O 1,752.06 H 1,752.75 L 1,751.81 C 1,752.14
+- gold candle with no FXTM candle: 2022-08-24 23:15:00 server: O 1,752.14 H 1,752.34 L 1,751.92 C 1,752.13
+- gold candle with no FXTM candle: 2022-08-24 23:30:00 server: O 1,752.15 H 1,752.46 L 1,751.44 C 1,751.53
+- gold candle with no FXTM candle: 2022-08-24 23:45:00 server: O 1,751.52 H 1,752.51 L 1,751.40 C 1,751.65
+- gold candle with no FXTM candle: 2022-08-25 23:00:00 server: O 1,757.35 H 1,757.88 L 1,757.12 C 1,757.65
+- gold candle with no FXTM candle: 2022-08-25 23:15:00 server: O 1,757.65 H 1,757.85 L 1,757.38 C 1,757.58
+- gold candle with no FXTM candle: 2022-08-25 23:30:00 server: O 1,757.56 H 1,757.87 L 1,757.55 C 1,757.85
+- gold candle with no FXTM candle: 2022-08-25 23:45:00 server: O 1,757.85 H 1,758.50 L 1,757.82 C 1,758.27
+- gold candle with no FXTM candle: 2022-08-26 23:00:00 server: O 1,736.88 H 1,737.89 L 1,736.88 C 1,737.61
+- gold candle with no FXTM candle: 2022-08-26 23:15:00 server: O 1,737.61 H 1,737.92 L 1,736.59 C 1,737.92
+- gold candle with no FXTM candle: 2022-08-26 23:30:00 server: O 1,737.92 H 1,738.71 L 1,737.80 C 1,738.51
+- gold candle with no FXTM candle: 2022-08-26 23:45:00 server: O 1,738.51 H 1,738.83 L 1,737.86 C 1,738.03
+- gold candle with no FXTM candle: 2022-08-29 23:00:00 server: O 1,737.77 H 1,737.81 L 1,737.15 C 1,737.54
+- gold candle with no FXTM candle: 2022-08-29 23:15:00 server: O 1,737.54 H 1,737.78 L 1,737.39 C 1,737.60
+- gold candle with no FXTM candle: 2022-08-29 23:30:00 server: O 1,737.60 H 1,737.94 L 1,737.01 C 1,737.02
+- gold candle with no FXTM candle: 2022-08-29 23:45:00 server: O 1,737.02 H 1,737.87 L 1,737.02 C 1,737.67
+- gold candle with no FXTM candle: 2022-08-30 23:00:00 server: O 1,723.15 H 1,724.23 L 1,723.07 C 1,724.21
+- gold candle with no FXTM candle: 2022-08-30 23:15:00 server: O 1,724.21 H 1,724.35 L 1,723.62 C 1,723.85
+- gold candle with no FXTM candle: 2022-08-30 23:30:00 server: O 1,723.84 H 1,724.48 L 1,723.84 C 1,724.20
+- gold candle with no FXTM candle: 2022-08-30 23:45:00 server: O 1,724.20 H 1,724.50 L 1,724.00 C 1,724.39
+- gold candle with no FXTM candle: 2022-08-31 23:00:00 server: O 1,710.15 H 1,711.05 L 1,709.57 C 1,710.94
+- gold candle with no FXTM candle: 2022-08-31 23:15:00 server: O 1,710.93 H 1,711.14 L 1,710.29 C 1,710.55
+- gold candle with no FXTM candle: 2022-08-31 23:30:00 server: O 1,710.55 H 1,711.19 L 1,710.28 C 1,710.64
+- gold candle with no FXTM candle: 2022-08-31 23:45:00 server: O 1,710.68 H 1,710.83 L 1,710.41 C 1,710.71
+- gold candle with no FXTM candle: 2022-09-01 23:00:00 server: O 1,694.71 H 1,695.14 L 1,694.32 C 1,695.14
+- gold candle with no FXTM candle: 2022-09-01 23:15:00 server: O 1,695.14 H 1,695.46 L 1,695.02 C 1,695.02
+- gold candle with no FXTM candle: 2022-09-01 23:30:00 server: O 1,695.02 H 1,696.49 L 1,695.02 C 1,696.30
+- gold candle with no FXTM candle: 2022-09-01 23:45:00 server: O 1,696.26 H 1,697.37 L 1,696.17 C 1,697.23
+- gold candle with no FXTM candle: 2022-09-02 23:00:00 server: O 1,709.57 H 1,710.33 L 1,709.45 C 1,709.47
+- gold candle with no FXTM candle: 2022-09-02 23:15:00 server: O 1,709.47 H 1,710.42 L 1,709.27 C 1,710.24
+- gold candle with no FXTM candle: 2022-09-02 23:30:00 server: O 1,710.25 H 1,711.81 L 1,710.06 C 1,711.64
+- gold candle with no FXTM candle: 2022-09-02 23:45:00 server: O 1,711.65 H 1,712.70 L 1,711.37 C 1,712.70
+- gold candle with no FXTM candle: 2022-09-06 23:00:00 server: O 1,700.10 H 1,700.81 L 1,700.04 C 1,700.35
+- gold candle with no FXTM candle: 2022-09-06 23:15:00 server: O 1,700.35 H 1,701.12 L 1,700.35 C 1,700.96
+- gold candle with no FXTM candle: 2022-09-06 23:30:00 server: O 1,700.96 H 1,701.33 L 1,700.76 C 1,701.33
+- gold candle with no FXTM candle: 2022-09-06 23:45:00 server: O 1,701.33 H 1,701.75 L 1,701.17 C 1,701.67
+- gold candle with no FXTM candle: 2022-09-07 23:00:00 server: O 1,717.23 H 1,717.31 L 1,716.41 C 1,716.68
+- gold candle with no FXTM candle: 2022-09-07 23:15:00 server: O 1,716.68 H 1,717.63 L 1,716.54 C 1,717.44
+- gold candle with no FXTM candle: 2022-09-07 23:30:00 server: O 1,717.49 H 1,718.90 L 1,717.45 C 1,718.76
+- gold candle with no FXTM candle: 2022-09-07 23:45:00 server: O 1,718.75 H 1,719.39 L 1,718.26 C 1,719.02
+- gold candle with no FXTM candle: 2022-09-08 23:00:00 server: O 1,706.76 H 1,708.06 L 1,706.76 C 1,707.72
+- gold candle with no FXTM candle: 2022-09-08 23:15:00 server: O 1,707.73 H 1,709.20 L 1,707.66 C 1,708.43
+- gold candle with no FXTM candle: 2022-09-08 23:30:00 server: O 1,708.43 H 1,708.48 L 1,708.11 C 1,708.40
+- gold candle with no FXTM candle: 2022-09-08 23:45:00 server: O 1,708.40 H 1,708.98 L 1,708.30 C 1,708.66
+- gold candle with no FXTM candle: 2022-09-09 23:00:00 server: O 1,715.68 H 1,716.11 L 1,715.49 C 1,715.90
+- gold candle with no FXTM candle: 2022-09-09 23:15:00 server: O 1,715.90 H 1,715.98 L 1,715.38 C 1,715.97
+- gold candle with no FXTM candle: 2022-09-09 23:30:00 server: O 1,715.97 H 1,716.23 L 1,715.78 C 1,716.10
+- gold candle with no FXTM candle: 2022-09-09 23:45:00 server: O 1,716.08 H 1,717.88 L 1,715.91 C 1,716.88
+- gold candle with no FXTM candle: 2022-09-12 23:00:00 server: O 1,724.48 H 1,726.20 L 1,724.44 C 1,725.76
+- gold candle with no FXTM candle: 2022-09-12 23:15:00 server: O 1,725.77 H 1,725.83 L 1,724.87 C 1,724.91
+- gold candle with no FXTM candle: 2022-09-12 23:30:00 server: O 1,724.91 H 1,725.11 L 1,724.82 C 1,725.09
+- gold candle with no FXTM candle: 2022-09-12 23:45:00 server: O 1,725.09 H 1,725.18 L 1,724.50 C 1,724.50
+- gold candle with no FXTM candle: 2022-09-13 23:00:00 server: O 1,702.37 H 1,703.30 L 1,702.18 C 1,703.01
+- gold candle with no FXTM candle: 2022-09-13 23:15:00 server: O 1,703.01 H 1,703.12 L 1,701.54 C 1,701.54
+- gold candle with no FXTM candle: 2022-09-13 23:30:00 server: O 1,701.54 H 1,702.66 L 1,701.54 C 1,702.60
+- gold candle with no FXTM candle: 2022-09-13 23:45:00 server: O 1,702.60 H 1,702.73 L 1,701.99 C 1,702.01
+- gold candle with no FXTM candle: 2022-09-14 23:00:00 server: O 1,695.62 H 1,696.30 L 1,695.35 C 1,695.81
+- gold candle with no FXTM candle: 2022-09-14 23:15:00 server: O 1,695.87 H 1,697.22 L 1,695.85 C 1,697.22
+- gold candle with no FXTM candle: 2022-09-14 23:30:00 server: O 1,697.22 H 1,697.28 L 1,696.54 C 1,696.76
+- gold candle with no FXTM candle: 2022-09-14 23:45:00 server: O 1,696.74 H 1,697.37 L 1,696.56 C 1,697.28
+- gold candle with no FXTM candle: 2022-09-15 23:00:00 server: O 1,663.86 H 1,665.09 L 1,663.39 C 1,665.01
+- gold candle with no FXTM candle: 2022-09-15 23:15:00 server: O 1,665.01 H 1,665.23 L 1,664.42 C 1,665.00
+- gold candle with no FXTM candle: 2022-09-15 23:30:00 server: O 1,665.00 H 1,665.04 L 1,663.76 C 1,663.88
+- gold candle with no FXTM candle: 2022-09-15 23:45:00 server: O 1,663.90 H 1,664.68 L 1,663.65 C 1,664.40
+- gold candle with no FXTM candle: 2022-09-16 23:00:00 server: O 1,673.17 H 1,674.54 L 1,673.08 C 1,674.40
+- gold candle with no FXTM candle: 2022-09-16 23:15:00 server: O 1,674.39 H 1,675.17 L 1,674.06 C 1,675.15
+- gold candle with no FXTM candle: 2022-09-16 23:30:00 server: O 1,675.21 H 1,675.24 L 1,674.76 C 1,674.84
+- gold candle with no FXTM candle: 2022-09-16 23:45:00 server: O 1,674.85 H 1,676.25 L 1,673.64 C 1,674.83
+- gold candle with no FXTM candle: 2022-09-19 23:00:00 server: O 1,674.55 H 1,675.10 L 1,674.21 C 1,674.94
+- gold candle with no FXTM candle: 2022-09-19 23:15:00 server: O 1,674.94 H 1,675.87 L 1,674.86 C 1,675.54
+- gold candle with no FXTM candle: 2022-09-19 23:30:00 server: O 1,675.54 H 1,675.70 L 1,675.33 C 1,675.64
+- gold candle with no FXTM candle: 2022-09-19 23:45:00 server: O 1,675.64 H 1,675.95 L 1,675.37 C 1,675.49
+- gold candle with no FXTM candle: 2022-09-20 23:00:00 server: O 1,665.01 H 1,665.61 L 1,664.97 C 1,665.20
+- gold candle with no FXTM candle: 2022-09-20 23:15:00 server: O 1,665.20 H 1,665.26 L 1,664.51 C 1,664.60
+- gold candle with no FXTM candle: 2022-09-20 23:30:00 server: O 1,664.60 H 1,664.98 L 1,664.16 C 1,664.43
+- gold candle with no FXTM candle: 2022-09-20 23:45:00 server: O 1,664.43 H 1,664.99 L 1,664.33 C 1,664.85
+- gold candle with no FXTM candle: 2022-09-21 23:00:00 server: O 1,672.51 H 1,674.77 L 1,672.17 C 1,673.87
+- gold candle with no FXTM candle: 2022-09-21 23:15:00 server: O 1,673.87 H 1,674.07 L 1,673.42 C 1,674.06
+- gold candle with no FXTM candle: 2022-09-21 23:30:00 server: O 1,674.06 H 1,674.06 L 1,673.55 C 1,673.60
+- gold candle with no FXTM candle: 2022-09-21 23:45:00 server: O 1,673.60 H 1,674.69 L 1,673.59 C 1,673.62
+- gold candle with no FXTM candle: 2022-09-22 23:00:00 server: O 1,671.85 H 1,672.49 L 1,671.55 C 1,671.74
+- gold candle with no FXTM candle: 2022-09-22 23:15:00 server: O 1,671.75 H 1,671.93 L 1,671.17 C 1,671.35
+- gold candle with no FXTM candle: 2022-09-22 23:30:00 server: O 1,671.35 H 1,671.69 L 1,671.21 C 1,671.38
+- gold candle with no FXTM candle: 2022-09-22 23:45:00 server: O 1,671.38 H 1,671.71 L 1,671.24 C 1,671.24
+- gold candle with no FXTM candle: 2022-09-23 23:00:00 server: O 1,643.08 H 1,644.38 L 1,643.03 C 1,644.03
+- gold candle with no FXTM candle: 2022-09-23 23:15:00 server: O 1,644.03 H 1,644.62 L 1,643.37 C 1,644.05
+- gold candle with no FXTM candle: 2022-09-23 23:30:00 server: O 1,644.06 H 1,644.40 L 1,643.35 C 1,643.76
+- gold candle with no FXTM candle: 2022-09-23 23:45:00 server: O 1,643.76 H 1,645.13 L 1,643.65 C 1,644.78
+- gold candle with no FXTM candle: 2022-09-26 23:00:00 server: O 1,624.29 H 1,624.52 L 1,623.81 C 1,624.02
+- gold candle with no FXTM candle: 2022-09-26 23:15:00 server: O 1,624.00 H 1,624.11 L 1,621.93 C 1,622.43
+- gold candle with no FXTM candle: 2022-09-26 23:30:00 server: O 1,622.43 H 1,622.43 L 1,621.17 C 1,621.93
+- gold candle with no FXTM candle: 2022-09-26 23:45:00 server: O 1,621.93 H 1,624.15 L 1,621.63 C 1,623.57
+- gold candle with no FXTM candle: 2022-09-27 23:00:00 server: O 1,627.32 H 1,628.53 L 1,627.32 C 1,628.02
+- gold candle with no FXTM candle: 2022-09-27 23:15:00 server: O 1,628.05 H 1,629.38 L 1,628.00 C 1,629.38
+- gold candle with no FXTM candle: 2022-09-27 23:30:00 server: O 1,629.34 H 1,629.34 L 1,628.50 C 1,628.74
+- gold candle with no FXTM candle: 2022-09-27 23:45:00 server: O 1,628.78 H 1,629.66 L 1,628.71 C 1,629.14
+- gold candle with no FXTM candle: 2022-09-28 23:00:00 server: O 1,660.67 H 1,660.75 L 1,659.17 C 1,659.69
+- gold candle with no FXTM candle: 2022-09-28 23:15:00 server: O 1,659.68 H 1,659.68 L 1,658.86 C 1,658.90
+- gold candle with no FXTM candle: 2022-09-28 23:30:00 server: O 1,658.90 H 1,660.18 L 1,658.86 C 1,660.13
+- gold candle with no FXTM candle: 2022-09-28 23:45:00 server: O 1,660.13 H 1,660.22 L 1,659.49 C 1,659.70
+- gold candle with no FXTM candle: 2022-09-29 23:00:00 server: O 1,661.11 H 1,661.11 L 1,660.21 C 1,660.43
+- gold candle with no FXTM candle: 2022-09-29 23:15:00 server: O 1,660.45 H 1,660.60 L 1,659.82 C 1,660.02
+- gold candle with no FXTM candle: 2022-09-29 23:30:00 server: O 1,660.02 H 1,660.66 L 1,659.61 C 1,659.94
+- gold candle with no FXTM candle: 2022-09-29 23:45:00 server: O 1,659.94 H 1,660.68 L 1,659.93 C 1,660.68
+- gold candle with no FXTM candle: 2022-09-30 23:00:00 server: O 1,661.75 H 1,662.09 L 1,661.27 C 1,662.04
+- gold candle with no FXTM candle: 2022-09-30 23:15:00 server: O 1,662.04 H 1,662.46 L 1,661.99 C 1,662.29
+- gold candle with no FXTM candle: 2022-09-30 23:30:00 server: O 1,662.28 H 1,662.47 L 1,661.66 C 1,662.08
+- gold candle with no FXTM candle: 2022-09-30 23:45:00 server: O 1,662.03 H 1,662.23 L 1,660.43 C 1,660.93
+- gold candle with no FXTM candle: 2022-10-03 23:00:00 server: O 1,700.66 H 1,701.20 L 1,699.98 C 1,700.24
+- gold candle with no FXTM candle: 2022-10-03 23:15:00 server: O 1,700.24 H 1,700.26 L 1,699.59 C 1,699.86
+- gold candle with no FXTM candle: 2022-10-03 23:30:00 server: O 1,699.91 H 1,700.02 L 1,698.67 C 1,698.86
+- gold candle with no FXTM candle: 2022-10-03 23:45:00 server: O 1,698.91 H 1,699.85 L 1,698.50 C 1,699.73
+- gold candle with no FXTM candle: 2022-10-04 23:00:00 server: O 1,724.83 H 1,725.88 L 1,724.83 C 1,725.25
+- gold candle with no FXTM candle: 2022-10-04 23:15:00 server: O 1,725.25 H 1,726.32 L 1,724.88 C 1,725.69
+- gold candle with no FXTM candle: 2022-10-04 23:30:00 server: O 1,725.68 H 1,726.22 L 1,725.28 C 1,726.04
+- gold candle with no FXTM candle: 2022-10-04 23:45:00 server: O 1,726.04 H 1,726.44 L 1,725.59 C 1,726.44
+- gold candle with no FXTM candle: 2022-10-05 23:00:00 server: O 1,716.29 H 1,717.82 L 1,716.16 C 1,717.15
+- gold candle with no FXTM candle: 2022-10-05 23:15:00 server: O 1,717.14 H 1,717.48 L 1,716.19 C 1,716.35
+- gold candle with no FXTM candle: 2022-10-05 23:30:00 server: O 1,716.35 H 1,716.41 L 1,715.65 C 1,715.90
+- gold candle with no FXTM candle: 2022-10-05 23:45:00 server: O 1,715.90 H 1,716.68 L 1,715.90 C 1,716.34
+- gold candle with no FXTM candle: 2022-10-06 23:00:00 server: O 1,714.40 H 1,714.64 L 1,713.24 C 1,713.26
+- gold candle with no FXTM candle: 2022-10-06 23:15:00 server: O 1,713.26 H 1,714.11 L 1,713.23 C 1,713.94
+- gold candle with no FXTM candle: 2022-10-06 23:30:00 server: O 1,713.94 H 1,714.05 L 1,712.60 C 1,712.91
+- gold candle with no FXTM candle: 2022-10-06 23:45:00 server: O 1,712.90 H 1,713.24 L 1,712.49 C 1,712.62
+- gold candle with no FXTM candle: 2022-10-07 23:00:00 server: O 1,695.62 H 1,695.94 L 1,694.75 C 1,695.47
+- gold candle with no FXTM candle: 2022-10-07 23:15:00 server: O 1,695.47 H 1,695.86 L 1,694.91 C 1,695.02
+- gold candle with no FXTM candle: 2022-10-07 23:30:00 server: O 1,695.03 H 1,695.25 L 1,694.49 C 1,695.23
+- gold candle with no FXTM candle: 2022-10-07 23:45:00 server: O 1,695.23 H 1,695.44 L 1,694.26 C 1,694.84
+- gold candle with no FXTM candle: 2022-10-10 23:00:00 server: O 1,669.05 H 1,669.28 L 1,667.66 C 1,668.09
+- gold candle with no FXTM candle: 2022-10-10 23:15:00 server: O 1,668.10 H 1,668.22 L 1,667.67 C 1,667.85
+- gold candle with no FXTM candle: 2022-10-10 23:30:00 server: O 1,667.85 H 1,668.30 L 1,667.49 C 1,668.01
+- gold candle with no FXTM candle: 2022-10-10 23:45:00 server: O 1,668.02 H 1,668.43 L 1,667.72 C 1,668.28
+- gold candle with no FXTM candle: 2022-10-11 23:00:00 server: O 1,666.42 H 1,666.95 L 1,665.88 C 1,666.47
+- gold candle with no FXTM candle: 2022-10-11 23:15:00 server: O 1,666.48 H 1,667.47 L 1,666.26 C 1,666.27
+- gold candle with no FXTM candle: 2022-10-11 23:30:00 server: O 1,666.26 H 1,666.76 L 1,665.96 C 1,666.33
+- gold candle with no FXTM candle: 2022-10-11 23:45:00 server: O 1,666.35 H 1,666.67 L 1,665.97 C 1,666.00
+- gold candle with no FXTM candle: 2022-10-12 23:00:00 server: O 1,675.17 H 1,675.63 L 1,673.83 C 1,674.34
+- gold candle with no FXTM candle: 2022-10-12 23:15:00 server: O 1,674.34 H 1,674.77 L 1,673.09 C 1,673.14
+- gold candle with no FXTM candle: 2022-10-12 23:30:00 server: O 1,673.13 H 1,673.15 L 1,672.59 C 1,672.71
+- gold candle with no FXTM candle: 2022-10-12 23:45:00 server: O 1,672.70 H 1,673.19 L 1,672.69 C 1,673.17
+- gold candle with no FXTM candle: 2022-10-13 23:00:00 server: O 1,663.95 H 1,664.49 L 1,663.33 C 1,664.41
+- gold candle with no FXTM candle: 2022-10-13 23:15:00 server: O 1,664.41 H 1,666.27 L 1,664.38 C 1,666.12
+- gold candle with no FXTM candle: 2022-10-13 23:30:00 server: O 1,666.12 H 1,666.61 L 1,665.87 C 1,666.24
+- gold candle with no FXTM candle: 2022-10-13 23:45:00 server: O 1,666.17 H 1,666.29 L 1,665.70 C 1,666.01
+- gold candle with no FXTM candle: 2022-10-14 23:00:00 server: O 1,643.00 H 1,643.77 L 1,642.70 C 1,643.20
+- gold candle with no FXTM candle: 2022-10-14 23:15:00 server: O 1,643.17 H 1,643.78 L 1,642.84 C 1,643.15
+- gold candle with no FXTM candle: 2022-10-14 23:30:00 server: O 1,643.16 H 1,643.72 L 1,643.01 C 1,643.32
+- gold candle with no FXTM candle: 2022-10-14 23:45:00 server: O 1,643.31 H 1,644.65 L 1,643.03 C 1,644.29
+- gold candle with no FXTM candle: 2022-10-17 23:00:00 server: O 1,647.93 H 1,649.05 L 1,647.72 C 1,649.05
+- gold candle with no FXTM candle: 2022-10-17 23:15:00 server: O 1,648.98 H 1,650.66 L 1,648.84 C 1,650.46
+- gold candle with no FXTM candle: 2022-10-17 23:30:00 server: O 1,650.46 H 1,650.67 L 1,649.60 C 1,650.27
+- gold candle with no FXTM candle: 2022-10-17 23:45:00 server: O 1,650.27 H 1,650.86 L 1,650.25 C 1,650.68
+- gold candle with no FXTM candle: 2022-10-18 23:00:00 server: O 1,651.45 H 1,651.57 L 1,650.76 C 1,651.29
+- gold candle with no FXTM candle: 2022-10-18 23:15:00 server: O 1,651.29 H 1,652.00 L 1,651.21 C 1,651.81
+- gold candle with no FXTM candle: 2022-10-18 23:30:00 server: O 1,651.81 H 1,652.14 L 1,651.33 C 1,651.94
+- gold candle with no FXTM candle: 2022-10-18 23:45:00 server: O 1,651.94 H 1,652.13 L 1,651.26 C 1,651.57
+- gold candle with no FXTM candle: 2022-10-19 23:00:00 server: O 1,629.50 H 1,629.52 L 1,628.73 C 1,628.89
+- gold candle with no FXTM candle: 2022-10-19 23:15:00 server: O 1,628.89 H 1,629.31 L 1,628.83 C 1,629.01
+- gold candle with no FXTM candle: 2022-10-19 23:30:00 server: O 1,629.01 H 1,629.31 L 1,628.60 C 1,629.01
+- gold candle with no FXTM candle: 2022-10-19 23:45:00 server: O 1,629.01 H 1,629.18 L 1,628.77 C 1,629.06
+- gold candle with no FXTM candle: 2022-10-20 23:00:00 server: O 1,626.93 H 1,627.46 L 1,626.48 C 1,627.36
+- gold candle with no FXTM candle: 2022-10-20 23:15:00 server: O 1,627.36 H 1,628.02 L 1,626.88 C 1,628.00
+- gold candle with no FXTM candle: 2022-10-20 23:30:00 server: O 1,628.00 H 1,628.13 L 1,627.39 C 1,628.10
+- gold candle with no FXTM candle: 2022-10-20 23:45:00 server: O 1,628.10 H 1,628.30 L 1,627.47 C 1,627.84
+- gold candle with no FXTM candle: 2022-10-21 23:00:00 server: O 1,655.20 H 1,655.68 L 1,654.06 C 1,654.89
+- gold candle with no FXTM candle: 2022-10-21 23:15:00 server: O 1,654.90 H 1,655.52 L 1,654.45 C 1,654.52
+- gold candle with no FXTM candle: 2022-10-21 23:30:00 server: O 1,654.54 H 1,656.85 L 1,654.35 C 1,656.06
+- gold candle with no FXTM candle: 2022-10-21 23:45:00 server: O 1,656.06 H 1,657.77 L 1,655.93 C 1,657.27
+- gold candle with no FXTM candle: 2022-10-24 23:00:00 server: O 1,650.37 H 1,650.37 L 1,649.16 C 1,649.16
+- gold candle with no FXTM candle: 2022-10-24 23:15:00 server: O 1,649.16 H 1,649.44 L 1,648.95 C 1,649.36
+- gold candle with no FXTM candle: 2022-10-24 23:30:00 server: O 1,649.37 H 1,649.93 L 1,649.13 C 1,649.93
+- gold candle with no FXTM candle: 2022-10-24 23:45:00 server: O 1,649.93 H 1,650.14 L 1,649.42 C 1,649.56
+- gold candle with no FXTM candle: 2022-10-25 23:00:00 server: O 1,653.95 H 1,653.95 L 1,653.07 C 1,653.52
+- gold candle with no FXTM candle: 2022-10-25 23:15:00 server: O 1,653.50 H 1,653.78 L 1,652.73 C 1,652.89
+- gold candle with no FXTM candle: 2022-10-25 23:30:00 server: O 1,652.89 H 1,653.08 L 1,652.53 C 1,652.91
+- gold candle with no FXTM candle: 2022-10-25 23:45:00 server: O 1,652.92 H 1,653.37 L 1,652.83 C 1,652.83
+- gold candle with no FXTM candle: 2022-10-26 23:00:00 server: O 1,664.72 H 1,665.25 L 1,664.49 C 1,664.58
+- gold candle with no FXTM candle: 2022-10-26 23:15:00 server: O 1,664.58 H 1,664.71 L 1,663.59 C 1,663.88
+- gold candle with no FXTM candle: 2022-10-26 23:30:00 server: O 1,663.88 H 1,663.94 L 1,663.29 C 1,663.92
+- gold candle with no FXTM candle: 2022-10-26 23:45:00 server: O 1,663.92 H 1,665.30 L 1,663.91 C 1,665.24
+- gold candle with no FXTM candle: 2022-10-27 23:00:00 server: O 1,662.37 H 1,662.66 L 1,661.60 C 1,661.92
+- gold candle with no FXTM candle: 2022-10-27 23:15:00 server: O 1,661.92 H 1,661.94 L 1,661.08 C 1,661.88
+- gold candle with no FXTM candle: 2022-10-27 23:30:00 server: O 1,661.90 H 1,663.46 L 1,661.04 C 1,661.50
+- gold candle with no FXTM candle: 2022-10-27 23:45:00 server: O 1,661.49 H 1,663.31 L 1,661.06 C 1,663.24
+- gold candle with no FXTM candle: 2022-10-28 23:00:00 server: O 1,645.10 H 1,645.10 L 1,643.81 C 1,644.21
+- gold candle with no FXTM candle: 2022-10-28 23:15:00 server: O 1,644.21 H 1,644.40 L 1,643.85 C 1,643.96
+- gold candle with no FXTM candle: 2022-10-28 23:30:00 server: O 1,643.97 H 1,645.17 L 1,643.95 C 1,645.11
+- gold candle with no FXTM candle: 2022-10-28 23:45:00 server: O 1,645.11 H 1,645.63 L 1,644.05 C 1,644.69
+- gold candle with no FXTM candle: 2022-10-31 01:00:00 server: O 1,643.36 H 1,644.50 L 1,641.41 C 1,643.30
+- gold candle with no FXTM candle: 2022-11-07 23:00:00 server: O 1,674.36 H 1,675.25 L 1,674.29 C 1,675.06
+- gold candle with no FXTM candle: 2022-11-07 23:15:00 server: O 1,675.06 H 1,675.22 L 1,674.47 C 1,674.67
+- gold candle with no FXTM candle: 2022-11-07 23:30:00 server: O 1,674.67 H 1,674.69 L 1,674.47 C 1,674.58
+- gold candle with no FXTM candle: 2022-11-07 23:45:00 server: O 1,674.59 H 1,675.42 L 1,674.58 C 1,675.38
+- gold candle with no FXTM candle: 2022-11-08 23:00:00 server: O 1,712.07 H 1,712.22 L 1,711.48 C 1,712.15
+- gold candle with no FXTM candle: 2022-11-08 23:15:00 server: O 1,712.15 H 1,713.26 L 1,712.13 C 1,712.63
+- gold candle with no FXTM candle: 2022-11-08 23:30:00 server: O 1,712.63 H 1,712.68 L 1,711.97 C 1,712.59
+- gold candle with no FXTM candle: 2022-11-08 23:45:00 server: O 1,712.57 H 1,712.62 L 1,712.06 C 1,712.26
+- gold candle with no FXTM candle: 2022-11-09 23:00:00 server: O 1,704.56 H 1,706.18 L 1,704.56 C 1,705.12
+- gold candle with no FXTM candle: 2022-11-09 23:15:00 server: O 1,705.12 H 1,705.61 L 1,704.67 C 1,705.17
+- gold candle with no FXTM candle: 2022-11-09 23:30:00 server: O 1,705.18 H 1,706.08 L 1,705.16 C 1,706.03
+- gold candle with no FXTM candle: 2022-11-09 23:45:00 server: O 1,706.02 H 1,707.13 L 1,705.92 C 1,706.59
+- gold candle with no FXTM candle: 2022-11-10 23:00:00 server: O 1,755.68 H 1,757.19 L 1,754.59 C 1,756.04
+- gold candle with no FXTM candle: 2022-11-10 23:15:00 server: O 1,756.04 H 1,756.87 L 1,754.37 C 1,756.42
+- gold candle with no FXTM candle: 2022-11-10 23:30:00 server: O 1,756.42 H 1,756.42 L 1,754.32 C 1,754.33
+- gold candle with no FXTM candle: 2022-11-10 23:45:00 server: O 1,754.32 H 1,755.75 L 1,754.08 C 1,755.59
+- gold candle with no FXTM candle: 2022-11-11 23:00:00 server: O 1,767.83 H 1,767.90 L 1,766.40 C 1,766.81
+- gold candle with no FXTM candle: 2022-11-11 23:15:00 server: O 1,766.80 H 1,768.44 L 1,766.80 C 1,767.40
+- gold candle with no FXTM candle: 2022-11-11 23:30:00 server: O 1,767.40 H 1,772.63 L 1,767.00 C 1,770.55
+- gold candle with no FXTM candle: 2022-11-11 23:45:00 server: O 1,770.55 H 1,771.18 L 1,769.37 C 1,770.08
+- gold candle with no FXTM candle: 2022-11-14 23:00:00 server: O 1,772.12 H 1,772.48 L 1,771.07 C 1,771.19
+- gold candle with no FXTM candle: 2022-11-14 23:15:00 server: O 1,771.19 H 1,771.34 L 1,771.06 C 1,771.24
+- gold candle with no FXTM candle: 2022-11-14 23:30:00 server: O 1,771.24 H 1,772.04 L 1,771.22 C 1,771.86
+- gold candle with no FXTM candle: 2022-11-14 23:45:00 server: O 1,771.86 H 1,772.08 L 1,771.39 C 1,771.46
+- gold candle with no FXTM candle: 2022-11-15 23:00:00 server: O 1,778.36 H 1,779.72 L 1,777.93 C 1,778.54
+- gold candle with no FXTM candle: 2022-11-15 23:15:00 server: O 1,778.54 H 1,779.06 L 1,778.19 C 1,778.42
+- gold candle with no FXTM candle: 2022-11-15 23:30:00 server: O 1,778.42 H 1,778.92 L 1,777.80 C 1,777.91
+- gold candle with no FXTM candle: 2022-11-15 23:45:00 server: O 1,777.91 H 1,778.75 L 1,777.87 C 1,778.63
+- gold candle with no FXTM candle: 2022-11-16 23:00:00 server: O 1,774.29 H 1,774.76 L 1,773.84 C 1,774.68
+- gold candle with no FXTM candle: 2022-11-16 23:15:00 server: O 1,774.68 H 1,774.71 L 1,774.06 C 1,774.34
+- gold candle with no FXTM candle: 2022-11-16 23:30:00 server: O 1,774.31 H 1,774.42 L 1,773.45 C 1,773.73
+- gold candle with no FXTM candle: 2022-11-16 23:45:00 server: O 1,773.73 H 1,773.98 L 1,773.46 C 1,773.66
+- gold candle with no FXTM candle: 2022-11-17 23:00:00 server: O 1,760.99 H 1,761.23 L 1,760.69 C 1,760.99
+- gold candle with no FXTM candle: 2022-11-17 23:15:00 server: O 1,760.99 H 1,761.08 L 1,760.42 C 1,760.85
+- gold candle with no FXTM candle: 2022-11-17 23:30:00 server: O 1,760.85 H 1,761.06 L 1,760.82 C 1,760.95
+- gold candle with no FXTM candle: 2022-11-17 23:45:00 server: O 1,760.95 H 1,761.03 L 1,760.40 C 1,760.54
+- gold candle with no FXTM candle: 2022-11-18 23:00:00 server: O 1,748.65 H 1,749.12 L 1,748.49 C 1,749.04
+- gold candle with no FXTM candle: 2022-11-18 23:15:00 server: O 1,749.04 H 1,750.08 L 1,749.04 C 1,749.85
+- gold candle with no FXTM candle: 2022-11-18 23:30:00 server: O 1,749.88 H 1,750.15 L 1,749.60 C 1,749.71
+- gold candle with no FXTM candle: 2022-11-18 23:45:00 server: O 1,749.62 H 1,751.02 L 1,749.48 C 1,750.93
+- gold candle with no FXTM candle: 2022-11-21 23:00:00 server: O 1,739.25 H 1,739.26 L 1,738.69 C 1,738.90
+- gold candle with no FXTM candle: 2022-11-21 23:15:00 server: O 1,738.90 H 1,739.38 L 1,738.79 C 1,739.24
+- gold candle with no FXTM candle: 2022-11-21 23:30:00 server: O 1,739.24 H 1,739.34 L 1,738.05 C 1,738.19
+- gold candle with no FXTM candle: 2022-11-21 23:45:00 server: O 1,738.15 H 1,738.71 L 1,738.14 C 1,738.32
+- gold candle with no FXTM candle: 2022-11-22 23:00:00 server: O 1,740.27 H 1,740.50 L 1,739.57 C 1,740.35
+- gold candle with no FXTM candle: 2022-11-22 23:15:00 server: O 1,740.35 H 1,740.55 L 1,739.82 C 1,740.38
+- gold candle with no FXTM candle: 2022-11-22 23:30:00 server: O 1,740.39 H 1,740.56 L 1,740.09 C 1,740.14
+- gold candle with no FXTM candle: 2022-11-22 23:45:00 server: O 1,740.17 H 1,740.30 L 1,739.84 C 1,739.93
+- gold candle with no FXTM candle: 2022-11-23 23:00:00 server: O 1,751.23 H 1,751.25 L 1,749.78 C 1,750.34
+- gold candle with no FXTM candle: 2022-11-23 23:15:00 server: O 1,750.35 H 1,750.48 L 1,749.64 C 1,749.66
+- gold candle with no FXTM candle: 2022-11-23 23:30:00 server: O 1,749.66 H 1,750.25 L 1,749.36 C 1,749.45
+- gold candle with no FXTM candle: 2022-11-23 23:45:00 server: O 1,749.45 H 1,749.73 L 1,749.30 C 1,749.50
+- gold candle with no FXTM candle: 2022-11-24 20:15:00 server: O 1,754.98 H 1,755.23 L 1,754.52 C 1,754.57
+- gold candle with no FXTM candle: 2022-11-24 20:30:00 server: O 1,754.58 H 1,754.60 L 1,754.11 C 1,754.15
+- gold candle with no FXTM candle: 2022-11-24 20:45:00 server: O 1,754.15 H 1,754.52 L 1,753.84 C 1,753.92
+- gold candle with no FXTM candle: 2022-11-24 21:00:00 server: O 1,753.93 H 1,754.86 L 1,753.92 C 1,754.83
+- gold candle with no FXTM candle: 2022-11-24 21:15:00 server: O 1,754.83 H 1,755.44 L 1,754.63 C 1,754.78
+- gold candle with no FXTM candle: 2022-11-25 20:30:00 server: O 1,756.04 H 1,756.04 L 1,754.50 C 1,754.51
+- gold candle with no FXTM candle: 2022-11-28 23:00:00 server: O 1,740.07 H 1,741.63 L 1,740.00 C 1,740.96
+- gold candle with no FXTM candle: 2022-11-28 23:15:00 server: O 1,740.94 H 1,741.31 L 1,740.61 C 1,741.30
+- gold candle with no FXTM candle: 2022-11-28 23:30:00 server: O 1,741.30 H 1,741.75 L 1,740.82 C 1,741.23
+- gold candle with no FXTM candle: 2022-11-28 23:45:00 server: O 1,741.30 H 1,741.78 L 1,740.66 C 1,741.64
+- gold candle with no FXTM candle: 2022-11-29 23:00:00 server: O 1,748.71 H 1,749.39 L 1,748.45 C 1,749.17
+- gold candle with no FXTM candle: 2022-11-29 23:15:00 server: O 1,749.17 H 1,749.62 L 1,749.01 C 1,749.41
+- gold candle with no FXTM candle: 2022-11-29 23:30:00 server: O 1,749.43 H 1,749.71 L 1,749.12 C 1,749.68
+- gold candle with no FXTM candle: 2022-11-29 23:45:00 server: O 1,749.66 H 1,750.03 L 1,749.46 C 1,749.59
+- gold candle with no FXTM candle: 2022-11-30 23:00:00 server: O 1,769.92 H 1,769.93 L 1,768.77 C 1,769.17
+- gold candle with no FXTM candle: 2022-11-30 23:15:00 server: O 1,769.18 H 1,769.19 L 1,768.53 C 1,769.10
+- gold candle with no FXTM candle: 2022-11-30 23:30:00 server: O 1,769.12 H 1,769.14 L 1,768.34 C 1,768.34
+- gold candle with no FXTM candle: 2022-11-30 23:45:00 server: O 1,768.34 H 1,768.61 L 1,767.80 C 1,768.20
+- gold candle with no FXTM candle: 2022-12-01 23:00:00 server: O 1,803.38 H 1,803.45 L 1,802.80 C 1,802.94
+- gold candle with no FXTM candle: 2022-12-01 23:15:00 server: O 1,802.94 H 1,803.04 L 1,802.50 C 1,802.72
+- gold candle with no FXTM candle: 2022-12-01 23:30:00 server: O 1,802.66 H 1,802.99 L 1,802.32 C 1,802.99
+- gold candle with no FXTM candle: 2022-12-01 23:45:00 server: O 1,802.99 H 1,803.28 L 1,802.86 C 1,802.89
+- gold candle with no FXTM candle: 2022-12-02 23:00:00 server: O 1,797.44 H 1,798.36 L 1,797.30 C 1,797.39
+- gold candle with no FXTM candle: 2022-12-02 23:15:00 server: O 1,797.44 H 1,797.97 L 1,797.44 C 1,797.48
+- gold candle with no FXTM candle: 2022-12-02 23:30:00 server: O 1,797.54 H 1,797.87 L 1,797.19 C 1,797.86
+- gold candle with no FXTM candle: 2022-12-02 23:45:00 server: O 1,797.85 H 1,799.09 L 1,797.67 C 1,798.63
+- gold candle with no FXTM candle: 2022-12-05 23:00:00 server: O 1,766.74 H 1,768.16 L 1,766.74 C 1,767.91
+- gold candle with no FXTM candle: 2022-12-05 23:15:00 server: O 1,767.92 H 1,768.21 L 1,767.90 C 1,768.17
+- gold candle with no FXTM candle: 2022-12-05 23:30:00 server: O 1,768.17 H 1,768.67 L 1,768.03 C 1,768.61
+- gold candle with no FXTM candle: 2022-12-05 23:45:00 server: O 1,768.61 H 1,768.88 L 1,768.44 C 1,768.60
+- gold candle with no FXTM candle: 2022-12-06 23:00:00 server: O 1,771.54 H 1,772.51 L 1,771.49 C 1,771.76
+- gold candle with no FXTM candle: 2022-12-06 23:15:00 server: O 1,771.76 H 1,771.89 L 1,771.21 C 1,771.21
+- gold candle with no FXTM candle: 2022-12-06 23:30:00 server: O 1,771.26 H 1,771.46 L 1,771.09 C 1,771.13
+- gold candle with no FXTM candle: 2022-12-06 23:45:00 server: O 1,771.05 H 1,771.38 L 1,770.84 C 1,770.98
+- gold candle with no FXTM candle: 2022-12-07 23:00:00 server: O 1,787.09 H 1,787.67 L 1,786.53 C 1,786.58
+- gold candle with no FXTM candle: 2022-12-07 23:15:00 server: O 1,786.58 H 1,786.58 L 1,785.73 C 1,785.76
+- gold candle with no FXTM candle: 2022-12-07 23:30:00 server: O 1,785.79 H 1,786.42 L 1,785.49 C 1,786.16
+- gold candle with no FXTM candle: 2022-12-07 23:45:00 server: O 1,786.15 H 1,786.31 L 1,785.96 C 1,786.08
+- gold candle with no FXTM candle: 2022-12-08 23:00:00 server: O 1,788.54 H 1,788.95 L 1,788.30 C 1,788.80
+- gold candle with no FXTM candle: 2022-12-08 23:15:00 server: O 1,788.80 H 1,789.31 L 1,788.67 C 1,789.28
+- gold candle with no FXTM candle: 2022-12-08 23:30:00 server: O 1,789.29 H 1,789.30 L 1,788.94 C 1,789.14
+- gold candle with no FXTM candle: 2022-12-08 23:45:00 server: O 1,789.13 H 1,789.61 L 1,789.07 C 1,789.12
+- gold candle with no FXTM candle: 2022-12-09 23:00:00 server: O 1,794.99 H 1,796.25 L 1,794.89 C 1,796.20
+- gold candle with no FXTM candle: 2022-12-09 23:15:00 server: O 1,796.20 H 1,796.26 L 1,795.89 C 1,796.24
+- gold candle with no FXTM candle: 2022-12-09 23:30:00 server: O 1,796.24 H 1,797.09 L 1,796.11 C 1,797.08
+- gold candle with no FXTM candle: 2022-12-09 23:45:00 server: O 1,797.06 H 1,797.47 L 1,796.55 C 1,797.23
+- gold candle with no FXTM candle: 2022-12-12 23:00:00 server: O 1,780.31 H 1,781.13 L 1,780.01 C 1,780.77
+- gold candle with no FXTM candle: 2022-12-12 23:15:00 server: O 1,780.77 H 1,781.31 L 1,780.70 C 1,781.01
+- gold candle with no FXTM candle: 2022-12-12 23:30:00 server: O 1,781.01 H 1,781.36 L 1,781.00 C 1,781.28
+- gold candle with no FXTM candle: 2022-12-12 23:45:00 server: O 1,781.28 H 1,781.68 L 1,781.11 C 1,781.49
+- gold candle with no FXTM candle: 2022-12-13 23:00:00 server: O 1,810.44 H 1,810.96 L 1,810.33 C 1,810.36
+- gold candle with no FXTM candle: 2022-12-13 23:15:00 server: O 1,810.35 H 1,810.54 L 1,809.85 C 1,810.14
+- gold candle with no FXTM candle: 2022-12-13 23:30:00 server: O 1,810.14 H 1,810.50 L 1,809.53 C 1,810.35
+- gold candle with no FXTM candle: 2022-12-13 23:45:00 server: O 1,810.33 H 1,810.71 L 1,810.14 C 1,810.53
+- gold candle with no FXTM candle: 2022-12-14 23:00:00 server: O 1,806.57 H 1,807.94 L 1,806.57 C 1,807.73
+- gold candle with no FXTM candle: 2022-12-14 23:15:00 server: O 1,807.80 H 1,807.87 L 1,807.16 C 1,807.18
+- gold candle with no FXTM candle: 2022-12-14 23:30:00 server: O 1,807.20 H 1,807.58 L 1,806.63 C 1,807.45
+- gold candle with no FXTM candle: 2022-12-14 23:45:00 server: O 1,807.56 H 1,807.71 L 1,806.99 C 1,807.40
+- gold candle with no FXTM candle: 2022-12-15 23:00:00 server: O 1,776.94 H 1,777.95 L 1,776.45 C 1,776.51
+- gold candle with no FXTM candle: 2022-12-15 23:15:00 server: O 1,776.52 H 1,777.05 L 1,776.52 C 1,776.70
+- gold candle with no FXTM candle: 2022-12-15 23:30:00 server: O 1,776.68 H 1,776.99 L 1,776.50 C 1,776.76
+- gold candle with no FXTM candle: 2022-12-15 23:45:00 server: O 1,776.77 H 1,776.82 L 1,776.61 C 1,776.70
+- gold candle with no FXTM candle: 2022-12-16 23:00:00 server: O 1,792.14 H 1,793.29 L 1,792.08 C 1,792.79
+- gold candle with no FXTM candle: 2022-12-16 23:15:00 server: O 1,792.79 H 1,793.51 L 1,792.67 C 1,793.44
+- gold candle with no FXTM candle: 2022-12-16 23:30:00 server: O 1,793.44 H 1,793.59 L 1,792.76 C 1,792.76
+- gold candle with no FXTM candle: 2022-12-16 23:45:00 server: O 1,792.72 H 1,793.33 L 1,792.34 C 1,792.95
+- gold candle with no FXTM candle: 2022-12-19 23:00:00 server: O 1,787.14 H 1,787.31 L 1,786.87 C 1,786.90
+- gold candle with no FXTM candle: 2022-12-19 23:15:00 server: O 1,786.87 H 1,787.54 L 1,786.87 C 1,787.29
+- gold candle with no FXTM candle: 2022-12-19 23:30:00 server: O 1,787.34 H 1,787.57 L 1,787.22 C 1,787.38
+- gold candle with no FXTM candle: 2022-12-19 23:45:00 server: O 1,787.36 H 1,787.73 L 1,787.21 C 1,787.55
+- gold candle with no FXTM candle: 2022-12-20 23:00:00 server: O 1,817.50 H 1,818.80 L 1,817.41 C 1,818.39
+- gold candle with no FXTM candle: 2022-12-20 23:15:00 server: O 1,818.39 H 1,818.87 L 1,818.32 C 1,818.80
+- gold candle with no FXTM candle: 2022-12-20 23:30:00 server: O 1,818.78 H 1,818.82 L 1,817.95 C 1,818.02
+- gold candle with no FXTM candle: 2022-12-20 23:45:00 server: O 1,818.02 H 1,818.18 L 1,817.62 C 1,817.74
+- gold candle with no FXTM candle: 2022-12-21 23:00:00 server: O 1,814.23 H 1,815.04 L 1,814.23 C 1,814.78
+- gold candle with no FXTM candle: 2022-12-21 23:15:00 server: O 1,814.84 H 1,815.13 L 1,814.62 C 1,814.70
+- gold candle with no FXTM candle: 2022-12-21 23:30:00 server: O 1,814.70 H 1,814.78 L 1,814.13 C 1,814.25
+- gold candle with no FXTM candle: 2022-12-21 23:45:00 server: O 1,814.27 H 1,814.53 L 1,814.08 C 1,814.48
+- gold candle with no FXTM candle: 2022-12-22 23:00:00 server: O 1,791.97 H 1,792.60 L 1,791.16 C 1,791.32
+- gold candle with no FXTM candle: 2022-12-22 23:15:00 server: O 1,791.34 H 1,792.08 L 1,791.33 C 1,792.01
+- gold candle with no FXTM candle: 2022-12-22 23:30:00 server: O 1,792.00 H 1,792.97 L 1,792.00 C 1,792.81
+- gold candle with no FXTM candle: 2022-12-22 23:45:00 server: O 1,792.84 H 1,792.90 L 1,792.23 C 1,792.49
+- gold candle with no FXTM candle: 2022-12-23 21:00:00 server: O 1,795.64 H 1,796.69 L 1,795.40 C 1,796.46
+- gold candle with no FXTM candle: 2022-12-23 21:15:00 server: O 1,796.46 H 1,796.93 L 1,796.34 C 1,796.84
+- gold candle with no FXTM candle: 2022-12-23 21:30:00 server: O 1,796.83 H 1,796.92 L 1,796.19 C 1,796.49
+- gold candle with no FXTM candle: 2022-12-23 21:45:00 server: O 1,796.49 H 1,797.39 L 1,796.19 C 1,797.23
+- gold candle with no FXTM candle: 2022-12-23 22:00:00 server: O 1,797.22 H 1,797.31 L 1,796.47 C 1,796.86
+- gold candle with no FXTM candle: 2022-12-23 22:15:00 server: O 1,796.86 H 1,796.98 L 1,796.24 C 1,796.24
+- gold candle with no FXTM candle: 2022-12-23 22:30:00 server: O 1,796.23 H 1,796.58 L 1,795.55 C 1,796.38
+- gold candle with no FXTM candle: 2022-12-23 22:45:00 server: O 1,796.38 H 1,797.77 L 1,796.34 C 1,797.77
+- gold candle with no FXTM candle: 2022-12-23 23:00:00 server: O 1,797.79 H 1,798.25 L 1,797.42 C 1,798.24
+- gold candle with no FXTM candle: 2022-12-23 23:15:00 server: O 1,798.22 H 1,798.35 L 1,797.56 C 1,797.95
+- gold candle with no FXTM candle: 2022-12-23 23:30:00 server: O 1,797.94 H 1,797.94 L 1,797.55 C 1,797.68
+- gold candle with no FXTM candle: 2022-12-23 23:45:00 server: O 1,797.55 H 1,798.68 L 1,797.55 C 1,798.48
+- gold candle with no FXTM candle: 2022-12-27 23:00:00 server: O 1,812.81 H 1,813.74 L 1,812.80 C 1,813.62
+- gold candle with no FXTM candle: 2022-12-27 23:15:00 server: O 1,813.62 H 1,813.75 L 1,813.00 C 1,813.26
+- gold candle with no FXTM candle: 2022-12-27 23:30:00 server: O 1,813.27 H 1,813.53 L 1,813.01 C 1,813.49
+- gold candle with no FXTM candle: 2022-12-27 23:45:00 server: O 1,813.49 H 1,814.15 L 1,813.47 C 1,813.73
+- gold candle with no FXTM candle: 2022-12-28 23:00:00 server: O 1,804.37 H 1,804.78 L 1,803.97 C 1,804.12
+- gold candle with no FXTM candle: 2022-12-28 23:15:00 server: O 1,804.12 H 1,804.99 L 1,804.08 C 1,804.58
+- gold candle with no FXTM candle: 2022-12-28 23:30:00 server: O 1,804.55 H 1,804.70 L 1,803.97 C 1,804.18
+- gold candle with no FXTM candle: 2022-12-28 23:45:00 server: O 1,804.09 H 1,804.36 L 1,803.90 C 1,804.25
+- gold candle with no FXTM candle: 2022-12-29 23:00:00 server: O 1,814.49 H 1,815.70 L 1,814.49 C 1,814.98
+- gold candle with no FXTM candle: 2022-12-29 23:15:00 server: O 1,815.00 H 1,815.34 L 1,814.60 C 1,814.63
+- gold candle with no FXTM candle: 2022-12-29 23:30:00 server: O 1,814.63 H 1,814.81 L 1,814.43 C 1,814.81
+- gold candle with no FXTM candle: 2022-12-29 23:45:00 server: O 1,814.81 H 1,815.17 L 1,814.57 C 1,814.68
+- gold candle with no FXTM candle: 2022-12-30 21:00:00 server: O 1,819.27 H 1,819.52 L 1,818.60 C 1,819.33
+- gold candle with no FXTM candle: 2022-12-30 21:15:00 server: O 1,819.26 H 1,822.10 L 1,819.10 C 1,822.02
+- gold candle with no FXTM candle: 2022-12-30 21:30:00 server: O 1,822.02 H 1,822.23 L 1,820.94 C 1,822.12
+- gold candle with no FXTM candle: 2022-12-30 21:45:00 server: O 1,822.11 H 1,822.83 L 1,821.74 C 1,821.76
+- gold candle with no FXTM candle: 2022-12-30 22:00:00 server: O 1,821.76 H 1,822.88 L 1,821.50 C 1,822.46
+- gold candle with no FXTM candle: 2022-12-30 22:15:00 server: O 1,822.47 H 1,822.72 L 1,821.42 C 1,822.23
+- gold candle with no FXTM candle: 2022-12-30 22:30:00 server: O 1,822.25 H 1,823.33 L 1,822.10 C 1,822.25
+- gold candle with no FXTM candle: 2022-12-30 22:45:00 server: O 1,822.22 H 1,824.18 L 1,822.21 C 1,823.51
+- gold candle with no FXTM candle: 2022-12-30 23:00:00 server: O 1,823.47 H 1,823.60 L 1,822.88 C 1,823.36
+- gold candle with no FXTM candle: 2022-12-30 23:15:00 server: O 1,823.42 H 1,824.05 L 1,823.32 C 1,823.92
+- gold candle with no FXTM candle: 2022-12-30 23:30:00 server: O 1,823.92 H 1,824.32 L 1,823.44 C 1,823.78
+- gold candle with no FXTM candle: 2022-12-30 23:45:00 server: O 1,823.78 H 1,824.76 L 1,823.63 C 1,823.93
+- gold candle with no FXTM candle: 2023-01-03 23:00:00 server: O 1,838.09 H 1,838.73 L 1,837.80 C 1,838.50
+- gold candle with no FXTM candle: 2023-01-03 23:15:00 server: O 1,838.50 H 1,839.40 L 1,838.50 C 1,839.40
+- gold candle with no FXTM candle: 2023-01-03 23:30:00 server: O 1,839.38 H 1,839.66 L 1,838.94 C 1,839.59
+- gold candle with no FXTM candle: 2023-01-03 23:45:00 server: O 1,839.58 H 1,839.85 L 1,839.22 C 1,839.85
+- gold candle with no FXTM candle: 2023-01-04 23:00:00 server: O 1,855.36 H 1,857.14 L 1,854.94 C 1,856.32
+- gold candle with no FXTM candle: 2023-01-04 23:15:00 server: O 1,856.33 H 1,856.34 L 1,854.89 C 1,854.95
+- gold candle with no FXTM candle: 2023-01-04 23:30:00 server: O 1,854.96 H 1,855.24 L 1,853.87 C 1,853.87
+- gold candle with no FXTM candle: 2023-01-04 23:45:00 server: O 1,853.89 H 1,854.65 L 1,853.76 C 1,854.48
+- gold candle with no FXTM candle: 2023-01-05 23:00:00 server: O 1,833.24 H 1,833.83 L 1,833.20 C 1,833.27
+- gold candle with no FXTM candle: 2023-01-05 23:15:00 server: O 1,833.23 H 1,833.87 L 1,832.90 C 1,833.00
+- gold candle with no FXTM candle: 2023-01-05 23:30:00 server: O 1,833.00 H 1,833.33 L 1,832.74 C 1,833.27
+- gold candle with no FXTM candle: 2023-01-05 23:45:00 server: O 1,833.27 H 1,833.30 L 1,832.70 C 1,832.81
+- gold candle with no FXTM candle: 2023-01-06 23:00:00 server: O 1,867.03 H 1,867.29 L 1,866.28 C 1,866.50
+- gold candle with no FXTM candle: 2023-01-06 23:15:00 server: O 1,866.53 H 1,866.53 L 1,865.76 C 1,866.02
+- gold candle with no FXTM candle: 2023-01-06 23:30:00 server: O 1,866.02 H 1,866.59 L 1,865.69 C 1,866.46
+- gold candle with no FXTM candle: 2023-01-06 23:45:00 server: O 1,866.51 H 1,866.71 L 1,865.78 C 1,865.91
+- gold candle with no FXTM candle: 2023-01-09 23:00:00 server: O 1,871.17 H 1,871.34 L 1,870.06 C 1,870.95
+- gold candle with no FXTM candle: 2023-01-09 23:15:00 server: O 1,870.95 H 1,871.44 L 1,870.86 C 1,871.11
+- gold candle with no FXTM candle: 2023-01-09 23:30:00 server: O 1,871.11 H 1,871.38 L 1,870.74 C 1,871.35
+- gold candle with no FXTM candle: 2023-01-09 23:45:00 server: O 1,871.35 H 1,871.84 L 1,871.28 C 1,871.53
+- gold candle with no FXTM candle: 2023-01-10 23:00:00 server: O 1,878.11 H 1,878.19 L 1,876.83 C 1,876.93
+- gold candle with no FXTM candle: 2023-01-10 23:15:00 server: O 1,876.93 H 1,877.58 L 1,876.66 C 1,877.52
+- gold candle with no FXTM candle: 2023-01-10 23:30:00 server: O 1,877.49 H 1,877.59 L 1,877.04 C 1,877.25
+- gold candle with no FXTM candle: 2023-01-10 23:45:00 server: O 1,877.25 H 1,877.51 L 1,876.89 C 1,876.91
+- gold candle with no FXTM candle: 2023-01-11 23:00:00 server: O 1,876.58 H 1,877.18 L 1,876.43 C 1,876.58
+- gold candle with no FXTM candle: 2023-01-11 23:15:00 server: O 1,876.58 H 1,876.86 L 1,876.40 C 1,876.77
+- gold candle with no FXTM candle: 2023-01-11 23:30:00 server: O 1,876.81 H 1,876.87 L 1,876.32 C 1,876.46
+- gold candle with no FXTM candle: 2023-01-11 23:45:00 server: O 1,876.36 H 1,876.65 L 1,875.70 C 1,875.84
+- gold candle with no FXTM candle: 2023-01-12 23:00:00 server: O 1,898.43 H 1,899.52 L 1,898.40 C 1,899.12
+- gold candle with no FXTM candle: 2023-01-12 23:15:00 server: O 1,899.13 H 1,899.15 L 1,897.43 C 1,897.77
+- gold candle with no FXTM candle: 2023-01-12 23:30:00 server: O 1,897.77 H 1,897.82 L 1,897.01 C 1,897.05
+- gold candle with no FXTM candle: 2023-01-12 23:45:00 server: O 1,897.06 H 1,897.86 L 1,896.82 C 1,896.82
+- gold candle with no FXTM candle: 2023-01-13 23:00:00 server: O 1,920.69 H 1,920.92 L 1,919.14 C 1,919.14
+- gold candle with no FXTM candle: 2023-01-13 23:15:00 server: O 1,919.14 H 1,920.26 L 1,918.48 C 1,919.97
+- gold candle with no FXTM candle: 2023-01-13 23:30:00 server: O 1,919.97 H 1,920.22 L 1,919.46 C 1,919.98
+- gold candle with no FXTM candle: 2023-01-13 23:45:00 server: O 1,919.98 H 1,921.06 L 1,919.86 C 1,920.40
+- gold candle with no FXTM candle: 2023-01-17 23:00:00 server: O 1,909.15 H 1,909.15 L 1,908.04 C 1,908.38
+- gold candle with no FXTM candle: 2023-01-17 23:15:00 server: O 1,908.39 H 1,908.91 L 1,907.93 C 1,908.87
+- gold candle with no FXTM candle: 2023-01-17 23:30:00 server: O 1,908.82 H 1,908.85 L 1,907.86 C 1,908.23
+- gold candle with no FXTM candle: 2023-01-17 23:45:00 server: O 1,908.28 H 1,908.67 L 1,908.06 C 1,908.63
+- gold candle with no FXTM candle: 2023-01-18 23:00:00 server: O 1,903.50 H 1,904.24 L 1,903.13 C 1,903.41
+- gold candle with no FXTM candle: 2023-01-18 23:15:00 server: O 1,903.41 H 1,905.12 L 1,903.38 C 1,904.47
+- gold candle with no FXTM candle: 2023-01-18 23:30:00 server: O 1,904.47 H 1,904.58 L 1,903.64 C 1,903.91
+- gold candle with no FXTM candle: 2023-01-18 23:45:00 server: O 1,903.91 H 1,904.25 L 1,903.72 C 1,904.06
+- gold candle with no FXTM candle: 2023-01-19 23:00:00 server: O 1,933.53 H 1,933.64 L 1,931.73 C 1,932.72
+- gold candle with no FXTM candle: 2023-01-19 23:15:00 server: O 1,932.72 H 1,932.76 L 1,932.19 C 1,932.46
+- gold candle with no FXTM candle: 2023-01-19 23:30:00 server: O 1,932.47 H 1,932.47 L 1,931.69 C 1,931.87
+- gold candle with no FXTM candle: 2023-01-19 23:45:00 server: O 1,931.87 H 1,932.33 L 1,931.34 C 1,932.13
+- gold candle with no FXTM candle: 2023-01-20 23:00:00 server: O 1,927.19 H 1,927.51 L 1,927.07 C 1,927.22
+- gold candle with no FXTM candle: 2023-01-20 23:15:00 server: O 1,927.22 H 1,927.54 L 1,926.98 C 1,927.09
+- gold candle with no FXTM candle: 2023-01-20 23:30:00 server: O 1,927.08 H 1,927.18 L 1,926.15 C 1,926.56
+- gold candle with no FXTM candle: 2023-01-20 23:45:00 server: O 1,926.55 H 1,927.19 L 1,926.35 C 1,926.52
+- gold candle with no FXTM candle: 2023-01-23 23:00:00 server: O 1,931.17 H 1,931.42 L 1,930.52 C 1,931.41
+- gold candle with no FXTM candle: 2023-01-23 23:15:00 server: O 1,931.42 H 1,931.55 L 1,931.16 C 1,931.36
+- gold candle with no FXTM candle: 2023-01-23 23:30:00 server: O 1,931.36 H 1,931.66 L 1,931.19 C 1,931.30
+- gold candle with no FXTM candle: 2023-01-23 23:45:00 server: O 1,931.28 H 1,931.65 L 1,931.16 C 1,931.25
+- gold candle with no FXTM candle: 2023-01-24 23:00:00 server: O 1,937.84 H 1,937.84 L 1,937.04 C 1,937.26
+- gold candle with no FXTM candle: 2023-01-24 23:15:00 server: O 1,937.26 H 1,937.39 L 1,936.84 C 1,937.22
+- gold candle with no FXTM candle: 2023-01-24 23:30:00 server: O 1,937.23 H 1,937.32 L 1,936.93 C 1,937.00
+- gold candle with no FXTM candle: 2023-01-24 23:45:00 server: O 1,937.00 H 1,937.50 L 1,936.90 C 1,937.32
+- gold candle with no FXTM candle: 2023-01-25 23:00:00 server: O 1,946.70 H 1,946.70 L 1,945.24 C 1,945.49
+- gold candle with no FXTM candle: 2023-01-25 23:15:00 server: O 1,945.47 H 1,946.45 L 1,945.26 C 1,946.30
+- gold candle with no FXTM candle: 2023-01-25 23:30:00 server: O 1,946.27 H 1,946.92 L 1,945.74 C 1,945.82
+- gold candle with no FXTM candle: 2023-01-25 23:45:00 server: O 1,945.82 H 1,946.69 L 1,945.60 C 1,946.35
+- gold candle with no FXTM candle: 2023-01-26 23:00:00 server: O 1,929.62 H 1,929.89 L 1,928.82 C 1,929.13
+- gold candle with no FXTM candle: 2023-01-26 23:15:00 server: O 1,929.13 H 1,929.63 L 1,929.04 C 1,929.44
+- gold candle with no FXTM candle: 2023-01-26 23:30:00 server: O 1,929.37 H 1,929.41 L 1,928.67 C 1,929.22
+- gold candle with no FXTM candle: 2023-01-26 23:45:00 server: O 1,929.20 H 1,929.75 L 1,928.88 C 1,928.93
+- gold candle with no FXTM candle: 2023-01-27 23:00:00 server: O 1,926.75 H 1,928.58 L 1,926.75 C 1,927.41
+- gold candle with no FXTM candle: 2023-01-27 23:15:00 server: O 1,927.41 H 1,928.43 L 1,927.13 C 1,927.30
+- gold candle with no FXTM candle: 2023-01-27 23:30:00 server: O 1,927.29 H 1,928.98 L 1,927.00 C 1,928.61
+- gold candle with no FXTM candle: 2023-01-27 23:45:00 server: O 1,928.60 H 1,928.77 L 1,927.63 C 1,928.38
+- gold candle with no FXTM candle: 2023-01-30 23:00:00 server: O 1,922.06 H 1,923.58 L 1,921.99 C 1,923.02
+- gold candle with no FXTM candle: 2023-01-30 23:15:00 server: O 1,923.02 H 1,923.26 L 1,922.67 C 1,923.06
+- gold candle with no FXTM candle: 2023-01-30 23:30:00 server: O 1,923.07 H 1,923.26 L 1,922.87 C 1,923.06
+- gold candle with no FXTM candle: 2023-01-30 23:45:00 server: O 1,923.05 H 1,923.22 L 1,922.46 C 1,923.08
+- gold candle with no FXTM candle: 2023-01-31 23:00:00 server: O 1,928.47 H 1,928.74 L 1,927.88 C 1,928.36
+- gold candle with no FXTM candle: 2023-01-31 23:15:00 server: O 1,928.36 H 1,928.66 L 1,928.08 C 1,928.36
+- gold candle with no FXTM candle: 2023-01-31 23:30:00 server: O 1,928.34 H 1,928.77 L 1,928.11 C 1,928.25
+- gold candle with no FXTM candle: 2023-01-31 23:45:00 server: O 1,928.25 H 1,928.42 L 1,927.78 C 1,928.05
+- gold candle with no FXTM candle: 2023-02-01 23:00:00 server: O 1,953.49 H 1,954.53 L 1,950.92 C 1,951.06
+- gold candle with no FXTM candle: 2023-02-01 23:15:00 server: O 1,951.06 H 1,951.81 L 1,949.90 C 1,950.06
+- gold candle with no FXTM candle: 2023-02-01 23:30:00 server: O 1,950.06 H 1,951.46 L 1,949.56 C 1,951.13
+- gold candle with no FXTM candle: 2023-02-01 23:45:00 server: O 1,951.13 H 1,951.25 L 1,949.97 C 1,950.21
+- gold candle with no FXTM candle: 2023-02-02 23:00:00 server: O 1,912.79 H 1,913.55 L 1,911.75 C 1,912.15
+- gold candle with no FXTM candle: 2023-02-02 23:15:00 server: O 1,912.14 H 1,912.57 L 1,911.55 C 1,911.74
+- gold candle with no FXTM candle: 2023-02-02 23:30:00 server: O 1,911.72 H 1,912.99 L 1,911.45 C 1,912.53
+- gold candle with no FXTM candle: 2023-02-02 23:45:00 server: O 1,912.53 H 1,912.92 L 1,912.42 C 1,912.68
+- gold candle with no FXTM candle: 2023-02-03 23:00:00 server: O 1,864.84 H 1,865.82 L 1,864.30 C 1,865.18
+- gold candle with no FXTM candle: 2023-02-03 23:15:00 server: O 1,865.17 H 1,866.31 L 1,864.90 C 1,865.85
+- gold candle with no FXTM candle: 2023-02-03 23:30:00 server: O 1,865.85 H 1,866.07 L 1,865.03 C 1,865.52
+- gold candle with no FXTM candle: 2023-02-03 23:45:00 server: O 1,865.42 H 1,866.36 L 1,865.41 C 1,865.73
+- gold candle with no FXTM candle: 2023-02-06 23:00:00 server: O 1,868.47 H 1,869.45 L 1,867.46 C 1,867.59
+- gold candle with no FXTM candle: 2023-02-06 23:15:00 server: O 1,867.59 H 1,867.78 L 1,867.39 C 1,867.63
+- gold candle with no FXTM candle: 2023-02-06 23:30:00 server: O 1,867.63 H 1,868.04 L 1,867.28 C 1,867.39
+- gold candle with no FXTM candle: 2023-02-06 23:45:00 server: O 1,867.43 H 1,867.81 L 1,867.00 C 1,867.80
+- gold candle with no FXTM candle: 2023-02-07 23:00:00 server: O 1,870.15 H 1,870.52 L 1,869.61 C 1,870.43
+- gold candle with no FXTM candle: 2023-02-07 23:15:00 server: O 1,870.44 H 1,871.46 L 1,870.34 C 1,871.30
+- gold candle with no FXTM candle: 2023-02-07 23:30:00 server: O 1,871.34 H 1,871.76 L 1,871.16 C 1,871.72
+- gold candle with no FXTM candle: 2023-02-07 23:45:00 server: O 1,871.70 H 1,877.98 L 1,867.38 C 1,867.50
+- gold candle with no FXTM candle: 2023-02-08 23:00:00 server: O 1,875.34 H 1,876.06 L 1,875.06 C 1,875.43
+- gold candle with no FXTM candle: 2023-02-08 23:15:00 server: O 1,875.43 H 1,876.07 L 1,875.25 C 1,875.57
+- gold candle with no FXTM candle: 2023-02-08 23:30:00 server: O 1,875.58 H 1,875.98 L 1,875.41 C 1,875.96
+- gold candle with no FXTM candle: 2023-02-08 23:45:00 server: O 1,875.96 H 1,875.98 L 1,875.50 C 1,875.60
+- gold candle with no FXTM candle: 2023-02-09 23:00:00 server: O 1,860.79 H 1,861.58 L 1,860.38 C 1,861.41
+- gold candle with no FXTM candle: 2023-02-09 23:15:00 server: O 1,861.41 H 1,861.95 L 1,860.96 C 1,861.46
+- gold candle with no FXTM candle: 2023-02-09 23:30:00 server: O 1,861.41 H 1,862.35 L 1,861.05 C 1,861.24
+- gold candle with no FXTM candle: 2023-02-09 23:45:00 server: O 1,861.34 H 1,861.77 L 1,860.77 C 1,861.20
+- gold candle with no FXTM candle: 2023-02-10 23:00:00 server: O 1,864.22 H 1,864.79 L 1,863.22 C 1,864.78
+- gold candle with no FXTM candle: 2023-02-10 23:15:00 server: O 1,864.78 H 1,864.78 L 1,863.85 C 1,863.96
+- gold candle with no FXTM candle: 2023-02-10 23:30:00 server: O 1,864.05 H 1,865.40 L 1,863.77 C 1,865.25
+- gold candle with no FXTM candle: 2023-02-10 23:45:00 server: O 1,865.15 H 1,865.61 L 1,864.66 C 1,865.42
+- gold candle with no FXTM candle: 2023-02-13 23:00:00 server: O 1,854.36 H 1,854.54 L 1,853.48 C 1,853.49
+- gold candle with no FXTM candle: 2023-02-13 23:15:00 server: O 1,853.51 H 1,854.37 L 1,853.50 C 1,853.62
+- gold candle with no FXTM candle: 2023-02-13 23:30:00 server: O 1,853.63 H 1,853.86 L 1,852.95 C 1,853.26
+- gold candle with no FXTM candle: 2023-02-13 23:45:00 server: O 1,853.26 H 1,854.09 L 1,853.13 C 1,853.91
+- gold candle with no FXTM candle: 2023-02-14 23:00:00 server: O 1,855.80 H 1,855.80 L 1,854.42 C 1,854.63
+- gold candle with no FXTM candle: 2023-02-14 23:15:00 server: O 1,854.64 H 1,855.25 L 1,854.56 C 1,854.76
+- gold candle with no FXTM candle: 2023-02-14 23:30:00 server: O 1,854.83 H 1,854.87 L 1,853.85 C 1,854.13
+- gold candle with no FXTM candle: 2023-02-14 23:45:00 server: O 1,854.10 H 1,854.63 L 1,854.07 C 1,854.29
+- gold candle with no FXTM candle: 2023-02-15 23:00:00 server: O 1,837.51 H 1,838.19 L 1,837.01 C 1,838.06
+- gold candle with no FXTM candle: 2023-02-15 23:15:00 server: O 1,838.06 H 1,838.61 L 1,836.60 C 1,836.77
+- gold candle with no FXTM candle: 2023-02-15 23:30:00 server: O 1,836.79 H 1,837.04 L 1,836.41 C 1,836.45
+- gold candle with no FXTM candle: 2023-02-15 23:45:00 server: O 1,836.45 H 1,836.58 L 1,836.05 C 1,836.33
+- gold candle with no FXTM candle: 2023-02-16 23:00:00 server: O 1,836.57 H 1,839.04 L 1,836.49 C 1,839.04
+- gold candle with no FXTM candle: 2023-02-16 23:15:00 server: O 1,838.93 H 1,838.99 L 1,836.56 C 1,836.89
+- gold candle with no FXTM candle: 2023-02-16 23:30:00 server: O 1,836.85 H 1,836.94 L 1,836.06 C 1,836.41
+- gold candle with no FXTM candle: 2023-02-16 23:45:00 server: O 1,836.48 H 1,837.67 L 1,836.13 C 1,836.59
+- gold candle with no FXTM candle: 2023-02-17 23:00:00 server: O 1,841.78 H 1,842.94 L 1,841.50 C 1,842.61
+- gold candle with no FXTM candle: 2023-02-17 23:15:00 server: O 1,842.61 H 1,842.61 L 1,841.85 C 1,842.01
+- gold candle with no FXTM candle: 2023-02-17 23:30:00 server: O 1,842.01 H 1,842.16 L 1,841.37 C 1,841.99
+- gold candle with no FXTM candle: 2023-02-17 23:45:00 server: O 1,841.90 H 1,842.37 L 1,841.44 C 1,842.12
+- gold candle with no FXTM candle: 2023-02-21 23:00:00 server: O 1,834.74 H 1,835.66 L 1,834.63 C 1,834.65
+- gold candle with no FXTM candle: 2023-02-21 23:15:00 server: O 1,834.72 H 1,834.82 L 1,834.38 C 1,834.43
+- gold candle with no FXTM candle: 2023-02-21 23:30:00 server: O 1,834.43 H 1,834.83 L 1,834.36 C 1,834.78
+- gold candle with no FXTM candle: 2023-02-21 23:45:00 server: O 1,834.78 H 1,835.16 L 1,834.54 C 1,834.98
+- gold candle with no FXTM candle: 2023-02-22 23:00:00 server: O 1,824.79 H 1,826.47 L 1,824.62 C 1,826.07
+- gold candle with no FXTM candle: 2023-02-22 23:15:00 server: O 1,826.07 H 1,826.23 L 1,825.06 C 1,825.43
+- gold candle with no FXTM candle: 2023-02-22 23:30:00 server: O 1,825.46 H 1,825.74 L 1,824.96 C 1,824.98
+- gold candle with no FXTM candle: 2023-02-22 23:45:00 server: O 1,824.98 H 1,825.53 L 1,824.88 C 1,825.45
+- gold candle with no FXTM candle: 2023-02-23 23:00:00 server: O 1,823.50 H 1,823.56 L 1,822.27 C 1,822.48
+- gold candle with no FXTM candle: 2023-02-23 23:15:00 server: O 1,822.48 H 1,822.76 L 1,822.28 C 1,822.40
+- gold candle with no FXTM candle: 2023-02-23 23:30:00 server: O 1,822.42 H 1,822.71 L 1,822.18 C 1,822.42
+- gold candle with no FXTM candle: 2023-02-23 23:45:00 server: O 1,822.43 H 1,822.66 L 1,822.22 C 1,822.42
+- gold candle with no FXTM candle: 2023-02-24 23:00:00 server: O 1,810.91 H 1,811.82 L 1,810.91 C 1,811.40
+- gold candle with no FXTM candle: 2023-02-24 23:15:00 server: O 1,811.40 H 1,811.45 L 1,811.02 C 1,811.08
+- gold candle with no FXTM candle: 2023-02-24 23:30:00 server: O 1,811.06 H 1,811.37 L 1,810.98 C 1,811.07
+- gold candle with no FXTM candle: 2023-02-24 23:45:00 server: O 1,811.07 H 1,811.39 L 1,810.65 C 1,810.79
+- gold candle with no FXTM candle: 2023-02-27 23:00:00 server: O 1,817.24 H 1,817.52 L 1,816.42 C 1,816.70
+- gold candle with no FXTM candle: 2023-02-27 23:15:00 server: O 1,816.73 H 1,817.28 L 1,816.55 C 1,817.02
+- gold candle with no FXTM candle: 2023-02-27 23:30:00 server: O 1,816.96 H 1,817.48 L 1,816.86 C 1,817.35
+- gold candle with no FXTM candle: 2023-02-27 23:45:00 server: O 1,817.36 H 1,817.42 L 1,817.00 C 1,817.06
+- gold candle with no FXTM candle: 2023-02-28 23:00:00 server: O 1,826.46 H 1,827.34 L 1,826.33 C 1,826.60
+- gold candle with no FXTM candle: 2023-02-28 23:15:00 server: O 1,826.60 H 1,827.37 L 1,826.32 C 1,827.07
+- gold candle with no FXTM candle: 2023-02-28 23:30:00 server: O 1,827.07 H 1,827.51 L 1,826.91 C 1,827.22
+- gold candle with no FXTM candle: 2023-02-28 23:45:00 server: O 1,827.22 H 1,827.35 L 1,826.80 C 1,826.89
+- gold candle with no FXTM candle: 2023-03-01 23:00:00 server: O 1,837.25 H 1,837.68 L 1,836.98 C 1,837.14
+- gold candle with no FXTM candle: 2023-03-01 23:15:00 server: O 1,837.24 H 1,837.64 L 1,836.95 C 1,837.24
+- gold candle with no FXTM candle: 2023-03-01 23:30:00 server: O 1,837.28 H 1,837.37 L 1,837.00 C 1,837.15
+- gold candle with no FXTM candle: 2023-03-01 23:45:00 server: O 1,837.15 H 1,837.30 L 1,836.67 C 1,836.70
+- gold candle with no FXTM candle: 2023-03-02 23:00:00 server: O 1,836.17 H 1,836.54 L 1,835.73 C 1,836.03
+- gold candle with no FXTM candle: 2023-03-02 23:15:00 server: O 1,836.06 H 1,836.33 L 1,835.35 C 1,835.44
+- gold candle with no FXTM candle: 2023-03-02 23:30:00 server: O 1,835.54 H 1,836.22 L 1,835.54 C 1,836.06
+- gold candle with no FXTM candle: 2023-03-02 23:45:00 server: O 1,836.05 H 1,836.28 L 1,835.82 C 1,835.91
+- gold candle with no FXTM candle: 2023-03-03 23:00:00 server: O 1,855.20 H 1,855.20 L 1,854.06 C 1,854.37
+- gold candle with no FXTM candle: 2023-03-03 23:15:00 server: O 1,854.37 H 1,854.97 L 1,853.75 C 1,854.96
+- gold candle with no FXTM candle: 2023-03-03 23:30:00 server: O 1,855.01 H 1,855.25 L 1,854.73 C 1,855.25
+- gold candle with no FXTM candle: 2023-03-03 23:45:00 server: O 1,855.20 H 1,855.29 L 1,854.55 C 1,855.21
+- gold candle with no FXTM candle: 2023-03-06 23:00:00 server: O 1,846.61 H 1,846.85 L 1,846.06 C 1,846.19
+- gold candle with no FXTM candle: 2023-03-06 23:15:00 server: O 1,846.20 H 1,846.95 L 1,846.16 C 1,846.88
+- gold candle with no FXTM candle: 2023-03-06 23:30:00 server: O 1,846.87 H 1,847.06 L 1,846.67 C 1,846.89
+- gold candle with no FXTM candle: 2023-03-06 23:45:00 server: O 1,846.89 H 1,847.18 L 1,846.79 C 1,847.07
+- gold candle with no FXTM candle: 2023-03-07 23:00:00 server: O 1,814.04 H 1,814.90 L 1,814.04 C 1,814.30
+- gold candle with no FXTM candle: 2023-03-07 23:15:00 server: O 1,814.31 H 1,814.73 L 1,813.85 C 1,813.92
+- gold candle with no FXTM candle: 2023-03-07 23:30:00 server: O 1,813.95 H 1,814.16 L 1,813.58 C 1,813.77
+- gold candle with no FXTM candle: 2023-03-07 23:45:00 server: O 1,813.78 H 1,813.87 L 1,813.10 C 1,813.42
+- gold candle with no FXTM candle: 2023-03-08 23:00:00 server: O 1,813.39 H 1,814.57 L 1,813.15 C 1,813.80
+- gold candle with no FXTM candle: 2023-03-08 23:15:00 server: O 1,813.80 H 1,814.06 L 1,813.79 C 1,813.83
+- gold candle with no FXTM candle: 2023-03-08 23:30:00 server: O 1,813.81 H 1,814.05 L 1,813.72 C 1,813.89
+- gold candle with no FXTM candle: 2023-03-08 23:45:00 server: O 1,813.89 H 1,813.91 L 1,813.39 C 1,813.77
+- gold candle with no FXTM candle: 2023-03-09 23:00:00 server: O 1,830.54 H 1,832.18 L 1,830.47 C 1,831.43
+- gold candle with no FXTM candle: 2023-03-09 23:15:00 server: O 1,831.24 H 1,831.46 L 1,830.73 C 1,830.85
+- gold candle with no FXTM candle: 2023-03-09 23:30:00 server: O 1,830.84 H 1,831.14 L 1,830.74 C 1,831.04
+- gold candle with no FXTM candle: 2023-03-09 23:45:00 server: O 1,831.04 H 1,831.16 L 1,830.76 C 1,830.86
+- gold candle with no FXTM candle: 2023-03-10 23:00:00 server: O 1,869.86 H 1,870.13 L 1,867.59 C 1,868.36
+- gold candle with no FXTM candle: 2023-03-10 23:15:00 server: O 1,868.37 H 1,868.44 L 1,867.72 C 1,868.02
+- gold candle with no FXTM candle: 2023-03-10 23:30:00 server: O 1,868.02 H 1,868.15 L 1,866.33 C 1,866.86
+- gold candle with no FXTM candle: 2023-03-10 23:45:00 server: O 1,866.89 H 1,868.30 L 1,866.79 C 1,867.27
+- gold candle with no FXTM candle: 2023-03-13 01:00:00 server: O 1,873.21 H 1,894.19 L 1,872.87 C 1,893.73
+- gold candle with no FXTM candle: 2023-03-20 01:00:00 server: O 1,984.34 H 1,990.64 L 1,980.42 C 1,985.97
+- gold candle with no FXTM candle: 2023-03-27 23:00:00 server: O 1,957.01 H 1,957.68 L 1,956.98 C 1,957.21
+- gold candle with no FXTM candle: 2023-03-27 23:15:00 server: O 1,957.26 H 1,957.58 L 1,957.01 C 1,957.50
+- gold candle with no FXTM candle: 2023-03-27 23:30:00 server: O 1,957.56 H 1,957.56 L 1,956.58 C 1,956.58
+- gold candle with no FXTM candle: 2023-03-27 23:45:00 server: O 1,956.58 H 1,956.83 L 1,955.71 C 1,956.13
+- gold candle with no FXTM candle: 2023-03-28 23:00:00 server: O 1,973.32 H 1,974.12 L 1,972.61 C 1,972.71
+- gold candle with no FXTM candle: 2023-03-28 23:15:00 server: O 1,972.70 H 1,972.70 L 1,971.54 C 1,971.66
+- gold candle with no FXTM candle: 2023-03-28 23:30:00 server: O 1,971.66 H 1,974.00 L 1,971.56 C 1,973.56
+- gold candle with no FXTM candle: 2023-03-28 23:45:00 server: O 1,973.56 H 1,974.08 L 1,973.46 C 1,973.94
+- gold candle with no FXTM candle: 2023-03-29 23:00:00 server: O 1,963.44 H 1,963.92 L 1,963.16 C 1,963.54
+- gold candle with no FXTM candle: 2023-03-29 23:15:00 server: O 1,963.54 H 1,963.91 L 1,963.42 C 1,963.57
+- gold candle with no FXTM candle: 2023-03-29 23:30:00 server: O 1,963.57 H 1,963.92 L 1,962.72 C 1,963.53
+- gold candle with no FXTM candle: 2023-03-29 23:45:00 server: O 1,963.52 H 1,964.64 L 1,963.43 C 1,964.39
+- gold candle with no FXTM candle: 2023-03-30 23:00:00 server: O 1,981.32 H 1,981.90 L 1,981.02 C 1,981.21
+- gold candle with no FXTM candle: 2023-03-30 23:15:00 server: O 1,981.15 H 1,981.96 L 1,980.70 C 1,981.76
+- gold candle with no FXTM candle: 2023-03-30 23:30:00 server: O 1,981.76 H 1,981.76 L 1,980.40 C 1,980.81
+- gold candle with no FXTM candle: 2023-03-30 23:45:00 server: O 1,980.81 H 1,980.81 L 1,979.92 C 1,980.42
+- gold candle with no FXTM candle: 2023-03-31 23:00:00 server: O 1,970.96 H 1,970.96 L 1,969.10 C 1,969.10
+- gold candle with no FXTM candle: 2023-03-31 23:15:00 server: O 1,969.10 H 1,970.15 L 1,968.96 C 1,969.45
+- gold candle with no FXTM candle: 2023-03-31 23:30:00 server: O 1,969.53 H 1,969.80 L 1,968.47 C 1,969.49
+- gold candle with no FXTM candle: 2023-03-31 23:45:00 server: O 1,969.39 H 1,969.75 L 1,968.47 C 1,969.23
+- gold candle with no FXTM candle: 2023-04-03 23:00:00 server: O 1,985.11 H 1,985.86 L 1,984.60 C 1,985.01
+- gold candle with no FXTM candle: 2023-04-03 23:15:00 server: O 1,985.01 H 1,985.01 L 1,983.99 C 1,983.99
+- gold candle with no FXTM candle: 2023-04-03 23:30:00 server: O 1,983.99 H 1,984.41 L 1,983.59 C 1,984.06
+- gold candle with no FXTM candle: 2023-04-03 23:45:00 server: O 1,984.05 H 1,984.38 L 1,983.69 C 1,984.09
+- gold candle with no FXTM candle: 2023-04-04 23:00:00 server: O 2,021.86 H 2,022.03 L 2,021.10 C 2,021.17
+- gold candle with no FXTM candle: 2023-04-04 23:15:00 server: O 2,021.17 H 2,021.55 L 2,020.88 C 2,021.33
+- gold candle with no FXTM candle: 2023-04-04 23:30:00 server: O 2,021.33 H 2,021.55 L 2,020.74 C 2,021.00
+- gold candle with no FXTM candle: 2023-04-04 23:45:00 server: O 2,020.94 H 2,021.17 L 2,020.30 C 2,020.30
+- gold candle with no FXTM candle: 2023-04-05 23:00:00 server: O 2,021.16 H 2,021.63 L 2,020.43 C 2,020.46
+- gold candle with no FXTM candle: 2023-04-05 23:15:00 server: O 2,020.46 H 2,020.93 L 2,020.31 C 2,020.57
+- gold candle with no FXTM candle: 2023-04-05 23:30:00 server: O 2,020.59 H 2,021.14 L 2,020.52 C 2,020.65
+- gold candle with no FXTM candle: 2023-04-05 23:45:00 server: O 2,020.66 H 2,020.90 L 2,020.15 C 2,020.24
+- gold candle with no FXTM candle: 2023-04-06 23:00:00 server: O 2,006.50 H 2,007.43 L 2,005.78 C 2,007.23
+- gold candle with no FXTM candle: 2023-04-06 23:15:00 server: O 2,007.23 H 2,007.35 L 2,006.71 C 2,006.94
+- gold candle with no FXTM candle: 2023-04-06 23:30:00 server: O 2,006.94 H 2,008.12 L 2,006.94 C 2,007.28
+- gold candle with no FXTM candle: 2023-04-06 23:45:00 server: O 2,007.22 H 2,007.94 L 2,006.92 C 2,007.62
+- gold candle with no FXTM candle: 2023-04-10 23:00:00 server: O 1,991.60 H 1,991.81 L 1,991.12 C 1,991.28
+- gold candle with no FXTM candle: 2023-04-10 23:15:00 server: O 1,991.29 H 1,991.70 L 1,990.85 C 1,991.48
+- gold candle with no FXTM candle: 2023-04-10 23:30:00 server: O 1,991.55 H 1,991.73 L 1,990.81 C 1,991.06
+- gold candle with no FXTM candle: 2023-04-10 23:45:00 server: O 1,991.10 H 1,991.60 L 1,991.10 C 1,991.25
+- gold candle with no FXTM candle: 2023-04-11 23:00:00 server: O 2,004.10 H 2,004.62 L 2,003.90 C 2,003.96
+- gold candle with no FXTM candle: 2023-04-11 23:15:00 server: O 2,003.96 H 2,004.10 L 2,003.65 C 2,003.72
+- gold candle with no FXTM candle: 2023-04-11 23:30:00 server: O 2,003.67 H 2,003.72 L 2,002.91 C 2,003.14
+- gold candle with no FXTM candle: 2023-04-11 23:45:00 server: O 2,003.14 H 2,003.53 L 2,003.09 C 2,003.53
+- gold candle with no FXTM candle: 2023-04-12 23:00:00 server: O 2,013.81 H 2,014.79 L 2,013.22 C 2,013.50
+- gold candle with no FXTM candle: 2023-04-12 23:15:00 server: O 2,013.50 H 2,014.70 L 2,013.32 C 2,014.53
+- gold candle with no FXTM candle: 2023-04-12 23:30:00 server: O 2,014.53 H 2,014.60 L 2,013.66 C 2,014.45
+- gold candle with no FXTM candle: 2023-04-12 23:45:00 server: O 2,014.48 H 2,015.10 L 2,014.29 C 2,014.74
+- gold candle with no FXTM candle: 2023-04-13 23:00:00 server: O 2,040.56 H 2,040.79 L 2,039.93 C 2,039.98
+- gold candle with no FXTM candle: 2023-04-13 23:15:00 server: O 2,039.98 H 2,041.04 L 2,039.87 C 2,040.91
+- gold candle with no FXTM candle: 2023-04-13 23:30:00 server: O 2,040.92 H 2,040.92 L 2,040.24 C 2,040.60
+- gold candle with no FXTM candle: 2023-04-13 23:45:00 server: O 2,040.52 H 2,040.88 L 2,040.38 C 2,040.38
+- gold candle with no FXTM candle: 2023-04-14 23:00:00 server: O 2,005.36 H 2,005.70 L 2,005.12 C 2,005.28
+- gold candle with no FXTM candle: 2023-04-14 23:15:00 server: O 2,005.31 H 2,005.37 L 2,004.10 C 2,004.39
+- gold candle with no FXTM candle: 2023-04-14 23:30:00 server: O 2,004.35 H 2,005.15 L 2,004.07 C 2,004.29
+- gold candle with no FXTM candle: 2023-04-14 23:45:00 server: O 2,004.36 H 2,005.14 L 2,003.74 C 2,004.30
+- gold candle with no FXTM candle: 2023-04-17 23:00:00 server: O 1,996.28 H 1,996.46 L 1,995.36 C 1,995.57
+- gold candle with no FXTM candle: 2023-04-17 23:15:00 server: O 1,995.52 H 1,995.63 L 1,994.74 C 1,995.44
+- gold candle with no FXTM candle: 2023-04-17 23:30:00 server: O 1,995.45 H 1,995.91 L 1,995.02 C 1,995.11
+- gold candle with no FXTM candle: 2023-04-17 23:45:00 server: O 1,995.11 H 1,995.51 L 1,994.47 C 1,995.15
+- gold candle with no FXTM candle: 2023-04-18 23:00:00 server: O 2,004.23 H 2,005.25 L 2,004.12 C 2,004.78
+- gold candle with no FXTM candle: 2023-04-18 23:15:00 server: O 2,004.76 H 2,005.45 L 2,004.69 C 2,005.37
+- gold candle with no FXTM candle: 2023-04-18 23:30:00 server: O 2,005.38 H 2,005.38 L 2,004.67 C 2,004.86
+- gold candle with no FXTM candle: 2023-04-18 23:45:00 server: O 2,004.86 H 2,005.13 L 2,004.64 C 2,004.91
+- gold candle with no FXTM candle: 2023-04-19 23:00:00 server: O 1,994.42 H 1,994.98 L 1,993.91 C 1,994.66
+- gold candle with no FXTM candle: 2023-04-19 23:15:00 server: O 1,994.67 H 1,994.82 L 1,993.89 C 1,994.20
+- gold candle with no FXTM candle: 2023-04-19 23:30:00 server: O 1,994.20 H 1,995.16 L 1,994.07 C 1,995.16
+- gold candle with no FXTM candle: 2023-04-19 23:45:00 server: O 1,995.16 H 1,995.35 L 1,994.57 C 1,994.70
+- gold candle with no FXTM candle: 2023-04-20 23:00:00 server: O 2,003.13 H 2,005.66 L 2,003.08 C 2,005.57
+- gold candle with no FXTM candle: 2023-04-20 23:15:00 server: O 2,005.51 H 2,005.73 L 2,005.22 C 2,005.34
+- gold candle with no FXTM candle: 2023-04-20 23:30:00 server: O 2,005.36 H 2,005.39 L 2,004.27 C 2,004.60
+- gold candle with no FXTM candle: 2023-04-20 23:45:00 server: O 2,004.61 H 2,004.94 L 2,004.26 C 2,004.71
+- gold candle with no FXTM candle: 2023-04-21 23:00:00 server: O 1,982.62 H 1,982.71 L 1,981.77 C 1,982.33
+- gold candle with no FXTM candle: 2023-04-21 23:15:00 server: O 1,982.33 H 1,983.61 L 1,982.19 C 1,983.39
+- gold candle with no FXTM candle: 2023-04-21 23:30:00 server: O 1,983.40 H 1,983.43 L 1,981.99 C 1,982.65
+- gold candle with no FXTM candle: 2023-04-21 23:45:00 server: O 1,982.60 H 1,983.43 L 1,981.71 C 1,982.84
+- gold candle with no FXTM candle: 2023-04-24 23:00:00 server: O 1,988.70 H 1,989.27 L 1,988.28 C 1,989.18
+- gold candle with no FXTM candle: 2023-04-24 23:15:00 server: O 1,989.18 H 1,989.26 L 1,988.75 C 1,989.09
+- gold candle with no FXTM candle: 2023-04-24 23:30:00 server: O 1,989.12 H 1,989.19 L 1,988.58 C 1,988.99
+- gold candle with no FXTM candle: 2023-04-24 23:45:00 server: O 1,988.99 H 1,989.41 L 1,988.79 C 1,988.99
+- gold candle with no FXTM candle: 2023-04-25 23:00:00 server: O 1,999.21 H 1,999.21 L 1,996.18 C 1,996.47
+- gold candle with no FXTM candle: 2023-04-25 23:15:00 server: O 1,996.50 H 1,996.76 L 1,995.81 C 1,995.99
+- gold candle with no FXTM candle: 2023-04-25 23:30:00 server: O 1,995.97 H 1,996.64 L 1,995.84 C 1,996.57
+- gold candle with no FXTM candle: 2023-04-25 23:45:00 server: O 1,996.47 H 1,996.80 L 1,996.35 C 1,996.80
+- gold candle with no FXTM candle: 2023-04-26 23:00:00 server: O 1,987.97 H 1,988.93 L 1,987.20 C 1,988.91
+- gold candle with no FXTM candle: 2023-04-26 23:15:00 server: O 1,988.92 H 1,989.68 L 1,988.85 C 1,989.49
+- gold candle with no FXTM candle: 2023-04-26 23:30:00 server: O 1,989.50 H 1,989.50 L 1,988.72 C 1,988.94
+- gold candle with no FXTM candle: 2023-04-26 23:45:00 server: O 1,988.93 H 1,989.25 L 1,988.57 C 1,989.07
+- gold candle with no FXTM candle: 2023-04-27 23:00:00 server: O 1,988.11 H 1,988.61 L 1,987.75 C 1,988.10
+- gold candle with no FXTM candle: 2023-04-27 23:15:00 server: O 1,988.08 H 1,988.28 L 1,987.76 C 1,987.86
+- gold candle with no FXTM candle: 2023-04-27 23:30:00 server: O 1,987.86 H 1,988.42 L 1,987.44 C 1,987.82
+- gold candle with no FXTM candle: 2023-04-27 23:45:00 server: O 1,987.78 H 1,987.94 L 1,987.44 C 1,987.93
+- gold candle with no FXTM candle: 2023-04-28 23:00:00 server: O 1,989.32 H 1,989.55 L 1,987.99 C 1,989.39
+- gold candle with no FXTM candle: 2023-04-28 23:15:00 server: O 1,989.40 H 1,989.44 L 1,988.52 C 1,988.85
+- gold candle with no FXTM candle: 2023-04-28 23:30:00 server: O 1,988.86 H 1,989.85 L 1,988.86 C 1,989.57
+- gold candle with no FXTM candle: 2023-04-28 23:45:00 server: O 1,989.52 H 1,989.91 L 1,989.08 C 1,989.72
+- gold candle with no FXTM candle: 2023-05-01 23:00:00 server: O 1,979.86 H 1,980.79 L 1,979.84 C 1,980.09
+- gold candle with no FXTM candle: 2023-05-01 23:15:00 server: O 1,980.09 H 1,981.59 L 1,978.01 C 1,980.77
+- gold candle with no FXTM candle: 2023-05-01 23:30:00 server: O 1,980.76 H 1,982.67 L 1,979.36 C 1,981.75
+- gold candle with no FXTM candle: 2023-05-01 23:45:00 server: O 1,981.53 H 1,982.62 L 1,981.47 C 1,982.30
+- gold candle with no FXTM candle: 2023-05-02 23:00:00 server: O 2,018.17 H 2,018.26 L 2,016.61 C 2,016.83
+- gold candle with no FXTM candle: 2023-05-02 23:15:00 server: O 2,016.87 H 2,017.18 L 2,016.07 C 2,016.23
+- gold candle with no FXTM candle: 2023-05-02 23:30:00 server: O 2,016.25 H 2,016.96 L 2,015.90 C 2,015.97
+- gold candle with no FXTM candle: 2023-05-02 23:45:00 server: O 2,016.02 H 2,017.11 L 2,015.92 C 2,016.38
+- gold candle with no FXTM candle: 2023-05-03 23:00:00 server: O 2,035.16 H 2,035.37 L 2,031.06 C 2,031.30
+- gold candle with no FXTM candle: 2023-05-03 23:15:00 server: O 2,031.42 H 2,031.55 L 2,029.05 C 2,031.10
+- gold candle with no FXTM candle: 2023-05-03 23:30:00 server: O 2,031.14 H 2,031.14 L 2,029.57 C 2,031.01
+- gold candle with no FXTM candle: 2023-05-03 23:45:00 server: O 2,031.03 H 2,040.20 L 2,031.03 C 2,039.82
+- gold candle with no FXTM candle: 2023-05-04 23:00:00 server: O 2,049.61 H 2,050.92 L 2,049.05 C 2,050.30
+- gold candle with no FXTM candle: 2023-05-04 23:15:00 server: O 2,050.30 H 2,050.87 L 2,049.89 C 2,050.68
+- gold candle with no FXTM candle: 2023-05-04 23:30:00 server: O 2,050.62 H 2,050.69 L 2,049.10 C 2,050.20
+- gold candle with no FXTM candle: 2023-05-04 23:45:00 server: O 2,050.20 H 2,050.98 L 2,049.90 C 2,050.23
+- gold candle with no FXTM candle: 2023-05-05 23:00:00 server: O 2,017.85 H 2,018.88 L 2,017.24 C 2,017.52
+- gold candle with no FXTM candle: 2023-05-05 23:15:00 server: O 2,017.52 H 2,017.66 L 2,016.88 C 2,017.63
+- gold candle with no FXTM candle: 2023-05-05 23:30:00 server: O 2,017.61 H 2,017.81 L 2,015.88 C 2,016.44
+- gold candle with no FXTM candle: 2023-05-05 23:45:00 server: O 2,016.38 H 2,016.69 L 2,015.63 C 2,016.45
+- gold candle with no FXTM candle: 2023-05-08 23:00:00 server: O 2,020.35 H 2,021.20 L 2,020.15 C 2,021.17
+- gold candle with no FXTM candle: 2023-05-08 23:15:00 server: O 2,021.12 H 2,021.17 L 2,020.52 C 2,020.68
+- gold candle with no FXTM candle: 2023-05-08 23:30:00 server: O 2,020.66 H 2,021.06 L 2,020.50 C 2,020.96
+- gold candle with no FXTM candle: 2023-05-08 23:45:00 server: O 2,020.86 H 2,021.53 L 2,020.86 C 2,021.26
+- gold candle with no FXTM candle: 2023-05-09 23:00:00 server: O 2,034.31 H 2,034.85 L 2,034.16 C 2,034.85
+- gold candle with no FXTM candle: 2023-05-09 23:15:00 server: O 2,034.85 H 2,035.05 L 2,034.54 C 2,034.74
+- gold candle with no FXTM candle: 2023-05-09 23:30:00 server: O 2,034.78 H 2,035.13 L 2,034.46 C 2,034.61
+- gold candle with no FXTM candle: 2023-05-09 23:45:00 server: O 2,034.54 H 2,034.83 L 2,034.13 C 2,034.45
+- gold candle with no FXTM candle: 2023-05-10 23:00:00 server: O 2,030.97 H 2,031.32 L 2,030.49 C 2,030.94
+- gold candle with no FXTM candle: 2023-05-10 23:15:00 server: O 2,030.94 H 2,031.15 L 2,030.67 C 2,031.09
+- gold candle with no FXTM candle: 2023-05-10 23:30:00 server: O 2,031.08 H 2,031.57 L 2,031.08 C 2,031.27
+- gold candle with no FXTM candle: 2023-05-10 23:45:00 server: O 2,031.36 H 2,031.44 L 2,029.14 C 2,029.88
+- gold candle with no FXTM candle: 2023-05-11 23:00:00 server: O 2,014.26 H 2,014.72 L 2,014.05 C 2,014.36
+- gold candle with no FXTM candle: 2023-05-11 23:15:00 server: O 2,014.38 H 2,014.50 L 2,013.77 C 2,013.87
+- gold candle with no FXTM candle: 2023-05-11 23:30:00 server: O 2,013.87 H 2,014.53 L 2,013.84 C 2,014.50
+- gold candle with no FXTM candle: 2023-05-11 23:45:00 server: O 2,014.47 H 2,015.04 L 2,014.26 C 2,014.91
+- gold candle with no FXTM candle: 2023-05-12 23:00:00 server: O 2,010.91 H 2,011.47 L 2,010.66 C 2,010.85
+- gold candle with no FXTM candle: 2023-05-12 23:15:00 server: O 2,010.85 H 2,011.02 L 2,010.35 C 2,010.53
+- gold candle with no FXTM candle: 2023-05-12 23:30:00 server: O 2,010.51 H 2,011.49 L 2,010.46 C 2,011.22
+- gold candle with no FXTM candle: 2023-05-12 23:45:00 server: O 2,011.18 H 2,011.18 L 2,010.67 C 2,010.90
+- gold candle with no FXTM candle: 2023-05-15 23:00:00 server: O 2,015.08 H 2,016.00 L 2,015.08 C 2,016.00
+- gold candle with no FXTM candle: 2023-05-15 23:15:00 server: O 2,015.99 H 2,016.15 L 2,015.48 C 2,015.53
+- gold candle with no FXTM candle: 2023-05-15 23:30:00 server: O 2,015.53 H 2,016.05 L 2,015.49 C 2,016.02
+- gold candle with no FXTM candle: 2023-05-15 23:45:00 server: O 2,016.01 H 2,016.19 L 2,015.78 C 2,016.19
+- gold candle with no FXTM candle: 2023-05-16 23:00:00 server: O 1,989.98 H 1,991.13 L 1,988.84 C 1,988.91
+- gold candle with no FXTM candle: 2023-05-16 23:15:00 server: O 1,988.95 H 1,990.03 L 1,988.56 C 1,988.69
+- gold candle with no FXTM candle: 2023-05-16 23:30:00 server: O 1,988.66 H 1,989.42 L 1,988.66 C 1,989.34
+- gold candle with no FXTM candle: 2023-05-16 23:45:00 server: O 1,989.34 H 1,989.50 L 1,988.63 C 1,988.93
+- gold candle with no FXTM candle: 2023-05-17 23:00:00 server: O 1,983.01 H 1,983.19 L 1,982.48 C 1,982.91
+- gold candle with no FXTM candle: 2023-05-17 23:15:00 server: O 1,982.91 H 1,982.97 L 1,982.40 C 1,982.63
+- gold candle with no FXTM candle: 2023-05-17 23:30:00 server: O 1,982.64 H 1,982.66 L 1,981.73 C 1,981.87
+- gold candle with no FXTM candle: 2023-05-17 23:45:00 server: O 1,981.84 H 1,982.13 L 1,981.59 C 1,981.87
+- gold candle with no FXTM candle: 2023-05-18 23:00:00 server: O 1,957.27 H 1,957.64 L 1,956.92 C 1,957.44
+- gold candle with no FXTM candle: 2023-05-18 23:15:00 server: O 1,957.45 H 1,957.64 L 1,957.02 C 1,957.14
+- gold candle with no FXTM candle: 2023-05-18 23:30:00 server: O 1,957.14 H 1,957.48 L 1,957.14 C 1,957.37
+- gold candle with no FXTM candle: 2023-05-18 23:45:00 server: O 1,957.38 H 1,957.54 L 1,957.31 C 1,957.53
+- gold candle with no FXTM candle: 2023-05-19 23:00:00 server: O 1,976.25 H 1,976.67 L 1,975.48 C 1,975.77
+- gold candle with no FXTM candle: 2023-05-19 23:15:00 server: O 1,975.74 H 1,977.24 L 1,975.74 C 1,977.02
+- gold candle with no FXTM candle: 2023-05-19 23:30:00 server: O 1,976.88 H 1,977.28 L 1,976.66 C 1,977.12
+- gold candle with no FXTM candle: 2023-05-19 23:45:00 server: O 1,977.08 H 1,977.70 L 1,976.76 C 1,977.46
+- gold candle with no FXTM candle: 2023-05-22 23:00:00 server: O 1,972.12 H 1,972.55 L 1,971.76 C 1,971.85
+- gold candle with no FXTM candle: 2023-05-22 23:15:00 server: O 1,971.87 H 1,972.53 L 1,971.86 C 1,972.11
+- gold candle with no FXTM candle: 2023-05-22 23:30:00 server: O 1,972.10 H 1,972.16 L 1,971.63 C 1,971.87
+- gold candle with no FXTM candle: 2023-05-22 23:45:00 server: O 1,971.86 H 1,972.00 L 1,971.62 C 1,971.62
+- gold candle with no FXTM candle: 2023-05-23 23:00:00 server: O 1,974.82 H 1,975.24 L 1,974.27 C 1,974.56
+- gold candle with no FXTM candle: 2023-05-23 23:15:00 server: O 1,974.57 H 1,975.00 L 1,974.39 C 1,974.90
+- gold candle with no FXTM candle: 2023-05-23 23:30:00 server: O 1,974.89 H 1,974.98 L 1,974.35 C 1,974.63
+- gold candle with no FXTM candle: 2023-05-23 23:45:00 server: O 1,974.65 H 1,975.24 L 1,974.48 C 1,975.19
+- gold candle with no FXTM candle: 2023-05-24 23:00:00 server: O 1,959.01 H 1,960.10 L 1,958.69 C 1,959.59
+- gold candle with no FXTM candle: 2023-05-24 23:15:00 server: O 1,959.56 H 1,959.88 L 1,958.41 C 1,958.55
+- gold candle with no FXTM candle: 2023-05-24 23:30:00 server: O 1,958.55 H 1,958.81 L 1,957.53 C 1,957.89
+- gold candle with no FXTM candle: 2023-05-24 23:45:00 server: O 1,957.89 H 1,958.42 L 1,957.23 C 1,957.24
+- gold candle with no FXTM candle: 2023-05-25 23:00:00 server: O 1,940.20 H 1,940.59 L 1,939.79 C 1,940.35
+- gold candle with no FXTM candle: 2023-05-25 23:15:00 server: O 1,940.33 H 1,940.91 L 1,940.27 C 1,940.54
+- gold candle with no FXTM candle: 2023-05-25 23:30:00 server: O 1,940.60 H 1,940.78 L 1,939.88 C 1,940.06
+- gold candle with no FXTM candle: 2023-05-25 23:45:00 server: O 1,940.14 H 1,940.68 L 1,939.98 C 1,940.42
+- gold candle with no FXTM candle: 2023-05-26 23:00:00 server: O 1,947.43 H 1,947.53 L 1,946.49 C 1,947.29
+- gold candle with no FXTM candle: 2023-05-26 23:15:00 server: O 1,947.29 H 1,947.53 L 1,946.71 C 1,946.87
+- gold candle with no FXTM candle: 2023-05-26 23:30:00 server: O 1,946.75 H 1,946.87 L 1,946.45 C 1,946.70
+- gold candle with no FXTM candle: 2023-05-26 23:45:00 server: O 1,946.70 H 1,946.98 L 1,945.99 C 1,946.69
+- gold candle with no FXTM candle: 2023-05-30 23:00:00 server: O 1,960.14 H 1,960.14 L 1,959.03 C 1,959.11
+- gold candle with no FXTM candle: 2023-05-30 23:15:00 server: O 1,959.11 H 1,959.35 L 1,958.88 C 1,959.34
+- gold candle with no FXTM candle: 2023-05-30 23:30:00 server: O 1,959.34 H 1,959.62 L 1,959.11 C 1,959.51
+- gold candle with no FXTM candle: 2023-05-30 23:45:00 server: O 1,959.45 H 1,959.88 L 1,959.39 C 1,959.53
+- gold candle with no FXTM candle: 2023-05-31 23:00:00 server: O 1,963.10 H 1,963.66 L 1,962.65 C 1,963.23
+- gold candle with no FXTM candle: 2023-05-31 23:15:00 server: O 1,963.22 H 1,963.51 L 1,962.45 C 1,963.23
+- gold candle with no FXTM candle: 2023-05-31 23:30:00 server: O 1,963.22 H 1,963.24 L 1,962.53 C 1,962.87
+- gold candle with no FXTM candle: 2023-05-31 23:45:00 server: O 1,962.86 H 1,963.29 L 1,962.75 C 1,963.06
+- gold candle with no FXTM candle: 2023-06-01 23:00:00 server: O 1,978.07 H 1,978.34 L 1,977.74 C 1,977.78
+- gold candle with no FXTM candle: 2023-06-01 23:15:00 server: O 1,977.78 H 1,977.81 L 1,977.40 C 1,977.52
+- gold candle with no FXTM candle: 2023-06-01 23:30:00 server: O 1,977.50 H 1,977.93 L 1,977.41 C 1,977.72
+- gold candle with no FXTM candle: 2023-06-01 23:45:00 server: O 1,977.74 H 1,977.89 L 1,977.45 C 1,977.54
+- gold candle with no FXTM candle: 2023-06-02 23:00:00 server: O 1,948.64 H 1,948.96 L 1,948.24 C 1,948.43
+- gold candle with no FXTM candle: 2023-06-02 23:15:00 server: O 1,948.43 H 1,948.78 L 1,948.29 C 1,948.46
+- gold candle with no FXTM candle: 2023-06-02 23:30:00 server: O 1,948.41 H 1,948.66 L 1,948.12 C 1,948.25
+- gold candle with no FXTM candle: 2023-06-02 23:45:00 server: O 1,948.25 H 1,948.45 L 1,947.50 C 1,947.58
+- gold candle with no FXTM candle: 2023-06-05 23:00:00 server: O 1,961.16 H 1,961.70 L 1,961.00 C 1,961.11
+- gold candle with no FXTM candle: 2023-06-05 23:15:00 server: O 1,961.11 H 1,961.54 L 1,961.05 C 1,961.38
+- gold candle with no FXTM candle: 2023-06-05 23:30:00 server: O 1,961.39 H 1,961.41 L 1,961.10 C 1,961.39
+- gold candle with no FXTM candle: 2023-06-05 23:45:00 server: O 1,961.40 H 1,961.83 L 1,961.25 C 1,961.59
+- gold candle with no FXTM candle: 2023-06-06 23:00:00 server: O 1,962.90 H 1,963.51 L 1,962.48 C 1,962.52
+- gold candle with no FXTM candle: 2023-06-06 23:15:00 server: O 1,962.52 H 1,963.30 L 1,962.52 C 1,962.84
+- gold candle with no FXTM candle: 2023-06-06 23:30:00 server: O 1,962.83 H 1,963.12 L 1,962.69 C 1,962.97
+- gold candle with no FXTM candle: 2023-06-06 23:45:00 server: O 1,963.06 H 1,963.15 L 1,962.79 C 1,963.08
+- gold candle with no FXTM candle: 2023-06-07 23:00:00 server: O 1,939.96 H 1,941.37 L 1,939.84 C 1,941.34
+- gold candle with no FXTM candle: 2023-06-07 23:15:00 server: O 1,941.34 H 1,941.57 L 1,940.30 C 1,940.56
+- gold candle with no FXTM candle: 2023-06-07 23:30:00 server: O 1,940.55 H 1,940.90 L 1,940.44 C 1,940.56
+- gold candle with no FXTM candle: 2023-06-07 23:45:00 server: O 1,940.57 H 1,940.72 L 1,939.96 C 1,940.10
+- gold candle with no FXTM candle: 2023-06-08 23:00:00 server: O 1,964.99 H 1,965.62 L 1,964.83 C 1,965.58
+- gold candle with no FXTM candle: 2023-06-08 23:15:00 server: O 1,965.52 H 1,965.98 L 1,965.07 C 1,965.98
+- gold candle with no FXTM candle: 2023-06-08 23:30:00 server: O 1,965.98 H 1,965.98 L 1,965.37 C 1,965.39
+- gold candle with no FXTM candle: 2023-06-08 23:45:00 server: O 1,965.42 H 1,965.81 L 1,965.31 C 1,965.35
+- gold candle with no FXTM candle: 2023-06-09 23:00:00 server: O 1,960.14 H 1,960.60 L 1,960.07 C 1,960.23
+- gold candle with no FXTM candle: 2023-06-09 23:15:00 server: O 1,960.23 H 1,960.96 L 1,960.23 C 1,960.87
+- gold candle with no FXTM candle: 2023-06-09 23:30:00 server: O 1,960.82 H 1,961.15 L 1,960.61 C 1,960.79
+- gold candle with no FXTM candle: 2023-06-09 23:45:00 server: O 1,960.75 H 1,961.05 L 1,960.50 C 1,960.56
+- gold candle with no FXTM candle: 2023-06-12 23:00:00 server: O 1,958.08 H 1,958.57 L 1,957.97 C 1,958.31
+- gold candle with no FXTM candle: 2023-06-12 23:15:00 server: O 1,958.31 H 1,958.45 L 1,957.07 C 1,957.09
+- gold candle with no FXTM candle: 2023-06-12 23:30:00 server: O 1,957.13 H 1,957.69 L 1,956.88 C 1,956.93
+- gold candle with no FXTM candle: 2023-06-12 23:45:00 server: O 1,956.88 H 1,957.76 L 1,956.74 C 1,957.66
+- gold candle with no FXTM candle: 2023-06-13 23:00:00 server: O 1,943.48 H 1,944.29 L 1,942.67 C 1,944.09
+- gold candle with no FXTM candle: 2023-06-13 23:15:00 server: O 1,944.12 H 1,944.55 L 1,943.10 C 1,943.17
+- gold candle with no FXTM candle: 2023-06-13 23:30:00 server: O 1,943.19 H 1,943.19 L 1,942.11 C 1,942.24
+- gold candle with no FXTM candle: 2023-06-13 23:45:00 server: O 1,942.28 H 1,943.53 L 1,942.23 C 1,943.31
+- gold candle with no FXTM candle: 2023-06-14 23:00:00 server: O 1,945.05 H 1,946.19 L 1,945.01 C 1,945.72
+- gold candle with no FXTM candle: 2023-06-14 23:15:00 server: O 1,945.74 H 1,945.74 L 1,943.45 C 1,943.52
+- gold candle with no FXTM candle: 2023-06-14 23:30:00 server: O 1,943.52 H 1,943.58 L 1,941.25 C 1,941.37
+- gold candle with no FXTM candle: 2023-06-14 23:45:00 server: O 1,941.37 H 1,941.68 L 1,939.66 C 1,940.19
+- gold candle with no FXTM candle: 2023-06-15 23:00:00 server: O 1,958.71 H 1,958.86 L 1,957.91 C 1,957.91
+- gold candle with no FXTM candle: 2023-06-15 23:15:00 server: O 1,957.91 H 1,958.19 L 1,957.77 C 1,957.92
+- gold candle with no FXTM candle: 2023-06-15 23:30:00 server: O 1,957.92 H 1,958.11 L 1,957.74 C 1,957.94
+- gold candle with no FXTM candle: 2023-06-15 23:45:00 server: O 1,957.93 H 1,958.08 L 1,957.79 C 1,957.86
+- gold candle with no FXTM candle: 2023-06-16 23:00:00 server: O 1,955.44 H 1,956.37 L 1,955.44 C 1,956.36
+- gold candle with no FXTM candle: 2023-06-16 23:15:00 server: O 1,956.35 H 1,956.96 L 1,956.24 C 1,956.59
+- gold candle with no FXTM candle: 2023-06-16 23:30:00 server: O 1,956.58 H 1,957.68 L 1,956.58 C 1,957.48
+- gold candle with no FXTM candle: 2023-06-16 23:45:00 server: O 1,957.47 H 1,958.15 L 1,957.34 C 1,957.36
+- gold candle with no FXTM candle: 2023-06-20 23:00:00 server: O 1,936.20 H 1,936.81 L 1,935.94 C 1,936.19
+- gold candle with no FXTM candle: 2023-06-20 23:15:00 server: O 1,936.20 H 1,936.53 L 1,936.04 C 1,936.37
+- gold candle with no FXTM candle: 2023-06-20 23:30:00 server: O 1,936.36 H 1,936.50 L 1,935.61 C 1,935.89
+- gold candle with no FXTM candle: 2023-06-20 23:45:00 server: O 1,935.90 H 1,936.05 L 1,935.45 C 1,935.92
+- gold candle with no FXTM candle: 2023-06-21 23:00:00 server: O 1,933.53 H 1,934.53 L 1,932.64 C 1,932.90
+- gold candle with no FXTM candle: 2023-06-21 23:15:00 server: O 1,932.90 H 1,933.30 L 1,932.67 C 1,933.21
+- gold candle with no FXTM candle: 2023-06-21 23:30:00 server: O 1,933.22 H 1,933.26 L 1,932.22 C 1,932.29
+- gold candle with no FXTM candle: 2023-06-21 23:45:00 server: O 1,932.29 H 1,932.88 L 1,931.94 C 1,932.39
+- gold candle with no FXTM candle: 2023-06-22 23:00:00 server: O 1,913.96 H 1,914.54 L 1,913.51 C 1,913.72
+- gold candle with no FXTM candle: 2023-06-22 23:15:00 server: O 1,913.69 H 1,914.18 L 1,913.55 C 1,914.07
+- gold candle with no FXTM candle: 2023-06-22 23:30:00 server: O 1,913.98 H 1,913.99 L 1,912.73 C 1,912.73
+- gold candle with no FXTM candle: 2023-06-22 23:45:00 server: O 1,912.74 H 1,913.49 L 1,912.37 C 1,913.36
+- gold candle with no FXTM candle: 2023-06-23 23:00:00 server: O 1,919.05 H 1,920.03 L 1,919.00 C 1,919.77
+- gold candle with no FXTM candle: 2023-06-23 23:15:00 server: O 1,919.73 H 1,919.85 L 1,919.41 C 1,919.70
+- gold candle with no FXTM candle: 2023-06-23 23:30:00 server: O 1,919.75 H 1,919.90 L 1,919.47 C 1,919.55
+- gold candle with no FXTM candle: 2023-06-23 23:45:00 server: O 1,919.50 H 1,921.56 L 1,919.26 C 1,920.81
+- gold candle with no FXTM candle: 2023-06-26 23:00:00 server: O 1,922.88 H 1,923.17 L 1,922.62 C 1,922.67
+- gold candle with no FXTM candle: 2023-06-26 23:15:00 server: O 1,922.66 H 1,923.04 L 1,922.62 C 1,922.91
+- gold candle with no FXTM candle: 2023-06-26 23:30:00 server: O 1,922.95 H 1,923.29 L 1,922.94 C 1,923.18
+- gold candle with no FXTM candle: 2023-06-26 23:45:00 server: O 1,923.20 H 1,923.44 L 1,923.01 C 1,923.15
+- gold candle with no FXTM candle: 2023-06-27 23:00:00 server: O 1,913.80 H 1,913.88 L 1,912.99 C 1,913.30
+- gold candle with no FXTM candle: 2023-06-27 23:15:00 server: O 1,913.31 H 1,913.82 L 1,913.31 C 1,913.79
+- gold candle with no FXTM candle: 2023-06-27 23:30:00 server: O 1,913.79 H 1,913.79 L 1,913.05 C 1,913.12
+- gold candle with no FXTM candle: 2023-06-27 23:45:00 server: O 1,913.15 H 1,913.38 L 1,912.98 C 1,913.38
+- gold candle with no FXTM candle: 2023-06-28 23:00:00 server: O 1,909.31 H 1,910.08 L 1,909.26 C 1,909.72
+- gold candle with no FXTM candle: 2023-06-28 23:15:00 server: O 1,909.68 H 1,909.74 L 1,909.18 C 1,909.27
+- gold candle with no FXTM candle: 2023-06-28 23:30:00 server: O 1,909.23 H 1,909.49 L 1,908.08 C 1,908.16
+- gold candle with no FXTM candle: 2023-06-28 23:45:00 server: O 1,908.16 H 1,908.16 L 1,906.80 C 1,907.35
+- gold candle with no FXTM candle: 2023-06-29 23:00:00 server: O 1,907.65 H 1,907.83 L 1,907.36 C 1,907.56
+- gold candle with no FXTM candle: 2023-06-29 23:15:00 server: O 1,907.52 H 1,907.86 L 1,907.43 C 1,907.60
+- gold candle with no FXTM candle: 2023-06-29 23:30:00 server: O 1,907.60 H 1,908.35 L 1,907.59 C 1,908.27
+- gold candle with no FXTM candle: 2023-06-29 23:45:00 server: O 1,908.27 H 1,908.36 L 1,908.10 C 1,908.21
+- gold candle with no FXTM candle: 2023-06-30 23:00:00 server: O 1,920.06 H 1,920.07 L 1,918.79 C 1,918.87
+- gold candle with no FXTM candle: 2023-06-30 23:15:00 server: O 1,918.86 H 1,918.89 L 1,918.13 C 1,918.25
+- gold candle with no FXTM candle: 2023-06-30 23:30:00 server: O 1,918.26 H 1,918.94 L 1,918.17 C 1,918.78
+- gold candle with no FXTM candle: 2023-06-30 23:45:00 server: O 1,918.76 H 1,919.38 L 1,918.64 C 1,919.06
+- gold candle with no FXTM candle: 2023-07-03 23:00:00 server: O 1,921.31 H 1,921.41 L 1,921.05 C 1,921.31
+- gold candle with no FXTM candle: 2023-07-03 23:15:00 server: O 1,921.31 H 1,921.48 L 1,921.18 C 1,921.19
+- gold candle with no FXTM candle: 2023-07-03 23:30:00 server: O 1,921.19 H 1,921.60 L 1,921.14 C 1,921.50
+- gold candle with no FXTM candle: 2023-07-03 23:45:00 server: O 1,921.50 H 1,921.66 L 1,921.18 C 1,921.40
+- gold candle with no FXTM candle: 2023-07-05 23:00:00 server: O 1,915.86 H 1,916.70 L 1,915.77 C 1,916.50
+- gold candle with no FXTM candle: 2023-07-05 23:15:00 server: O 1,916.50 H 1,916.72 L 1,915.78 C 1,915.90
+- gold candle with no FXTM candle: 2023-07-05 23:30:00 server: O 1,915.86 H 1,915.94 L 1,915.40 C 1,915.40
+- gold candle with no FXTM candle: 2023-07-05 23:45:00 server: O 1,915.40 H 1,915.44 L 1,914.76 C 1,914.94
+- gold candle with no FXTM candle: 2023-07-06 23:00:00 server: O 1,910.26 H 1,910.59 L 1,909.97 C 1,910.26
+- gold candle with no FXTM candle: 2023-07-06 23:15:00 server: O 1,910.26 H 1,910.29 L 1,909.85 C 1,910.02
+- gold candle with no FXTM candle: 2023-07-06 23:30:00 server: O 1,910.02 H 1,910.74 L 1,909.91 C 1,910.44
+- gold candle with no FXTM candle: 2023-07-06 23:45:00 server: O 1,910.46 H 1,910.86 L 1,910.35 C 1,910.82
+- gold candle with no FXTM candle: 2023-07-07 23:00:00 server: O 1,924.75 H 1,925.08 L 1,924.57 C 1,924.97
+- gold candle with no FXTM candle: 2023-07-07 23:15:00 server: O 1,924.97 H 1,925.07 L 1,924.23 C 1,924.54
+- gold candle with no FXTM candle: 2023-07-07 23:30:00 server: O 1,924.53 H 1,925.07 L 1,924.33 C 1,925.07
+- gold candle with no FXTM candle: 2023-07-07 23:45:00 server: O 1,925.07 H 1,925.32 L 1,924.84 C 1,925.29
+- gold candle with no FXTM candle: 2023-07-10 23:00:00 server: O 1,925.88 H 1,925.89 L 1,924.84 C 1,925.17
+- gold candle with no FXTM candle: 2023-07-10 23:15:00 server: O 1,925.21 H 1,925.49 L 1,925.11 C 1,925.31
+- gold candle with no FXTM candle: 2023-07-10 23:30:00 server: O 1,925.31 H 1,925.44 L 1,925.08 C 1,925.10
+- gold candle with no FXTM candle: 2023-07-10 23:45:00 server: O 1,925.10 H 1,925.43 L 1,924.90 C 1,925.23
+- gold candle with no FXTM candle: 2023-07-11 23:00:00 server: O 1,932.46 H 1,932.50 L 1,931.94 C 1,931.96
+- gold candle with no FXTM candle: 2023-07-11 23:15:00 server: O 1,931.95 H 1,932.16 L 1,931.90 C 1,931.91
+- gold candle with no FXTM candle: 2023-07-11 23:30:00 server: O 1,931.90 H 1,932.13 L 1,931.63 C 1,932.12
+- gold candle with no FXTM candle: 2023-07-11 23:45:00 server: O 1,932.12 H 1,932.33 L 1,931.91 C 1,932.33
+- gold candle with no FXTM candle: 2023-07-12 23:00:00 server: O 1,958.69 H 1,958.70 L 1,957.56 C 1,957.73
+- gold candle with no FXTM candle: 2023-07-12 23:15:00 server: O 1,957.73 H 1,958.40 L 1,957.55 C 1,958.29
+- gold candle with no FXTM candle: 2023-07-12 23:30:00 server: O 1,958.29 H 1,958.34 L 1,957.77 C 1,957.83
+- gold candle with no FXTM candle: 2023-07-12 23:45:00 server: O 1,957.85 H 1,958.04 L 1,957.47 C 1,957.50
+- gold candle with no FXTM candle: 2023-07-13 23:00:00 server: O 1,960.08 H 1,960.72 L 1,959.86 C 1,960.02
+- gold candle with no FXTM candle: 2023-07-13 23:15:00 server: O 1,960.05 H 1,960.30 L 1,959.84 C 1,960.13
+- gold candle with no FXTM candle: 2023-07-13 23:30:00 server: O 1,960.14 H 1,960.50 L 1,960.11 C 1,960.34
+- gold candle with no FXTM candle: 2023-07-13 23:45:00 server: O 1,960.34 H 1,960.52 L 1,960.20 C 1,960.49
+- gold candle with no FXTM candle: 2023-07-14 23:00:00 server: O 1,954.37 H 1,955.06 L 1,954.37 C 1,954.94
+- gold candle with no FXTM candle: 2023-07-14 23:15:00 server: O 1,954.95 H 1,955.44 L 1,954.79 C 1,955.30
+- gold candle with no FXTM candle: 2023-07-14 23:30:00 server: O 1,955.25 H 1,955.47 L 1,955.02 C 1,955.06
+- gold candle with no FXTM candle: 2023-07-14 23:45:00 server: O 1,955.05 H 1,955.68 L 1,954.52 C 1,955.13
+- gold candle with no FXTM candle: 2023-07-17 23:00:00 server: O 1,955.33 H 1,955.51 L 1,954.60 C 1,954.63
+- gold candle with no FXTM candle: 2023-07-17 23:15:00 server: O 1,954.63 H 1,954.86 L 1,954.42 C 1,954.53
+- gold candle with no FXTM candle: 2023-07-17 23:30:00 server: O 1,954.81 H 1,955.01 L 1,954.49 C 1,954.85
+- gold candle with no FXTM candle: 2023-07-17 23:45:00 server: O 1,954.85 H 1,955.02 L 1,954.69 C 1,954.84
+- gold candle with no FXTM candle: 2023-07-18 23:00:00 server: O 1,977.71 H 1,978.28 L 1,977.41 C 1,977.85
+- gold candle with no FXTM candle: 2023-07-18 23:15:00 server: O 1,977.86 H 1,978.72 L 1,977.79 C 1,978.35
+- gold candle with no FXTM candle: 2023-07-18 23:30:00 server: O 1,978.35 H 1,978.69 L 1,978.25 C 1,978.44
+- gold candle with no FXTM candle: 2023-07-18 23:45:00 server: O 1,978.44 H 1,978.95 L 1,978.43 C 1,978.76
+- gold candle with no FXTM candle: 2023-07-19 23:00:00 server: O 1,978.50 H 1,978.56 L 1,977.13 C 1,977.24
+- gold candle with no FXTM candle: 2023-07-19 23:15:00 server: O 1,977.23 H 1,977.61 L 1,977.13 C 1,977.25
+- gold candle with no FXTM candle: 2023-07-19 23:30:00 server: O 1,977.29 H 1,977.34 L 1,976.94 C 1,977.01
+- gold candle with no FXTM candle: 2023-07-19 23:45:00 server: O 1,977.01 H 1,977.16 L 1,976.63 C 1,977.08
+- gold candle with no FXTM candle: 2023-07-20 23:00:00 server: O 1,968.79 H 1,969.60 L 1,968.47 C 1,968.82
+- gold candle with no FXTM candle: 2023-07-20 23:15:00 server: O 1,968.82 H 1,969.36 L 1,968.78 C 1,969.15
+- gold candle with no FXTM candle: 2023-07-20 23:30:00 server: O 1,969.08 H 1,969.67 L 1,969.08 C 1,969.51
+- gold candle with no FXTM candle: 2023-07-20 23:45:00 server: O 1,969.51 H 1,969.74 L 1,969.30 C 1,969.42
+- gold candle with no FXTM candle: 2023-07-21 23:00:00 server: O 1,962.49 H 1,962.65 L 1,961.49 C 1,961.53
+- gold candle with no FXTM candle: 2023-07-21 23:15:00 server: O 1,961.56 H 1,962.17 L 1,961.52 C 1,962.11
+- gold candle with no FXTM candle: 2023-07-21 23:30:00 server: O 1,962.11 H 1,962.18 L 1,961.79 C 1,961.89
+- gold candle with no FXTM candle: 2023-07-21 23:45:00 server: O 1,961.84 H 1,962.09 L 1,961.52 C 1,961.63
+- gold candle with no FXTM candle: 2023-07-24 23:00:00 server: O 1,954.32 H 1,954.72 L 1,954.10 C 1,954.61
+- gold candle with no FXTM candle: 2023-07-24 23:15:00 server: O 1,954.60 H 1,955.41 L 1,954.59 C 1,955.13
+- gold candle with no FXTM candle: 2023-07-24 23:30:00 server: O 1,955.13 H 1,955.43 L 1,954.52 C 1,954.63
+- gold candle with no FXTM candle: 2023-07-24 23:45:00 server: O 1,954.62 H 1,954.87 L 1,954.18 C 1,954.55
+- gold candle with no FXTM candle: 2023-07-25 23:00:00 server: O 1,964.43 H 1,965.08 L 1,964.20 C 1,964.58
+- gold candle with no FXTM candle: 2023-07-25 23:15:00 server: O 1,964.56 H 1,964.84 L 1,964.22 C 1,964.74
+- gold candle with no FXTM candle: 2023-07-25 23:30:00 server: O 1,964.73 H 1,964.99 L 1,964.55 C 1,964.92
+- gold candle with no FXTM candle: 2023-07-25 23:45:00 server: O 1,964.91 H 1,965.17 L 1,964.48 C 1,964.57
+- gold candle with no FXTM candle: 2023-07-26 23:00:00 server: O 1,974.78 H 1,974.78 L 1,973.50 C 1,973.72
+- gold candle with no FXTM candle: 2023-07-26 23:15:00 server: O 1,973.72 H 1,973.89 L 1,972.48 C 1,972.73
+- gold candle with no FXTM candle: 2023-07-26 23:30:00 server: O 1,972.69 H 1,972.90 L 1,972.15 C 1,972.22
+- gold candle with no FXTM candle: 2023-07-26 23:45:00 server: O 1,972.25 H 1,972.29 L 1,971.98 C 1,972.13
+- gold candle with no FXTM candle: 2023-07-27 23:00:00 server: O 1,944.21 H 1,944.36 L 1,943.41 C 1,943.72
+- gold candle with no FXTM candle: 2023-07-27 23:15:00 server: O 1,943.74 H 1,944.72 L 1,943.68 C 1,944.51
+- gold candle with no FXTM candle: 2023-07-27 23:30:00 server: O 1,944.50 H 1,945.02 L 1,944.48 C 1,944.68
+- gold candle with no FXTM candle: 2023-07-27 23:45:00 server: O 1,944.70 H 1,945.32 L 1,944.42 C 1,944.63
+- gold candle with no FXTM candle: 2023-07-28 23:00:00 server: O 1,959.08 H 1,959.56 L 1,958.62 C 1,958.89
+- gold candle with no FXTM candle: 2023-07-28 23:15:00 server: O 1,958.89 H 1,959.25 L 1,958.82 C 1,958.94
+- gold candle with no FXTM candle: 2023-07-28 23:30:00 server: O 1,958.94 H 1,959.07 L 1,958.71 C 1,958.94
+- gold candle with no FXTM candle: 2023-07-28 23:45:00 server: O 1,958.94 H 1,959.33 L 1,958.80 C 1,959.03
+- gold candle with no FXTM candle: 2023-07-31 23:00:00 server: O 1,964.64 H 1,965.97 L 1,964.56 C 1,965.21
+- gold candle with no FXTM candle: 2023-07-31 23:15:00 server: O 1,965.21 H 1,965.77 L 1,965.16 C 1,965.43
+- gold candle with no FXTM candle: 2023-07-31 23:30:00 server: O 1,965.43 H 1,965.43 L 1,964.73 C 1,965.11
+- gold candle with no FXTM candle: 2023-07-31 23:45:00 server: O 1,965.12 H 1,965.66 L 1,965.06 C 1,965.64
+- gold candle with no FXTM candle: 2023-08-01 23:00:00 server: O 1,944.42 H 1,944.85 L 1,944.20 C 1,944.27
+- gold candle with no FXTM candle: 2023-08-01 23:15:00 server: O 1,944.27 H 1,944.57 L 1,944.15 C 1,944.39
+- gold candle with no FXTM candle: 2023-08-01 23:30:00 server: O 1,944.39 H 1,944.47 L 1,944.13 C 1,944.16
+- gold candle with no FXTM candle: 2023-08-01 23:45:00 server: O 1,944.16 H 1,944.22 L 1,944.05 C 1,944.11
+- gold candle with no FXTM candle: 2023-08-02 23:00:00 server: O 1,935.16 H 1,935.50 L 1,935.02 C 1,935.31
+- gold candle with no FXTM candle: 2023-08-02 23:15:00 server: O 1,935.33 H 1,935.52 L 1,935.11 C 1,935.14
+- gold candle with no FXTM candle: 2023-08-02 23:30:00 server: O 1,935.12 H 1,935.18 L 1,934.85 C 1,934.86
+- gold candle with no FXTM candle: 2023-08-02 23:45:00 server: O 1,934.86 H 1,934.90 L 1,934.41 C 1,934.55
+- gold candle with no FXTM candle: 2023-08-03 23:00:00 server: O 1,934.25 H 1,934.72 L 1,934.15 C 1,934.65
+- gold candle with no FXTM candle: 2023-08-03 23:15:00 server: O 1,934.64 H 1,934.64 L 1,934.28 C 1,934.40
+- gold candle with no FXTM candle: 2023-08-03 23:30:00 server: O 1,934.44 H 1,934.61 L 1,934.02 C 1,934.13
+- gold candle with no FXTM candle: 2023-08-03 23:45:00 server: O 1,934.13 H 1,934.34 L 1,933.90 C 1,934.17
+- gold candle with no FXTM candle: 2023-08-04 23:00:00 server: O 1,941.33 H 1,942.10 L 1,941.14 C 1,942.08
+- gold candle with no FXTM candle: 2023-08-04 23:15:00 server: O 1,942.07 H 1,942.12 L 1,941.68 C 1,941.74
+- gold candle with no FXTM candle: 2023-08-04 23:30:00 server: O 1,941.74 H 1,942.75 L 1,941.71 C 1,942.63
+- gold candle with no FXTM candle: 2023-08-04 23:45:00 server: O 1,942.63 H 1,943.19 L 1,942.35 C 1,942.55
+- gold candle with no FXTM candle: 2023-08-07 23:00:00 server: O 1,936.65 H 1,936.68 L 1,935.73 C 1,935.94
+- gold candle with no FXTM candle: 2023-08-07 23:15:00 server: O 1,935.94 H 1,936.13 L 1,935.73 C 1,935.94
+- gold candle with no FXTM candle: 2023-08-07 23:30:00 server: O 1,935.94 H 1,936.40 L 1,935.73 C 1,936.20
+- gold candle with no FXTM candle: 2023-08-07 23:45:00 server: O 1,936.19 H 1,936.54 L 1,936.18 C 1,936.30
+- gold candle with no FXTM candle: 2023-08-08 23:00:00 server: O 1,924.84 H 1,925.22 L 1,924.53 C 1,925.06
+- gold candle with no FXTM candle: 2023-08-08 23:15:00 server: O 1,925.07 H 1,925.25 L 1,924.99 C 1,925.01
+- gold candle with no FXTM candle: 2023-08-08 23:30:00 server: O 1,925.01 H 1,925.17 L 1,924.98 C 1,925.06
+- gold candle with no FXTM candle: 2023-08-08 23:45:00 server: O 1,925.06 H 1,925.07 L 1,924.59 C 1,925.05
+- gold candle with no FXTM candle: 2023-08-09 23:00:00 server: O 1,915.48 H 1,915.66 L 1,914.83 C 1,915.27
+- gold candle with no FXTM candle: 2023-08-09 23:15:00 server: O 1,915.25 H 1,915.57 L 1,915.13 C 1,915.14
+- gold candle with no FXTM candle: 2023-08-09 23:30:00 server: O 1,915.14 H 1,915.18 L 1,914.07 C 1,914.67
+- gold candle with no FXTM candle: 2023-08-09 23:45:00 server: O 1,914.67 H 1,914.94 L 1,914.31 C 1,914.43
+- gold candle with no FXTM candle: 2023-08-10 23:00:00 server: O 1,913.29 H 1,913.49 L 1,912.76 C 1,913.27
+- gold candle with no FXTM candle: 2023-08-10 23:15:00 server: O 1,913.25 H 1,913.69 L 1,913.18 C 1,913.43
+- gold candle with no FXTM candle: 2023-08-10 23:30:00 server: O 1,913.44 H 1,913.56 L 1,912.72 C 1,912.74
+- gold candle with no FXTM candle: 2023-08-10 23:45:00 server: O 1,912.76 H 1,912.94 L 1,912.10 C 1,912.37
+- gold candle with no FXTM candle: 2023-08-11 23:00:00 server: O 1,913.59 H 1,913.96 L 1,913.17 C 1,913.28
+- gold candle with no FXTM candle: 2023-08-11 23:15:00 server: O 1,913.28 H 1,913.48 L 1,913.14 C 1,913.28
+- gold candle with no FXTM candle: 2023-08-11 23:30:00 server: O 1,913.29 H 1,913.49 L 1,912.92 C 1,913.43
+- gold candle with no FXTM candle: 2023-08-11 23:45:00 server: O 1,913.42 H 1,913.91 L 1,913.05 C 1,913.58
+- gold candle with no FXTM candle: 2023-08-14 23:00:00 server: O 1,907.60 H 1,907.86 L 1,907.28 C 1,907.68
+- gold candle with no FXTM candle: 2023-08-14 23:15:00 server: O 1,907.68 H 1,907.79 L 1,907.47 C 1,907.72
+- gold candle with no FXTM candle: 2023-08-14 23:30:00 server: O 1,907.74 H 1,907.83 L 1,907.28 C 1,907.30
+- gold candle with no FXTM candle: 2023-08-14 23:45:00 server: O 1,907.30 H 1,907.70 L 1,906.97 C 1,907.25
+- gold candle with no FXTM candle: 2023-08-15 23:00:00 server: O 1,902.67 H 1,903.55 L 1,902.07 C 1,902.69
+- gold candle with no FXTM candle: 2023-08-15 23:15:00 server: O 1,902.65 H 1,902.75 L 1,902.00 C 1,902.29
+- gold candle with no FXTM candle: 2023-08-15 23:30:00 server: O 1,902.26 H 1,902.41 L 1,901.59 C 1,901.60
+- gold candle with no FXTM candle: 2023-08-15 23:45:00 server: O 1,901.59 H 1,901.87 L 1,901.28 C 1,901.48
+- gold candle with no FXTM candle: 2023-08-16 23:00:00 server: O 1,892.16 H 1,893.20 L 1,892.01 C 1,893.04
+- gold candle with no FXTM candle: 2023-08-16 23:15:00 server: O 1,893.04 H 1,893.62 L 1,892.63 C 1,893.62
+- gold candle with no FXTM candle: 2023-08-16 23:30:00 server: O 1,893.61 H 1,893.69 L 1,892.63 C 1,892.94
+- gold candle with no FXTM candle: 2023-08-16 23:45:00 server: O 1,892.94 H 1,893.14 L 1,891.95 C 1,892.28
+- gold candle with no FXTM candle: 2023-08-17 23:00:00 server: O 1,889.09 H 1,889.37 L 1,888.65 C 1,889.15
+- gold candle with no FXTM candle: 2023-08-17 23:15:00 server: O 1,889.15 H 1,889.37 L 1,888.69 C 1,888.75
+- gold candle with no FXTM candle: 2023-08-17 23:30:00 server: O 1,888.75 H 1,888.93 L 1,888.38 C 1,888.56
+- gold candle with no FXTM candle: 2023-08-17 23:45:00 server: O 1,888.65 H 1,889.49 L 1,888.60 C 1,889.11
+- gold candle with no FXTM candle: 2023-08-18 23:00:00 server: O 1,889.14 H 1,889.86 L 1,889.09 C 1,889.36
+- gold candle with no FXTM candle: 2023-08-18 23:15:00 server: O 1,889.36 H 1,889.50 L 1,888.56 C 1,888.78
+- gold candle with no FXTM candle: 2023-08-18 23:30:00 server: O 1,888.78 H 1,889.25 L 1,888.37 C 1,889.14
+- gold candle with no FXTM candle: 2023-08-18 23:45:00 server: O 1,889.10 H 1,889.84 L 1,888.97 C 1,889.33
+- gold candle with no FXTM candle: 2023-08-21 23:00:00 server: O 1,894.31 H 1,894.68 L 1,894.24 C 1,894.42
+- gold candle with no FXTM candle: 2023-08-21 23:15:00 server: O 1,894.43 H 1,894.74 L 1,894.40 C 1,894.52
+- gold candle with no FXTM candle: 2023-08-21 23:30:00 server: O 1,894.52 H 1,894.67 L 1,894.41 C 1,894.58
+- gold candle with no FXTM candle: 2023-08-21 23:45:00 server: O 1,894.58 H 1,894.77 L 1,894.45 C 1,894.71
+- gold candle with no FXTM candle: 2023-08-22 23:00:00 server: O 1,897.56 H 1,897.87 L 1,897.13 C 1,897.25
+- gold candle with no FXTM candle: 2023-08-22 23:15:00 server: O 1,897.24 H 1,897.52 L 1,897.16 C 1,897.16
+- gold candle with no FXTM candle: 2023-08-22 23:30:00 server: O 1,897.13 H 1,897.51 L 1,897.13 C 1,897.32
+- gold candle with no FXTM candle: 2023-08-22 23:45:00 server: O 1,897.34 H 1,897.53 L 1,897.26 C 1,897.47
+- gold candle with no FXTM candle: 2023-08-23 23:00:00 server: O 1,916.79 H 1,916.92 L 1,916.27 C 1,916.42
+- gold candle with no FXTM candle: 2023-08-23 23:15:00 server: O 1,916.41 H 1,916.67 L 1,915.83 C 1,915.86
+- gold candle with no FXTM candle: 2023-08-23 23:30:00 server: O 1,915.86 H 1,916.08 L 1,915.14 C 1,915.23
+- gold candle with no FXTM candle: 2023-08-23 23:45:00 server: O 1,915.16 H 1,915.68 L 1,914.47 C 1,915.46
+- gold candle with no FXTM candle: 2023-08-24 23:00:00 server: O 1,916.85 H 1,917.52 L 1,916.29 C 1,916.57
+- gold candle with no FXTM candle: 2023-08-24 23:15:00 server: O 1,916.57 H 1,917.28 L 1,916.54 C 1,917.02
+- gold candle with no FXTM candle: 2023-08-24 23:30:00 server: O 1,917.01 H 1,917.08 L 1,916.79 C 1,916.99
+- gold candle with no FXTM candle: 2023-08-24 23:45:00 server: O 1,916.99 H 1,917.20 L 1,916.68 C 1,916.68
+- gold candle with no FXTM candle: 2023-08-25 23:00:00 server: O 1,914.30 H 1,914.38 L 1,913.50 C 1,913.72
+- gold candle with no FXTM candle: 2023-08-25 23:15:00 server: O 1,913.72 H 1,913.94 L 1,913.51 C 1,913.59
+- gold candle with no FXTM candle: 2023-08-25 23:30:00 server: O 1,913.58 H 1,914.22 L 1,913.32 C 1,914.21
+- gold candle with no FXTM candle: 2023-08-25 23:45:00 server: O 1,914.21 H 1,914.89 L 1,913.74 C 1,914.17
+- gold candle with no FXTM candle: 2023-08-28 23:00:00 server: O 1,919.66 H 1,920.24 L 1,919.66 C 1,919.96
+- gold candle with no FXTM candle: 2023-08-28 23:15:00 server: O 1,919.96 H 1,920.36 L 1,919.68 C 1,919.68
+- gold candle with no FXTM candle: 2023-08-28 23:30:00 server: O 1,919.67 H 1,920.00 L 1,919.62 C 1,919.94
+- gold candle with no FXTM candle: 2023-08-28 23:45:00 server: O 1,919.94 H 1,920.08 L 1,919.91 C 1,920.08
+- gold candle with no FXTM candle: 2023-08-29 23:00:00 server: O 1,938.04 H 1,938.04 L 1,937.26 C 1,937.48
+- gold candle with no FXTM candle: 2023-08-29 23:15:00 server: O 1,937.48 H 1,937.76 L 1,937.35 C 1,937.69
+- gold candle with no FXTM candle: 2023-08-29 23:30:00 server: O 1,937.69 H 1,937.75 L 1,937.46 C 1,937.56
+- gold candle with no FXTM candle: 2023-08-29 23:45:00 server: O 1,937.53 H 1,937.86 L 1,937.37 C 1,937.42
+- gold candle with no FXTM candle: 2023-08-30 23:00:00 server: O 1,943.43 H 1,943.62 L 1,943.34 C 1,943.58
+- gold candle with no FXTM candle: 2023-08-30 23:15:00 server: O 1,943.58 H 1,943.64 L 1,942.86 C 1,943.19
+- gold candle with no FXTM candle: 2023-08-30 23:30:00 server: O 1,943.19 H 1,943.38 L 1,942.07 C 1,943.00
+- gold candle with no FXTM candle: 2023-08-30 23:45:00 server: O 1,942.99 H 1,943.13 L 1,942.11 C 1,942.28
+- gold candle with no FXTM candle: 2023-08-31 23:00:00 server: O 1,940.07 H 1,940.55 L 1,939.92 C 1,940.17
+- gold candle with no FXTM candle: 2023-08-31 23:15:00 server: O 1,940.17 H 1,940.17 L 1,939.57 C 1,939.77
+- gold candle with no FXTM candle: 2023-08-31 23:30:00 server: O 1,939.78 H 1,939.80 L 1,939.37 C 1,939.70
+- gold candle with no FXTM candle: 2023-08-31 23:45:00 server: O 1,939.70 H 1,939.86 L 1,939.54 C 1,939.73
+- gold candle with no FXTM candle: 2023-09-01 23:00:00 server: O 1,940.56 H 1,940.76 L 1,940.42 C 1,940.46
+- gold candle with no FXTM candle: 2023-09-01 23:15:00 server: O 1,940.46 H 1,940.65 L 1,939.85 C 1,939.98
+- gold candle with no FXTM candle: 2023-09-01 23:30:00 server: O 1,939.98 H 1,940.06 L 1,939.83 C 1,939.88
+- gold candle with no FXTM candle: 2023-09-01 23:45:00 server: O 1,939.88 H 1,939.99 L 1,939.49 C 1,939.81
+- gold candle with no FXTM candle: 2023-09-05 23:00:00 server: O 1,925.87 H 1,926.46 L 1,925.80 C 1,925.80
+- gold candle with no FXTM candle: 2023-09-05 23:15:00 server: O 1,925.82 H 1,925.84 L 1,925.53 C 1,925.53
+- gold candle with no FXTM candle: 2023-09-05 23:30:00 server: O 1,925.53 H 1,925.87 L 1,925.43 C 1,925.80
+- gold candle with no FXTM candle: 2023-09-05 23:45:00 server: O 1,925.80 H 1,926.03 L 1,925.62 C 1,926.02
+- gold candle with no FXTM candle: 2023-09-06 23:00:00 server: O 1,916.77 H 1,917.04 L 1,916.40 C 1,916.62
+- gold candle with no FXTM candle: 2023-09-06 23:15:00 server: O 1,916.62 H 1,916.89 L 1,916.58 C 1,916.82
+- gold candle with no FXTM candle: 2023-09-06 23:30:00 server: O 1,916.82 H 1,916.83 L 1,916.48 C 1,916.60
+- gold candle with no FXTM candle: 2023-09-06 23:45:00 server: O 1,916.61 H 1,916.61 L 1,915.97 C 1,916.25
+- gold candle with no FXTM candle: 2023-09-07 23:00:00 server: O 1,918.79 H 1,919.46 L 1,918.79 C 1,919.05
+- gold candle with no FXTM candle: 2023-09-07 23:15:00 server: O 1,919.05 H 1,919.74 L 1,919.00 C 1,919.54
+- gold candle with no FXTM candle: 2023-09-07 23:30:00 server: O 1,919.54 H 1,919.56 L 1,919.19 C 1,919.45
+- gold candle with no FXTM candle: 2023-09-07 23:45:00 server: O 1,919.45 H 1,919.63 L 1,919.28 C 1,919.51
+- gold candle with no FXTM candle: 2023-09-08 23:00:00 server: O 1,919.19 H 1,919.29 L 1,918.77 C 1,919.15
+- gold candle with no FXTM candle: 2023-09-08 23:15:00 server: O 1,919.15 H 1,919.25 L 1,919.11 C 1,919.19
+- gold candle with no FXTM candle: 2023-09-08 23:30:00 server: O 1,919.19 H 1,919.39 L 1,918.91 C 1,919.38
+- gold candle with no FXTM candle: 2023-09-08 23:45:00 server: O 1,919.38 H 1,919.38 L 1,918.88 C 1,919.08
+- gold candle with no FXTM candle: 2023-09-11 23:00:00 server: O 1,922.71 H 1,922.71 L 1,922.31 C 1,922.38
+- gold candle with no FXTM candle: 2023-09-11 23:15:00 server: O 1,922.37 H 1,922.46 L 1,922.31 C 1,922.40
+- gold candle with no FXTM candle: 2023-09-11 23:30:00 server: O 1,922.40 H 1,922.63 L 1,922.35 C 1,922.40
+- gold candle with no FXTM candle: 2023-09-11 23:45:00 server: O 1,922.40 H 1,922.54 L 1,922.24 C 1,922.25
+- gold candle with no FXTM candle: 2023-09-12 23:00:00 server: O 1,912.95 H 1,913.27 L 1,912.72 C 1,912.95
+- gold candle with no FXTM candle: 2023-09-12 23:15:00 server: O 1,912.95 H 1,913.17 L 1,912.63 C 1,913.09
+- gold candle with no FXTM candle: 2023-09-12 23:30:00 server: O 1,913.09 H 1,913.46 L 1,912.95 C 1,913.05
+- gold candle with no FXTM candle: 2023-09-12 23:45:00 server: O 1,913.03 H 1,913.50 L 1,912.91 C 1,913.50
+- gold candle with no FXTM candle: 2023-09-13 23:00:00 server: O 1,908.89 H 1,908.93 L 1,908.36 C 1,908.84
+- gold candle with no FXTM candle: 2023-09-13 23:15:00 server: O 1,908.84 H 1,908.90 L 1,908.65 C 1,908.88
+- gold candle with no FXTM candle: 2023-09-13 23:30:00 server: O 1,908.88 H 1,908.88 L 1,908.29 C 1,908.47
+- gold candle with no FXTM candle: 2023-09-13 23:45:00 server: O 1,908.48 H 1,908.54 L 1,908.16 C 1,908.22
+- gold candle with no FXTM candle: 2023-09-14 23:00:00 server: O 1,909.41 H 1,909.89 L 1,909.19 C 1,909.87
+- gold candle with no FXTM candle: 2023-09-14 23:15:00 server: O 1,909.87 H 1,910.52 L 1,909.78 C 1,909.95
+- gold candle with no FXTM candle: 2023-09-14 23:30:00 server: O 1,909.95 H 1,910.64 L 1,909.93 C 1,910.22
+- gold candle with no FXTM candle: 2023-09-14 23:45:00 server: O 1,910.21 H 1,910.65 L 1,910.14 C 1,910.63
+- gold candle with no FXTM candle: 2023-09-15 23:00:00 server: O 1,922.47 H 1,923.08 L 1,922.42 C 1,922.76
+- gold candle with no FXTM candle: 2023-09-15 23:15:00 server: O 1,922.77 H 1,923.27 L 1,922.63 C 1,923.25
+- gold candle with no FXTM candle: 2023-09-15 23:30:00 server: O 1,923.25 H 1,923.73 L 1,923.05 C 1,923.57
+- gold candle with no FXTM candle: 2023-09-15 23:45:00 server: O 1,923.53 H 1,923.91 L 1,923.27 C 1,923.74
+- gold candle with no FXTM candle: 2023-09-18 23:00:00 server: O 1,933.26 H 1,933.66 L 1,933.07 C 1,933.53
+- gold candle with no FXTM candle: 2023-09-18 23:15:00 server: O 1,933.57 H 1,934.01 L 1,933.57 C 1,933.83
+- gold candle with no FXTM candle: 2023-09-18 23:30:00 server: O 1,933.83 H 1,934.21 L 1,933.27 C 1,933.81
+- gold candle with no FXTM candle: 2023-09-18 23:45:00 server: O 1,933.82 H 1,933.87 L 1,933.36 C 1,933.67
+- gold candle with no FXTM candle: 2023-09-19 23:00:00 server: O 1,931.95 H 1,931.95 L 1,931.42 C 1,931.48
+- gold candle with no FXTM candle: 2023-09-19 23:15:00 server: O 1,931.48 H 1,931.66 L 1,931.03 C 1,931.08
+- gold candle with no FXTM candle: 2023-09-19 23:30:00 server: O 1,931.10 H 1,931.49 L 1,931.10 C 1,931.29
+- gold candle with no FXTM candle: 2023-09-19 23:45:00 server: O 1,931.29 H 1,931.29 L 1,931.12 C 1,931.22
+- gold candle with no FXTM candle: 2023-09-20 23:00:00 server: O 1,933.07 H 1,933.71 L 1,930.44 C 1,931.59
+- gold candle with no FXTM candle: 2023-09-20 23:15:00 server: O 1,931.61 H 1,932.55 L 1,930.84 C 1,930.95
+- gold candle with no FXTM candle: 2023-09-20 23:30:00 server: O 1,930.96 H 1,931.11 L 1,929.32 C 1,929.76
+- gold candle with no FXTM candle: 2023-09-20 23:45:00 server: O 1,929.76 H 1,930.17 L 1,929.14 C 1,930.04
+- gold candle with no FXTM candle: 2023-09-21 23:00:00 server: O 1,919.76 H 1,920.04 L 1,919.53 C 1,919.59
+- gold candle with no FXTM candle: 2023-09-21 23:15:00 server: O 1,919.60 H 1,920.22 L 1,919.55 C 1,919.88
+- gold candle with no FXTM candle: 2023-09-21 23:30:00 server: O 1,919.87 H 1,919.95 L 1,919.65 C 1,919.83
+- gold candle with no FXTM candle: 2023-09-21 23:45:00 server: O 1,919.83 H 1,920.14 L 1,919.82 C 1,920.04
+- gold candle with no FXTM candle: 2023-09-22 23:00:00 server: O 1,925.42 H 1,925.57 L 1,925.16 C 1,925.36
+- gold candle with no FXTM candle: 2023-09-22 23:15:00 server: O 1,925.30 H 1,925.42 L 1,924.66 C 1,924.66
+- gold candle with no FXTM candle: 2023-09-22 23:30:00 server: O 1,924.66 H 1,925.24 L 1,924.66 C 1,925.06
+- gold candle with no FXTM candle: 2023-09-22 23:45:00 server: O 1,925.03 H 1,925.46 L 1,924.89 C 1,925.21
+- gold candle with no FXTM candle: 2023-09-25 23:00:00 server: O 1,915.50 H 1,915.80 L 1,915.45 C 1,915.75
+- gold candle with no FXTM candle: 2023-09-25 23:15:00 server: O 1,915.75 H 1,915.89 L 1,915.55 C 1,915.63
+- gold candle with no FXTM candle: 2023-09-25 23:30:00 server: O 1,915.63 H 1,915.83 L 1,915.57 C 1,915.74
+- gold candle with no FXTM candle: 2023-09-25 23:45:00 server: O 1,915.73 H 1,916.15 L 1,915.63 C 1,915.95
+- gold candle with no FXTM candle: 2023-09-26 23:00:00 server: O 1,900.56 H 1,900.78 L 1,900.42 C 1,900.64
+- gold candle with no FXTM candle: 2023-09-26 23:15:00 server: O 1,900.64 H 1,900.71 L 1,900.36 C 1,900.40
+- gold candle with no FXTM candle: 2023-09-26 23:30:00 server: O 1,900.40 H 1,900.57 L 1,900.29 C 1,900.49
+- gold candle with no FXTM candle: 2023-09-26 23:45:00 server: O 1,900.48 H 1,900.61 L 1,900.23 C 1,900.57
+- gold candle with no FXTM candle: 2023-09-27 23:00:00 server: O 1,876.74 H 1,876.91 L 1,875.92 C 1,875.97
+- gold candle with no FXTM candle: 2023-09-27 23:15:00 server: O 1,875.95 H 1,876.34 L 1,875.68 C 1,875.70
+- gold candle with no FXTM candle: 2023-09-27 23:30:00 server: O 1,875.70 H 1,876.49 L 1,875.67 C 1,875.98
+- gold candle with no FXTM candle: 2023-09-27 23:45:00 server: O 1,876.00 H 1,876.14 L 1,874.87 C 1,874.87
+- gold candle with no FXTM candle: 2023-09-28 23:00:00 server: O 1,867.13 H 1,867.31 L 1,866.65 C 1,866.76
+- gold candle with no FXTM candle: 2023-09-28 23:15:00 server: O 1,866.78 H 1,866.84 L 1,866.24 C 1,866.37
+- gold candle with no FXTM candle: 2023-09-28 23:30:00 server: O 1,866.37 H 1,866.53 L 1,864.90 C 1,864.98
+- gold candle with no FXTM candle: 2023-09-28 23:45:00 server: O 1,864.96 H 1,865.36 L 1,864.49 C 1,864.96
+- gold candle with no FXTM candle: 2023-09-29 23:00:00 server: O 1,848.15 H 1,848.28 L 1,847.69 C 1,848.25
+- gold candle with no FXTM candle: 2023-09-29 23:15:00 server: O 1,848.28 H 1,849.16 L 1,848.10 C 1,848.76
+- gold candle with no FXTM candle: 2023-09-29 23:30:00 server: O 1,848.76 H 1,849.83 L 1,848.12 C 1,848.57
+- gold candle with no FXTM candle: 2023-09-29 23:45:00 server: O 1,848.69 H 1,849.35 L 1,848.46 C 1,848.80
+- gold candle with no FXTM candle: 2023-10-02 23:00:00 server: O 1,829.34 H 1,829.67 L 1,828.61 C 1,828.90
+- gold candle with no FXTM candle: 2023-10-02 23:15:00 server: O 1,828.90 H 1,829.01 L 1,827.93 C 1,827.95
+- gold candle with no FXTM candle: 2023-10-02 23:30:00 server: O 1,827.95 H 1,828.22 L 1,827.50 C 1,827.85
+- gold candle with no FXTM candle: 2023-10-02 23:45:00 server: O 1,827.85 H 1,828.26 L 1,827.73 C 1,827.99
+- gold candle with no FXTM candle: 2023-10-03 23:00:00 server: O 1,823.92 H 1,825.01 L 1,823.79 C 1,824.15
+- gold candle with no FXTM candle: 2023-10-03 23:15:00 server: O 1,824.15 H 1,824.48 L 1,823.87 C 1,824.00
+- gold candle with no FXTM candle: 2023-10-03 23:30:00 server: O 1,824.03 H 1,824.12 L 1,823.08 C 1,823.19
+- gold candle with no FXTM candle: 2023-10-03 23:45:00 server: O 1,823.19 H 1,823.43 L 1,822.80 C 1,822.80
+- gold candle with no FXTM candle: 2023-10-04 23:00:00 server: O 1,823.31 H 1,823.37 L 1,821.66 C 1,821.77
+- gold candle with no FXTM candle: 2023-10-04 23:15:00 server: O 1,821.77 H 1,821.88 L 1,820.98 C 1,821.17
+- gold candle with no FXTM candle: 2023-10-04 23:30:00 server: O 1,821.17 H 1,821.22 L 1,820.64 C 1,820.76
+- gold candle with no FXTM candle: 2023-10-04 23:45:00 server: O 1,820.76 H 1,821.36 L 1,820.45 C 1,821.24
+- gold candle with no FXTM candle: 2023-10-05 23:00:00 server: O 1,820.40 H 1,820.66 L 1,819.50 C 1,819.90
+- gold candle with no FXTM candle: 2023-10-05 23:15:00 server: O 1,819.97 H 1,820.00 L 1,819.58 C 1,819.92
+- gold candle with no FXTM candle: 2023-10-05 23:30:00 server: O 1,819.92 H 1,820.15 L 1,819.79 C 1,820.15
+- gold candle with no FXTM candle: 2023-10-05 23:45:00 server: O 1,820.08 H 1,820.42 L 1,819.96 C 1,820.30
+- gold candle with no FXTM candle: 2023-10-06 23:00:00 server: O 1,829.44 H 1,829.96 L 1,829.13 C 1,829.32
+- gold candle with no FXTM candle: 2023-10-06 23:15:00 server: O 1,829.32 H 1,830.21 L 1,828.99 C 1,830.21
+- gold candle with no FXTM candle: 2023-10-06 23:30:00 server: O 1,830.21 H 1,832.23 L 1,830.16 C 1,831.98
+- gold candle with no FXTM candle: 2023-10-06 23:45:00 server: O 1,831.98 H 1,832.14 L 1,831.29 C 1,831.75
+- gold candle with no FXTM candle: 2023-10-09 23:00:00 server: O 1,863.21 H 1,863.21 L 1,862.25 C 1,862.65
+- gold candle with no FXTM candle: 2023-10-09 23:15:00 server: O 1,862.65 H 1,862.80 L 1,861.18 C 1,861.45
+- gold candle with no FXTM candle: 2023-10-09 23:30:00 server: O 1,861.44 H 1,861.84 L 1,861.16 C 1,861.27
+- gold candle with no FXTM candle: 2023-10-09 23:45:00 server: O 1,861.27 H 1,861.88 L 1,860.91 C 1,861.67
+- gold candle with no FXTM candle: 2023-10-10 23:00:00 server: O 1,860.16 H 1,860.79 L 1,859.92 C 1,860.68
+- gold candle with no FXTM candle: 2023-10-10 23:15:00 server: O 1,860.68 H 1,860.75 L 1,860.37 C 1,860.41
+- gold candle with no FXTM candle: 2023-10-10 23:30:00 server: O 1,860.41 H 1,860.54 L 1,859.84 C 1,859.93
+- gold candle with no FXTM candle: 2023-10-10 23:45:00 server: O 1,859.94 H 1,860.12 L 1,859.63 C 1,860.09
+- gold candle with no FXTM candle: 2023-10-11 23:00:00 server: O 1,873.62 H 1,874.11 L 1,873.54 C 1,873.80
+- gold candle with no FXTM candle: 2023-10-11 23:15:00 server: O 1,873.81 H 1,874.54 L 1,873.81 C 1,874.33
+- gold candle with no FXTM candle: 2023-10-11 23:30:00 server: O 1,874.34 H 1,874.47 L 1,873.78 C 1,873.85
+- gold candle with no FXTM candle: 2023-10-11 23:45:00 server: O 1,873.84 H 1,874.07 L 1,873.42 C 1,874.07
+- gold candle with no FXTM candle: 2023-10-12 23:00:00 server: O 1,868.34 H 1,868.93 L 1,868.33 C 1,868.65
+- gold candle with no FXTM candle: 2023-10-12 23:15:00 server: O 1,868.66 H 1,868.89 L 1,868.59 C 1,868.72
+- gold candle with no FXTM candle: 2023-10-12 23:30:00 server: O 1,868.72 H 1,868.90 L 1,868.60 C 1,868.85
+- gold candle with no FXTM candle: 2023-10-12 23:45:00 server: O 1,868.89 H 1,869.05 L 1,868.74 C 1,868.74
+- gold candle with no FXTM candle: 2023-10-13 23:00:00 server: O 1,928.35 H 1,929.34 L 1,928.17 C 1,928.83
+- gold candle with no FXTM candle: 2023-10-13 23:15:00 server: O 1,928.84 H 1,929.06 L 1,928.39 C 1,929.01
+- gold candle with no FXTM candle: 2023-10-13 23:30:00 server: O 1,929.01 H 1,929.01 L 1,928.08 C 1,928.88
+- gold candle with no FXTM candle: 2023-10-13 23:45:00 server: O 1,928.88 H 1,932.39 L 1,928.74 C 1,932.39
+- gold candle with no FXTM candle: 2023-10-16 23:00:00 server: O 1,918.94 H 1,919.41 L 1,918.94 C 1,919.26
+- gold candle with no FXTM candle: 2023-10-16 23:15:00 server: O 1,919.26 H 1,919.78 L 1,919.17 C 1,919.53
+- gold candle with no FXTM candle: 2023-10-16 23:30:00 server: O 1,919.53 H 1,919.97 L 1,919.52 C 1,919.83
+- gold candle with no FXTM candle: 2023-10-16 23:45:00 server: O 1,919.83 H 1,919.99 L 1,919.64 C 1,919.91
+- gold candle with no FXTM candle: 2023-10-17 23:00:00 server: O 1,922.64 H 1,922.98 L 1,922.16 C 1,922.31
+- gold candle with no FXTM candle: 2023-10-17 23:15:00 server: O 1,922.28 H 1,922.64 L 1,922.23 C 1,922.24
+- gold candle with no FXTM candle: 2023-10-17 23:30:00 server: O 1,922.26 H 1,923.27 L 1,922.18 C 1,923.25
+- gold candle with no FXTM candle: 2023-10-17 23:45:00 server: O 1,923.27 H 1,923.28 L 1,922.83 C 1,923.14
+- gold candle with no FXTM candle: 2023-10-18 23:00:00 server: O 1,950.47 H 1,950.65 L 1,948.60 C 1,949.25
+- gold candle with no FXTM candle: 2023-10-18 23:15:00 server: O 1,949.26 H 1,949.54 L 1,949.08 C 1,949.28
+- gold candle with no FXTM candle: 2023-10-18 23:30:00 server: O 1,949.28 H 1,949.76 L 1,948.30 C 1,948.77
+- gold candle with no FXTM candle: 2023-10-18 23:45:00 server: O 1,948.78 H 1,948.98 L 1,947.45 C 1,947.53
+- gold candle with no FXTM candle: 2023-10-19 23:00:00 server: O 1,974.44 H 1,975.30 L 1,973.69 C 1,973.88
+- gold candle with no FXTM candle: 2023-10-19 23:15:00 server: O 1,973.90 H 1,974.11 L 1,973.20 C 1,973.26
+- gold candle with no FXTM candle: 2023-10-19 23:30:00 server: O 1,973.25 H 1,974.23 L 1,973.01 C 1,974.04
+- gold candle with no FXTM candle: 2023-10-19 23:45:00 server: O 1,974.04 H 1,974.72 L 1,973.97 C 1,974.03
+- gold candle with no FXTM candle: 2023-10-20 23:00:00 server: O 1,979.65 H 1,980.41 L 1,979.58 C 1,979.76
+- gold candle with no FXTM candle: 2023-10-20 23:15:00 server: O 1,979.76 H 1,979.80 L 1,978.91 C 1,978.99
+- gold candle with no FXTM candle: 2023-10-20 23:30:00 server: O 1,978.99 H 1,981.13 L 1,978.99 C 1,980.17
+- gold candle with no FXTM candle: 2023-10-20 23:45:00 server: O 1,980.24 H 1,981.32 L 1,979.64 C 1,980.85
+- gold candle with no FXTM candle: 2023-10-23 23:00:00 server: O 1,973.21 H 1,973.39 L 1,971.54 C 1,972.27
+- gold candle with no FXTM candle: 2023-10-23 23:15:00 server: O 1,972.27 H 1,973.28 L 1,972.16 C 1,973.12
+- gold candle with no FXTM candle: 2023-10-23 23:30:00 server: O 1,973.12 H 1,973.46 L 1,972.79 C 1,973.11
+- gold candle with no FXTM candle: 2023-10-23 23:45:00 server: O 1,973.10 H 1,973.10 L 1,972.38 C 1,972.73
+- gold candle with no FXTM candle: 2023-10-24 23:00:00 server: O 1,972.69 H 1,972.85 L 1,972.30 C 1,972.75
+- gold candle with no FXTM candle: 2023-10-24 23:15:00 server: O 1,972.75 H 1,973.17 L 1,972.19 C 1,972.19
+- gold candle with no FXTM candle: 2023-10-24 23:30:00 server: O 1,972.19 H 1,972.26 L 1,971.48 C 1,971.60
+- gold candle with no FXTM candle: 2023-10-24 23:45:00 server: O 1,971.60 H 1,971.62 L 1,970.87 C 1,970.91
+- gold candle with no FXTM candle: 2023-10-25 23:00:00 server: O 1,980.83 H 1,980.87 L 1,979.65 C 1,980.55
+- gold candle with no FXTM candle: 2023-10-25 23:15:00 server: O 1,980.55 H 1,980.73 L 1,979.22 C 1,979.23
+- gold candle with no FXTM candle: 2023-10-25 23:30:00 server: O 1,979.23 H 1,979.46 L 1,977.68 C 1,978.66
+- gold candle with no FXTM candle: 2023-10-25 23:45:00 server: O 1,978.65 H 1,979.91 L 1,978.60 C 1,979.76
+- gold candle with no FXTM candle: 2023-10-26 23:00:00 server: O 1,984.46 H 1,985.46 L 1,983.89 C 1,985.12
+- gold candle with no FXTM candle: 2023-10-26 23:15:00 server: O 1,985.11 H 1,985.56 L 1,984.78 C 1,985.47
+- gold candle with no FXTM candle: 2023-10-26 23:30:00 server: O 1,985.46 H 1,985.56 L 1,984.72 C 1,984.75
+- gold candle with no FXTM candle: 2023-10-26 23:45:00 server: O 1,984.75 H 1,985.01 L 1,984.30 C 1,984.50
+- gold candle with no FXTM candle: 2023-10-27 23:00:00 server: O 2,006.94 H 2,007.17 L 2,005.15 C 2,005.79
+- gold candle with no FXTM candle: 2023-10-27 23:15:00 server: O 2,005.85 H 2,006.52 L 2,005.55 C 2,005.61
+- gold candle with no FXTM candle: 2023-10-27 23:30:00 server: O 2,005.61 H 2,006.19 L 2,004.26 C 2,005.74
+- gold candle with no FXTM candle: 2023-10-27 23:45:00 server: O 2,005.68 H 2,006.05 L 2,004.81 C 2,005.91
+- gold candle with no FXTM candle: 2023-10-30 01:00:00 server: O 2,003.79 H 2,006.65 L 2,001.17 C 2,003.42
+- gold candle with no FXTM candle: 2023-11-06 23:00:00 server: O 1,977.59 H 1,978.75 L 1,977.59 C 1,978.04
+- gold candle with no FXTM candle: 2023-11-06 23:15:00 server: O 1,978.04 H 1,978.16 L 1,977.49 C 1,977.70
+- gold candle with no FXTM candle: 2023-11-06 23:30:00 server: O 1,977.70 H 1,977.92 L 1,977.41 C 1,977.89
+- gold candle with no FXTM candle: 2023-11-06 23:45:00 server: O 1,977.89 H 1,978.44 L 1,977.74 C 1,978.06
+- gold candle with no FXTM candle: 2023-11-07 23:00:00 server: O 1,968.94 H 1,968.94 L 1,968.29 C 1,968.41
+- gold candle with no FXTM candle: 2023-11-07 23:15:00 server: O 1,968.46 H 1,969.09 L 1,968.39 C 1,968.76
+- gold candle with no FXTM candle: 2023-11-07 23:30:00 server: O 1,968.76 H 1,968.97 L 1,968.65 C 1,968.70
+- gold candle with no FXTM candle: 2023-11-07 23:45:00 server: O 1,968.66 H 1,969.02 L 1,968.61 C 1,968.96
+- gold candle with no FXTM candle: 2023-11-08 23:00:00 server: O 1,949.65 H 1,949.98 L 1,949.40 C 1,949.71
+- gold candle with no FXTM candle: 2023-11-08 23:15:00 server: O 1,949.74 H 1,950.17 L 1,949.65 C 1,949.88
+- gold candle with no FXTM candle: 2023-11-08 23:30:00 server: O 1,949.87 H 1,950.15 L 1,949.59 C 1,949.88
+- gold candle with no FXTM candle: 2023-11-08 23:45:00 server: O 1,949.88 H 1,950.63 L 1,949.71 C 1,950.16
+- gold candle with no FXTM candle: 2023-11-09 23:00:00 server: O 1,957.28 H 1,958.36 L 1,956.91 C 1,957.94
+- gold candle with no FXTM candle: 2023-11-09 23:15:00 server: O 1,957.91 H 1,958.36 L 1,957.62 C 1,958.12
+- gold candle with no FXTM candle: 2023-11-09 23:30:00 server: O 1,958.11 H 1,958.61 L 1,958.06 C 1,958.55
+- gold candle with no FXTM candle: 2023-11-09 23:45:00 server: O 1,958.54 H 1,958.55 L 1,958.13 C 1,958.25
+- gold candle with no FXTM candle: 2023-11-10 23:00:00 server: O 1,936.05 H 1,936.63 L 1,935.78 C 1,936.62
+- gold candle with no FXTM candle: 2023-11-10 23:15:00 server: O 1,936.63 H 1,937.66 L 1,936.63 C 1,937.24
+- gold candle with no FXTM candle: 2023-11-10 23:30:00 server: O 1,937.18 H 1,937.36 L 1,936.53 C 1,936.53
+- gold candle with no FXTM candle: 2023-11-10 23:45:00 server: O 1,936.56 H 1,938.79 L 1,936.49 C 1,938.59
+- gold candle with no FXTM candle: 2023-11-13 23:00:00 server: O 1,946.60 H 1,946.65 L 1,945.98 C 1,946.35
+- gold candle with no FXTM candle: 2023-11-13 23:15:00 server: O 1,946.33 H 1,946.60 L 1,946.22 C 1,946.27
+- gold candle with no FXTM candle: 2023-11-13 23:30:00 server: O 1,946.26 H 1,946.44 L 1,946.08 C 1,946.44
+- gold candle with no FXTM candle: 2023-11-13 23:45:00 server: O 1,946.41 H 1,946.46 L 1,945.92 C 1,945.97
+- gold candle with no FXTM candle: 2023-11-14 23:00:00 server: O 1,963.78 H 1,964.01 L 1,962.66 C 1,962.99
+- gold candle with no FXTM candle: 2023-11-14 23:15:00 server: O 1,962.98 H 1,963.02 L 1,962.68 C 1,962.72
+- gold candle with no FXTM candle: 2023-11-14 23:30:00 server: O 1,962.72 H 1,962.95 L 1,962.57 C 1,962.85
+- gold candle with no FXTM candle: 2023-11-14 23:45:00 server: O 1,962.86 H 1,963.28 L 1,962.82 C 1,963.05
+- gold candle with no FXTM candle: 2023-11-15 23:00:00 server: O 1,959.36 H 1,960.42 L 1,959.25 C 1,959.75
+- gold candle with no FXTM candle: 2023-11-15 23:15:00 server: O 1,959.75 H 1,959.93 L 1,959.46 C 1,959.67
+- gold candle with no FXTM candle: 2023-11-15 23:30:00 server: O 1,959.67 H 1,959.82 L 1,959.12 C 1,959.39
+- gold candle with no FXTM candle: 2023-11-15 23:45:00 server: O 1,959.38 H 1,959.57 L 1,959.15 C 1,959.50
+- gold candle with no FXTM candle: 2023-11-16 23:00:00 server: O 1,980.86 H 1,981.36 L 1,980.75 C 1,980.79
+- gold candle with no FXTM candle: 2023-11-16 23:15:00 server: O 1,980.81 H 1,981.21 L 1,980.61 C 1,981.18
+- gold candle with no FXTM candle: 2023-11-16 23:30:00 server: O 1,981.16 H 1,981.19 L 1,980.72 C 1,980.94
+- gold candle with no FXTM candle: 2023-11-16 23:45:00 server: O 1,980.94 H 1,981.36 L 1,980.78 C 1,981.15
+- gold candle with no FXTM candle: 2023-11-17 23:00:00 server: O 1,980.71 H 1,980.81 L 1,980.01 C 1,980.09
+- gold candle with no FXTM candle: 2023-11-17 23:15:00 server: O 1,980.11 H 1,980.45 L 1,980.03 C 1,980.23
+- gold candle with no FXTM candle: 2023-11-17 23:30:00 server: O 1,980.27 H 1,980.39 L 1,979.97 C 1,980.29
+- gold candle with no FXTM candle: 2023-11-17 23:45:00 server: O 1,980.29 H 1,980.61 L 1,979.89 C 1,980.48
+- gold candle with no FXTM candle: 2023-11-20 23:00:00 server: O 1,977.85 H 1,977.85 L 1,976.99 C 1,977.06
+- gold candle with no FXTM candle: 2023-11-20 23:15:00 server: O 1,977.06 H 1,977.70 L 1,977.03 C 1,977.36
+- gold candle with no FXTM candle: 2023-11-20 23:30:00 server: O 1,977.36 H 1,977.44 L 1,977.07 C 1,977.20
+- gold candle with no FXTM candle: 2023-11-20 23:45:00 server: O 1,977.20 H 1,977.97 L 1,977.14 C 1,977.96
+- gold candle with no FXTM candle: 2023-11-21 23:00:00 server: O 1,999.03 H 1,999.09 L 1,998.16 C 1,998.55
+- gold candle with no FXTM candle: 2023-11-21 23:15:00 server: O 1,998.57 H 1,998.58 L 1,997.95 C 1,998.01
+- gold candle with no FXTM candle: 2023-11-21 23:30:00 server: O 1,998.01 H 1,998.68 L 1,997.82 C 1,998.59
+- gold candle with no FXTM candle: 2023-11-21 23:45:00 server: O 1,998.59 H 1,998.73 L 1,998.29 C 1,998.49
+- gold candle with no FXTM candle: 2023-11-22 23:00:00 server: O 1,989.71 H 1,990.21 L 1,989.66 C 1,989.95
+- gold candle with no FXTM candle: 2023-11-22 23:15:00 server: O 1,989.95 H 1,990.04 L 1,989.61 C 1,989.72
+- gold candle with no FXTM candle: 2023-11-22 23:30:00 server: O 1,989.72 H 1,989.94 L 1,989.44 C 1,989.75
+- gold candle with no FXTM candle: 2023-11-22 23:45:00 server: O 1,989.75 H 1,990.17 L 1,989.71 C 1,990.03
+- gold candle with no FXTM candle: 2023-11-27 23:00:00 server: O 2,014.52 H 2,014.55 L 2,013.66 C 2,014.52
+- gold candle with no FXTM candle: 2023-11-27 23:15:00 server: O 2,014.51 H 2,014.52 L 2,014.23 C 2,014.42
+- gold candle with no FXTM candle: 2023-11-27 23:30:00 server: O 2,014.43 H 2,014.43 L 2,013.62 C 2,013.78
+- gold candle with no FXTM candle: 2023-11-27 23:45:00 server: O 2,013.74 H 2,014.26 L 2,013.53 C 2,014.06
+- gold candle with no FXTM candle: 2023-11-28 23:00:00 server: O 2,041.13 H 2,041.65 L 2,040.31 C 2,040.51
+- gold candle with no FXTM candle: 2023-11-28 23:15:00 server: O 2,040.49 H 2,040.68 L 2,040.04 C 2,040.17
+- gold candle with no FXTM candle: 2023-11-28 23:30:00 server: O 2,040.17 H 2,040.90 L 2,039.98 C 2,040.88
+- gold candle with no FXTM candle: 2023-11-28 23:45:00 server: O 2,040.88 H 2,042.00 L 2,040.86 C 2,040.91
+- gold candle with no FXTM candle: 2023-11-29 23:00:00 server: O 2,044.67 H 2,044.88 L 2,043.79 C 2,044.09
+- gold candle with no FXTM candle: 2023-11-29 23:15:00 server: O 2,044.10 H 2,044.82 L 2,044.10 C 2,044.40
+- gold candle with no FXTM candle: 2023-11-29 23:30:00 server: O 2,044.40 H 2,044.40 L 2,044.05 C 2,044.22
+- gold candle with no FXTM candle: 2023-11-29 23:45:00 server: O 2,044.22 H 2,044.77 L 2,043.87 C 2,044.12
+- gold candle with no FXTM candle: 2023-11-30 23:00:00 server: O 2,036.14 H 2,036.71 L 2,034.83 C 2,036.64
+- gold candle with no FXTM candle: 2023-11-30 23:15:00 server: O 2,036.64 H 2,036.65 L 2,035.76 C 2,035.88
+- gold candle with no FXTM candle: 2023-11-30 23:30:00 server: O 2,035.88 H 2,036.49 L 2,035.85 C 2,036.07
+- gold candle with no FXTM candle: 2023-11-30 23:45:00 server: O 2,036.07 H 2,036.37 L 2,035.81 C 2,036.35
+- gold candle with no FXTM candle: 2023-12-01 23:00:00 server: O 2,070.88 H 2,072.08 L 2,070.49 C 2,071.48
+- gold candle with no FXTM candle: 2023-12-01 23:15:00 server: O 2,071.48 H 2,071.59 L 2,070.78 C 2,071.15
+- gold candle with no FXTM candle: 2023-12-01 23:30:00 server: O 2,071.14 H 2,071.62 L 2,071.08 C 2,071.56
+- gold candle with no FXTM candle: 2023-12-01 23:45:00 server: O 2,071.54 H 2,071.63 L 2,071.07 C 2,071.61
+- gold candle with no FXTM candle: 2023-12-04 23:00:00 server: O 2,026.63 H 2,029.64 L 2,026.63 C 2,028.81
+- gold candle with no FXTM candle: 2023-12-04 23:15:00 server: O 2,028.81 H 2,029.96 L 2,028.81 C 2,029.86
+- gold candle with no FXTM candle: 2023-12-04 23:30:00 server: O 2,029.82 H 2,030.18 L 2,029.22 C 2,029.56
+- gold candle with no FXTM candle: 2023-12-04 23:45:00 server: O 2,029.56 H 2,030.17 L 2,028.75 C 2,028.87
+- gold candle with no FXTM candle: 2023-12-05 23:00:00 server: O 2,019.30 H 2,019.87 L 2,018.65 C 2,019.19
+- gold candle with no FXTM candle: 2023-12-05 23:15:00 server: O 2,019.36 H 2,019.54 L 2,019.20 C 2,019.40
+- gold candle with no FXTM candle: 2023-12-05 23:30:00 server: O 2,019.39 H 2,019.83 L 2,019.29 C 2,019.44
+- gold candle with no FXTM candle: 2023-12-05 23:45:00 server: O 2,019.44 H 2,019.88 L 2,018.92 C 2,019.25
+- gold candle with no FXTM candle: 2023-12-06 23:00:00 server: O 2,026.57 H 2,027.03 L 2,026.31 C 2,026.45
+- gold candle with no FXTM candle: 2023-12-06 23:15:00 server: O 2,026.46 H 2,026.50 L 2,025.47 C 2,025.95
+- gold candle with no FXTM candle: 2023-12-06 23:30:00 server: O 2,025.95 H 2,026.04 L 2,024.84 C 2,024.92
+- gold candle with no FXTM candle: 2023-12-06 23:45:00 server: O 2,024.89 H 2,025.69 L 2,024.43 C 2,025.38
+- gold candle with no FXTM candle: 2023-12-07 22:45:00 server: O 2,030.18 H 2,030.19 L 2,028.68 C 2,029.41
+- gold candle with no FXTM candle: 2023-12-07 23:00:00 server: O 2,029.45 H 2,029.61 L 2,028.86 C 2,028.97
+- gold candle with no FXTM candle: 2023-12-07 23:15:00 server: O 2,028.97 H 2,029.18 L 2,028.44 C 2,028.56
+- gold candle with no FXTM candle: 2023-12-07 23:30:00 server: O 2,028.56 H 2,028.78 L 2,028.54 C 2,028.77
+- gold candle with no FXTM candle: 2023-12-07 23:45:00 server: O 2,028.76 H 2,028.78 L 2,028.46 C 2,028.46
+- gold candle with no FXTM candle: 2023-12-08 23:00:00 server: O 2,002.86 H 2,003.31 L 2,002.64 C 2,002.82
+- gold candle with no FXTM candle: 2023-12-08 23:15:00 server: O 2,002.82 H 2,003.80 L 2,002.82 C 2,003.64
+- gold candle with no FXTM candle: 2023-12-08 23:30:00 server: O 2,003.64 H 2,003.89 L 2,003.25 C 2,003.69
+- gold candle with no FXTM candle: 2023-12-08 23:45:00 server: O 2,003.63 H 2,005.04 L 2,003.36 C 2,004.19
+- gold candle with no FXTM candle: 2023-12-11 23:00:00 server: O 1,980.83 H 1,981.65 L 1,980.72 C 1,981.23
+- gold candle with no FXTM candle: 2023-12-11 23:15:00 server: O 1,981.23 H 1,981.70 L 1,981.06 C 1,981.45
+- gold candle with no FXTM candle: 2023-12-11 23:30:00 server: O 1,981.40 H 1,981.65 L 1,981.19 C 1,981.57
+- gold candle with no FXTM candle: 2023-12-11 23:45:00 server: O 1,981.55 H 1,981.87 L 1,981.47 C 1,981.74
+- gold candle with no FXTM candle: 2023-12-12 23:00:00 server: O 1,979.55 H 1,979.77 L 1,979.07 C 1,979.67
+- gold candle with no FXTM candle: 2023-12-12 23:15:00 server: O 1,979.67 H 1,980.01 L 1,979.46 C 1,979.94
+- gold candle with no FXTM candle: 2023-12-12 23:30:00 server: O 1,979.93 H 1,979.96 L 1,979.46 C 1,979.65
+- gold candle with no FXTM candle: 2023-12-12 23:45:00 server: O 1,979.66 H 1,979.80 L 1,979.25 C 1,979.41
+- gold candle with no FXTM candle: 2023-12-13 23:00:00 server: O 2,023.89 H 2,026.03 L 2,021.55 C 2,025.03
+- gold candle with no FXTM candle: 2023-12-13 23:15:00 server: O 2,025.03 H 2,026.30 L 2,023.70 C 2,026.04
+- gold candle with no FXTM candle: 2023-12-13 23:30:00 server: O 2,026.10 H 2,027.48 L 2,024.90 C 2,027.31
+- gold candle with no FXTM candle: 2023-12-13 23:45:00 server: O 2,027.30 H 2,027.44 L 2,026.17 C 2,027.35
+- gold candle with no FXTM candle: 2023-12-14 23:00:00 server: O 2,036.34 H 2,036.63 L 2,035.38 C 2,035.90
+- gold candle with no FXTM candle: 2023-12-14 23:15:00 server: O 2,035.88 H 2,036.54 L 2,035.78 C 2,035.98
+- gold candle with no FXTM candle: 2023-12-14 23:30:00 server: O 2,036.00 H 2,036.17 L 2,035.43 C 2,035.57
+- gold candle with no FXTM candle: 2023-12-14 23:45:00 server: O 2,035.56 H 2,036.17 L 2,035.44 C 2,036.15
+- gold candle with no FXTM candle: 2023-12-15 23:00:00 server: O 2,017.99 H 2,019.08 L 2,017.87 C 2,018.90
+- gold candle with no FXTM candle: 2023-12-15 23:15:00 server: O 2,018.91 H 2,019.77 L 2,018.82 C 2,019.68
+- gold candle with no FXTM candle: 2023-12-15 23:30:00 server: O 2,019.68 H 2,019.68 L 2,018.74 C 2,019.06
+- gold candle with no FXTM candle: 2023-12-15 23:45:00 server: O 2,019.04 H 2,019.37 L 2,018.05 C 2,019.15
+- gold candle with no FXTM candle: 2023-12-18 23:00:00 server: O 2,026.49 H 2,027.11 L 2,026.28 C 2,026.48
+- gold candle with no FXTM candle: 2023-12-18 23:15:00 server: O 2,026.44 H 2,027.13 L 2,026.36 C 2,026.98
+- gold candle with no FXTM candle: 2023-12-18 23:30:00 server: O 2,026.97 H 2,027.33 L 2,026.75 C 2,027.25
+- gold candle with no FXTM candle: 2023-12-18 23:45:00 server: O 2,027.19 H 2,027.40 L 2,026.91 C 2,027.13
+- gold candle with no FXTM candle: 2023-12-19 23:00:00 server: O 2,040.38 H 2,040.39 L 2,039.83 C 2,039.96
+- gold candle with no FXTM candle: 2023-12-19 23:15:00 server: O 2,039.93 H 2,040.13 L 2,039.75 C 2,039.91
+- gold candle with no FXTM candle: 2023-12-19 23:30:00 server: O 2,039.91 H 2,040.17 L 2,039.61 C 2,040.04
+- gold candle with no FXTM candle: 2023-12-19 23:45:00 server: O 2,040.03 H 2,040.61 L 2,040.01 C 2,040.25
+- gold candle with no FXTM candle: 2023-12-20 23:00:00 server: O 2,029.71 H 2,031.13 L 2,029.32 C 2,030.63
+- gold candle with no FXTM candle: 2023-12-20 23:15:00 server: O 2,030.63 H 2,031.16 L 2,029.76 C 2,030.03
+- gold candle with no FXTM candle: 2023-12-20 23:30:00 server: O 2,030.03 H 2,030.04 L 2,027.44 C 2,028.51
+- gold candle with no FXTM candle: 2023-12-20 23:45:00 server: O 2,028.51 H 2,032.05 L 2,028.30 C 2,031.80
+- gold candle with no FXTM candle: 2023-12-21 23:00:00 server: O 2,044.14 H 2,045.39 L 2,043.94 C 2,044.50
+- gold candle with no FXTM candle: 2023-12-21 23:15:00 server: O 2,044.51 H 2,045.22 L 2,044.38 C 2,045.11
+- gold candle with no FXTM candle: 2023-12-21 23:30:00 server: O 2,045.12 H 2,045.80 L 2,044.70 C 2,045.64
+- gold candle with no FXTM candle: 2023-12-21 23:45:00 server: O 2,045.61 H 2,046.00 L 2,045.55 C 2,045.95
+- gold candle with no FXTM candle: 2023-12-22 23:00:00 server: O 2,053.28 H 2,053.76 L 2,052.96 C 2,053.48
+- gold candle with no FXTM candle: 2023-12-22 23:15:00 server: O 2,053.51 H 2,053.56 L 2,052.45 C 2,052.58
+- gold candle with no FXTM candle: 2023-12-22 23:30:00 server: O 2,052.58 H 2,053.22 L 2,052.47 C 2,053.20
+- gold candle with no FXTM candle: 2023-12-22 23:45:00 server: O 2,053.11 H 2,053.27 L 2,052.66 C 2,052.80
+- gold candle with no FXTM candle: 2023-12-26 23:00:00 server: O 2,068.37 H 2,068.37 L 2,067.03 C 2,067.39
+- gold candle with no FXTM candle: 2023-12-26 23:15:00 server: O 2,067.39 H 2,069.07 L 2,067.39 C 2,067.43
+- gold candle with no FXTM candle: 2023-12-26 23:30:00 server: O 2,067.44 H 2,067.44 L 2,066.08 C 2,066.32
+- gold candle with no FXTM candle: 2023-12-26 23:45:00 server: O 2,066.31 H 2,067.50 L 2,066.16 C 2,067.26
+- gold candle with no FXTM candle: 2023-12-27 23:00:00 server: O 2,078.13 H 2,078.51 L 2,076.88 C 2,077.05
+- gold candle with no FXTM candle: 2023-12-27 23:15:00 server: O 2,077.07 H 2,077.35 L 2,076.66 C 2,076.66
+- gold candle with no FXTM candle: 2023-12-27 23:30:00 server: O 2,076.67 H 2,077.57 L 2,076.67 C 2,077.14
+- gold candle with no FXTM candle: 2023-12-27 23:45:00 server: O 2,077.15 H 2,077.52 L 2,077.07 C 2,077.17
+- gold candle with no FXTM candle: 2023-12-28 23:00:00 server: O 2,066.53 H 2,066.96 L 2,065.80 C 2,065.97
+- gold candle with no FXTM candle: 2023-12-28 23:15:00 server: O 2,065.98 H 2,066.51 L 2,065.82 C 2,066.28
+- gold candle with no FXTM candle: 2023-12-28 23:30:00 server: O 2,066.33 H 2,066.33 L 2,064.57 C 2,065.10
+- gold candle with no FXTM candle: 2023-12-28 23:45:00 server: O 2,065.08 H 2,065.77 L 2,064.79 C 2,065.31
+- gold candle with no FXTM candle: 2023-12-29 23:00:00 server: O 2,063.13 H 2,063.59 L 2,062.58 C 2,062.84
+- gold candle with no FXTM candle: 2023-12-29 23:15:00 server: O 2,062.83 H 2,063.14 L 2,062.47 C 2,062.57
+- gold candle with no FXTM candle: 2023-12-29 23:30:00 server: O 2,062.66 H 2,063.30 L 2,062.48 C 2,062.70
+- gold candle with no FXTM candle: 2023-12-29 23:45:00 server: O 2,062.69 H 2,063.27 L 2,062.41 C 2,063.00
+- gold candle with no FXTM candle: 2024-01-02 23:00:00 server: O 2,058.20 H 2,058.96 L 2,058.00 C 2,058.82
+- gold candle with no FXTM candle: 2024-01-02 23:15:00 server: O 2,058.82 H 2,059.05 L 2,058.31 C 2,058.48
+- gold candle with no FXTM candle: 2024-01-02 23:30:00 server: O 2,058.48 H 2,058.90 L 2,058.46 C 2,058.50
+- gold candle with no FXTM candle: 2024-01-02 23:45:00 server: O 2,058.52 H 2,059.20 L 2,058.43 C 2,058.69
+- gold candle with no FXTM candle: 2024-01-03 23:00:00 server: O 2,041.17 H 2,041.75 L 2,040.30 C 2,040.65
+- gold candle with no FXTM candle: 2024-01-03 23:15:00 server: O 2,040.64 H 2,041.79 L 2,040.41 C 2,041.44
+- gold candle with no FXTM candle: 2024-01-03 23:30:00 server: O 2,041.48 H 2,041.58 L 2,040.66 C 2,041.11
+- gold candle with no FXTM candle: 2024-01-03 23:45:00 server: O 2,041.21 H 2,041.68 L 2,040.83 C 2,041.52
+- gold candle with no FXTM candle: 2024-01-04 23:00:00 server: O 2,043.33 H 2,044.34 L 2,043.24 C 2,043.26
+- gold candle with no FXTM candle: 2024-01-04 23:15:00 server: O 2,043.26 H 2,043.52 L 2,043.20 C 2,043.27
+- gold candle with no FXTM candle: 2024-01-04 23:30:00 server: O 2,043.28 H 2,043.36 L 2,043.13 C 2,043.35
+- gold candle with no FXTM candle: 2024-01-04 23:45:00 server: O 2,043.29 H 2,043.76 L 2,043.18 C 2,043.19
+- gold candle with no FXTM candle: 2024-01-05 23:00:00 server: O 2,043.83 H 2,044.69 L 2,043.79 C 2,044.43
+- gold candle with no FXTM candle: 2024-01-05 23:15:00 server: O 2,044.43 H 2,044.88 L 2,044.14 C 2,044.76
+- gold candle with no FXTM candle: 2024-01-05 23:30:00 server: O 2,044.76 H 2,044.91 L 2,043.92 C 2,044.89
+- gold candle with no FXTM candle: 2024-01-05 23:45:00 server: O 2,044.87 H 2,046.13 L 2,044.66 C 2,045.26
+- gold candle with no FXTM candle: 2024-01-08 23:00:00 server: O 2,027.18 H 2,028.19 L 2,027.13 C 2,027.96
+- gold candle with no FXTM candle: 2024-01-08 23:15:00 server: O 2,027.97 H 2,028.77 L 2,027.90 C 2,028.64
+- gold candle with no FXTM candle: 2024-01-08 23:30:00 server: O 2,028.64 H 2,028.73 L 2,027.80 C 2,028.10
+- gold candle with no FXTM candle: 2024-01-08 23:45:00 server: O 2,028.10 H 2,028.45 L 2,027.58 C 2,027.90
+- gold candle with no FXTM candle: 2024-01-09 23:00:00 server: O 2,028.40 H 2,029.52 L 2,028.40 C 2,029.40
+- gold candle with no FXTM candle: 2024-01-09 23:15:00 server: O 2,029.39 H 2,029.49 L 2,029.08 C 2,029.38
+- gold candle with no FXTM candle: 2024-01-09 23:30:00 server: O 2,029.39 H 2,030.17 L 2,029.37 C 2,029.87
+- gold candle with no FXTM candle: 2024-01-09 23:45:00 server: O 2,029.87 H 2,030.15 L 2,029.70 C 2,030.07
+- gold candle with no FXTM candle: 2024-01-10 23:00:00 server: O 2,023.53 H 2,024.50 L 2,023.33 C 2,024.14
+- gold candle with no FXTM candle: 2024-01-10 23:15:00 server: O 2,024.14 H 2,024.32 L 2,023.55 C 2,023.65
+- gold candle with no FXTM candle: 2024-01-10 23:30:00 server: O 2,023.63 H 2,024.12 L 2,023.38 C 2,024.03
+- gold candle with no FXTM candle: 2024-01-10 23:45:00 server: O 2,024.03 H 2,024.38 L 2,023.60 C 2,024.20
+- gold candle with no FXTM candle: 2024-01-11 23:00:00 server: O 2,027.50 H 2,028.80 L 2,027.39 C 2,028.57
+- gold candle with no FXTM candle: 2024-01-11 23:15:00 server: O 2,028.59 H 2,029.59 L 2,028.24 C 2,028.51
+- gold candle with no FXTM candle: 2024-01-11 23:30:00 server: O 2,028.51 H 2,028.87 L 2,028.05 C 2,028.25
+- gold candle with no FXTM candle: 2024-01-11 23:45:00 server: O 2,028.27 H 2,028.86 L 2,027.98 C 2,028.72
+- gold candle with no FXTM candle: 2024-01-12 23:00:00 server: O 2,047.38 H 2,047.74 L 2,046.90 C 2,047.31
+- gold candle with no FXTM candle: 2024-01-12 23:15:00 server: O 2,047.32 H 2,048.38 L 2,047.31 C 2,048.05
+- gold candle with no FXTM candle: 2024-01-12 23:30:00 server: O 2,048.05 H 2,048.78 L 2,048.04 C 2,048.51
+- gold candle with no FXTM candle: 2024-01-12 23:45:00 server: O 2,048.51 H 2,049.22 L 2,048.26 C 2,048.93
+- gold candle with no FXTM candle: 2024-01-15 21:30:00 server: O 2,054.67 H 2,054.67 L 2,054.48 C 2,054.48
+- gold candle with no FXTM candle: 2024-01-16 23:00:00 server: O 2,028.30 H 2,028.38 L 2,027.15 C 2,027.19
+- gold candle with no FXTM candle: 2024-01-16 23:15:00 server: O 2,027.19 H 2,028.00 L 2,027.19 C 2,027.97
+- gold candle with no FXTM candle: 2024-01-16 23:30:00 server: O 2,027.98 H 2,028.20 L 2,027.52 C 2,027.90
+- gold candle with no FXTM candle: 2024-01-16 23:45:00 server: O 2,027.90 H 2,028.53 L 2,027.53 C 2,028.30
+- gold candle with no FXTM candle: 2024-01-17 23:00:00 server: O 2,006.17 H 2,006.21 L 2,005.32 C 2,005.88
+- gold candle with no FXTM candle: 2024-01-17 23:15:00 server: O 2,005.88 H 2,006.31 L 2,005.71 C 2,005.95
+- gold candle with no FXTM candle: 2024-01-17 23:30:00 server: O 2,005.97 H 2,006.33 L 2,005.73 C 2,005.79
+- gold candle with no FXTM candle: 2024-01-17 23:45:00 server: O 2,005.79 H 2,006.39 L 2,005.72 C 2,006.16
+- gold candle with no FXTM candle: 2024-01-18 23:00:00 server: O 2,022.22 H 2,022.66 L 2,021.85 C 2,022.59
+- gold candle with no FXTM candle: 2024-01-18 23:15:00 server: O 2,022.73 H 2,022.95 L 2,022.38 C 2,022.78
+- gold candle with no FXTM candle: 2024-01-18 23:30:00 server: O 2,022.74 H 2,023.25 L 2,022.59 C 2,023.18
+- gold candle with no FXTM candle: 2024-01-18 23:45:00 server: O 2,023.20 H 2,023.20 L 2,022.45 C 2,022.97
+- gold candle with no FXTM candle: 2024-01-19 23:00:00 server: O 2,028.34 H 2,029.33 L 2,028.19 C 2,029.24
+- gold candle with no FXTM candle: 2024-01-19 23:15:00 server: O 2,029.27 H 2,029.35 L 2,028.81 C 2,029.28
+- gold candle with no FXTM candle: 2024-01-19 23:30:00 server: O 2,029.28 H 2,029.74 L 2,029.08 C 2,029.60
+- gold candle with no FXTM candle: 2024-01-19 23:45:00 server: O 2,029.60 H 2,029.93 L 2,029.03 C 2,029.37
+- gold candle with no FXTM candle: 2024-01-22 23:00:00 server: O 2,020.83 H 2,021.00 L 2,020.22 C 2,020.40
+- gold candle with no FXTM candle: 2024-01-22 23:15:00 server: O 2,020.38 H 2,020.80 L 2,020.33 C 2,020.58
+- gold candle with no FXTM candle: 2024-01-22 23:30:00 server: O 2,020.51 H 2,021.43 L 2,020.35 C 2,021.39
+- gold candle with no FXTM candle: 2024-01-22 23:45:00 server: O 2,021.39 H 2,021.47 L 2,021.02 C 2,021.37
+- gold candle with no FXTM candle: 2024-01-23 23:00:00 server: O 2,028.63 H 2,028.77 L 2,027.98 C 2,028.03
+- gold candle with no FXTM candle: 2024-01-23 23:15:00 server: O 2,028.00 H 2,028.65 L 2,027.83 C 2,028.40
+- gold candle with no FXTM candle: 2024-01-23 23:30:00 server: O 2,028.40 H 2,029.19 L 2,028.40 C 2,028.80
+- gold candle with no FXTM candle: 2024-01-23 23:45:00 server: O 2,028.80 H 2,029.24 L 2,028.66 C 2,028.97
+- gold candle with no FXTM candle: 2024-01-24 23:00:00 server: O 2,012.30 H 2,012.92 L 2,012.09 C 2,012.84
+- gold candle with no FXTM candle: 2024-01-24 23:15:00 server: O 2,012.84 H 2,013.02 L 2,012.32 C 2,012.40
+- gold candle with no FXTM candle: 2024-01-24 23:30:00 server: O 2,012.42 H 2,012.66 L 2,012.16 C 2,012.30
+- gold candle with no FXTM candle: 2024-01-24 23:45:00 server: O 2,012.30 H 2,014.58 L 2,012.13 C 2,014.44
+- gold candle with no FXTM candle: 2024-01-25 23:00:00 server: O 2,020.02 H 2,020.02 L 2,018.93 C 2,019.33
+- gold candle with no FXTM candle: 2024-01-25 23:15:00 server: O 2,019.34 H 2,019.98 L 2,019.34 C 2,019.96
+- gold candle with no FXTM candle: 2024-01-25 23:30:00 server: O 2,019.98 H 2,020.07 L 2,019.24 C 2,019.65
+- gold candle with no FXTM candle: 2024-01-25 23:45:00 server: O 2,019.67 H 2,020.70 L 2,019.67 C 2,020.70
+- gold candle with no FXTM candle: 2024-01-26 23:00:00 server: O 2,018.54 H 2,019.14 L 2,018.53 C 2,018.97
+- gold candle with no FXTM candle: 2024-01-26 23:15:00 server: O 2,018.98 H 2,019.19 L 2,018.66 C 2,018.68
+- gold candle with no FXTM candle: 2024-01-26 23:30:00 server: O 2,018.74 H 2,018.79 L 2,017.99 C 2,018.38
+- gold candle with no FXTM candle: 2024-01-26 23:45:00 server: O 2,018.39 H 2,018.78 L 2,018.18 C 2,018.46
+- gold candle with no FXTM candle: 2024-01-29 23:00:00 server: O 2,032.63 H 2,032.63 L 2,031.01 C 2,031.93
+- gold candle with no FXTM candle: 2024-01-29 23:15:00 server: O 2,031.92 H 2,032.26 L 2,031.29 C 2,031.39
+- gold candle with no FXTM candle: 2024-01-29 23:30:00 server: O 2,031.38 H 2,032.02 L 2,031.14 C 2,031.60
+- gold candle with no FXTM candle: 2024-01-29 23:45:00 server: O 2,031.60 H 2,032.31 L 2,031.49 C 2,032.31
+- gold candle with no FXTM candle: 2024-01-30 23:00:00 server: O 2,036.05 H 2,036.23 L 2,035.87 C 2,036.00
+- gold candle with no FXTM candle: 2024-01-30 23:15:00 server: O 2,035.99 H 2,036.36 L 2,035.87 C 2,036.19
+- gold candle with no FXTM candle: 2024-01-30 23:30:00 server: O 2,036.19 H 2,036.79 L 2,036.07 C 2,036.58
+- gold candle with no FXTM candle: 2024-01-30 23:45:00 server: O 2,036.61 H 2,036.65 L 2,036.36 C 2,036.63
+- gold candle with no FXTM candle: 2024-01-31 23:00:00 server: O 2,034.84 H 2,036.67 L 2,033.32 C 2,036.66
+- gold candle with no FXTM candle: 2024-01-31 23:15:00 server: O 2,036.66 H 2,040.18 L 2,036.43 C 2,038.91
+- gold candle with no FXTM candle: 2024-01-31 23:30:00 server: O 2,038.89 H 2,038.89 L 2,037.89 C 2,038.36
+- gold candle with no FXTM candle: 2024-01-31 23:45:00 server: O 2,038.37 H 2,038.88 L 2,036.61 C 2,038.54
+- gold candle with no FXTM candle: 2024-02-01 23:00:00 server: O 2,055.45 H 2,055.45 L 2,054.10 C 2,054.38
+- gold candle with no FXTM candle: 2024-02-01 23:15:00 server: O 2,054.43 H 2,054.57 L 2,053.81 C 2,054.19
+- gold candle with no FXTM candle: 2024-02-01 23:30:00 server: O 2,054.17 H 2,055.10 L 2,053.88 C 2,054.82
+- gold candle with no FXTM candle: 2024-02-01 23:45:00 server: O 2,054.80 H 2,055.35 L 2,054.55 C 2,054.88
+- gold candle with no FXTM candle: 2024-02-02 23:00:00 server: O 2,036.08 H 2,037.21 L 2,036.08 C 2,036.71
+- gold candle with no FXTM candle: 2024-02-02 23:15:00 server: O 2,036.79 H 2,037.57 L 2,036.63 C 2,037.49
+- gold candle with no FXTM candle: 2024-02-02 23:30:00 server: O 2,037.49 H 2,038.01 L 2,037.34 C 2,037.81
+- gold candle with no FXTM candle: 2024-02-02 23:45:00 server: O 2,037.80 H 2,039.71 L 2,037.71 C 2,039.53
+- gold candle with no FXTM candle: 2024-02-05 23:00:00 server: O 2,025.13 H 2,025.13 L 2,024.30 C 2,024.96
+- gold candle with no FXTM candle: 2024-02-05 23:15:00 server: O 2,024.94 H 2,024.99 L 2,024.09 C 2,024.31
+- gold candle with no FXTM candle: 2024-02-05 23:30:00 server: O 2,024.37 H 2,024.88 L 2,024.18 C 2,024.79
+- gold candle with no FXTM candle: 2024-02-05 23:45:00 server: O 2,024.79 H 2,025.01 L 2,024.61 C 2,024.76
+- gold candle with no FXTM candle: 2024-02-06 23:00:00 server: O 2,035.70 H 2,035.95 L 2,035.29 C 2,035.49
+- gold candle with no FXTM candle: 2024-02-06 23:15:00 server: O 2,035.49 H 2,035.50 L 2,034.98 C 2,035.31
+- gold candle with no FXTM candle: 2024-02-06 23:30:00 server: O 2,035.31 H 2,035.80 L 2,035.25 C 2,035.72
+- gold candle with no FXTM candle: 2024-02-06 23:45:00 server: O 2,035.72 H 2,036.12 L 2,035.68 C 2,035.78
+- gold candle with no FXTM candle: 2024-02-07 23:00:00 server: O 2,034.70 H 2,034.87 L 2,034.34 C 2,034.42
+- gold candle with no FXTM candle: 2024-02-07 23:15:00 server: O 2,034.42 H 2,034.50 L 2,033.74 C 2,033.83
+- gold candle with no FXTM candle: 2024-02-07 23:30:00 server: O 2,033.83 H 2,034.68 L 2,033.72 C 2,034.64
+- gold candle with no FXTM candle: 2024-02-07 23:45:00 server: O 2,034.59 H 2,034.92 L 2,034.27 C 2,034.92
+- gold candle with no FXTM candle: 2024-02-08 23:00:00 server: O 2,033.00 H 2,033.54 L 2,033.00 C 2,033.31
+- gold candle with no FXTM candle: 2024-02-08 23:15:00 server: O 2,033.31 H 2,034.02 L 2,033.30 C 2,033.75
+- gold candle with no FXTM candle: 2024-02-08 23:30:00 server: O 2,033.75 H 2,034.14 L 2,033.73 C 2,033.73
+- gold candle with no FXTM candle: 2024-02-08 23:45:00 server: O 2,033.79 H 2,034.17 L 2,033.39 C 2,033.94
+- gold candle with no FXTM candle: 2024-02-09 23:00:00 server: O 2,025.12 H 2,025.48 L 2,024.96 C 2,025.47
+- gold candle with no FXTM candle: 2024-02-09 23:15:00 server: O 2,025.47 H 2,025.62 L 2,025.18 C 2,025.34
+- gold candle with no FXTM candle: 2024-02-09 23:30:00 server: O 2,025.36 H 2,025.46 L 2,024.22 C 2,024.36
+- gold candle with no FXTM candle: 2024-02-09 23:45:00 server: O 2,024.43 H 2,024.57 L 2,023.75 C 2,024.20
+- gold candle with no FXTM candle: 2024-02-12 23:00:00 server: O 2,020.05 H 2,020.55 L 2,020.05 C 2,020.15
+- gold candle with no FXTM candle: 2024-02-12 23:15:00 server: O 2,020.19 H 2,020.46 L 2,019.84 C 2,019.99
+- gold candle with no FXTM candle: 2024-02-12 23:30:00 server: O 2,020.04 H 2,020.17 L 2,019.65 C 2,019.82
+- gold candle with no FXTM candle: 2024-02-12 23:45:00 server: O 2,019.80 H 2,020.12 L 2,019.73 C 2,019.91
+- gold candle with no FXTM candle: 2024-02-13 23:00:00 server: O 1,992.65 H 1,992.98 L 1,992.24 C 1,992.86
+- gold candle with no FXTM candle: 2024-02-13 23:15:00 server: O 1,992.86 H 1,993.41 L 1,992.81 C 1,993.13
+- gold candle with no FXTM candle: 2024-02-13 23:30:00 server: O 1,993.13 H 1,993.60 L 1,992.67 C 1,992.75
+- gold candle with no FXTM candle: 2024-02-13 23:45:00 server: O 1,992.71 H 1,993.13 L 1,992.22 C 1,993.07
+- gold candle with no FXTM candle: 2024-02-14 23:00:00 server: O 1,991.12 H 1,991.15 L 1,990.43 C 1,990.80
+- gold candle with no FXTM candle: 2024-02-14 23:15:00 server: O 1,990.80 H 1,991.07 L 1,990.50 C 1,990.63
+- gold candle with no FXTM candle: 2024-02-14 23:30:00 server: O 1,990.65 H 1,991.99 L 1,990.57 C 1,991.84
+- gold candle with no FXTM candle: 2024-02-14 23:45:00 server: O 1,991.84 H 1,992.88 L 1,991.65 C 1,992.19
+- gold candle with no FXTM candle: 2024-02-15 23:00:00 server: O 2,004.35 H 2,004.65 L 2,003.91 C 2,004.62
+- gold candle with no FXTM candle: 2024-02-15 23:15:00 server: O 2,004.63 H 2,004.65 L 2,003.91 C 2,004.10
+- gold candle with no FXTM candle: 2024-02-15 23:30:00 server: O 2,004.10 H 2,004.42 L 2,003.90 C 2,004.39
+- gold candle with no FXTM candle: 2024-02-15 23:45:00 server: O 2,004.39 H 2,004.47 L 2,004.07 C 2,004.27
+- gold candle with no FXTM candle: 2024-02-16 23:00:00 server: O 2,012.00 H 2,013.44 L 2,011.96 C 2,013.11
+- gold candle with no FXTM candle: 2024-02-16 23:15:00 server: O 2,013.12 H 2,013.51 L 2,012.93 C 2,012.99
+- gold candle with no FXTM candle: 2024-02-16 23:30:00 server: O 2,012.97 H 2,013.42 L 2,012.81 C 2,013.42
+- gold candle with no FXTM candle: 2024-02-16 23:45:00 server: O 2,013.36 H 2,013.90 L 2,012.95 C 2,013.12
+- gold candle with no FXTM candle: 2024-02-19 21:30:00 server: O 2,017.80 H 2,017.80 L 2,017.66 C 2,017.66
+- gold candle with no FXTM candle: 2024-02-20 23:00:00 server: O 2,024.33 H 2,024.72 L 2,024.09 C 2,024.43
+- gold candle with no FXTM candle: 2024-02-20 23:15:00 server: O 2,024.36 H 2,024.60 L 2,024.21 C 2,024.40
+- gold candle with no FXTM candle: 2024-02-20 23:30:00 server: O 2,024.40 H 2,024.40 L 2,023.83 C 2,023.98
+- gold candle with no FXTM candle: 2024-02-20 23:45:00 server: O 2,023.97 H 2,024.12 L 2,023.57 C 2,024.06
+- gold candle with no FXTM candle: 2024-02-21 23:00:00 server: O 2,024.51 H 2,025.19 L 2,024.21 C 2,024.47
+- gold candle with no FXTM candle: 2024-02-21 23:15:00 server: O 2,024.48 H 2,024.80 L 2,023.95 C 2,024.24
+- gold candle with no FXTM candle: 2024-02-21 23:30:00 server: O 2,024.24 H 2,025.95 L 2,024.01 C 2,025.60
+- gold candle with no FXTM candle: 2024-02-21 23:45:00 server: O 2,025.60 H 2,025.96 L 2,024.95 C 2,025.96
+- gold candle with no FXTM candle: 2024-02-22 23:00:00 server: O 2,024.63 H 2,024.92 L 2,024.35 C 2,024.91
+- gold candle with no FXTM candle: 2024-02-22 23:15:00 server: O 2,024.92 H 2,025.03 L 2,024.71 C 2,024.81
+- gold candle with no FXTM candle: 2024-02-22 23:30:00 server: O 2,024.82 H 2,024.89 L 2,024.00 C 2,024.31
+- gold candle with no FXTM candle: 2024-02-22 23:45:00 server: O 2,024.34 H 2,024.72 L 2,024.13 C 2,024.72
+- gold candle with no FXTM candle: 2024-02-23 23:00:00 server: O 2,036.56 H 2,036.61 L 2,035.98 C 2,036.07
+- gold candle with no FXTM candle: 2024-02-23 23:15:00 server: O 2,036.03 H 2,036.03 L 2,035.19 C 2,035.31
+- gold candle with no FXTM candle: 2024-02-23 23:30:00 server: O 2,035.29 H 2,036.06 L 2,035.11 C 2,035.95
+- gold candle with no FXTM candle: 2024-02-23 23:45:00 server: O 2,035.97 H 2,036.23 L 2,035.42 C 2,035.45
+- gold candle with no FXTM candle: 2024-02-26 23:00:00 server: O 2,032.32 H 2,032.32 L 2,031.61 C 2,031.77
+- gold candle with no FXTM candle: 2024-02-26 23:15:00 server: O 2,031.77 H 2,031.82 L 2,031.39 C 2,031.52
+- gold candle with no FXTM candle: 2024-02-26 23:30:00 server: O 2,031.53 H 2,031.53 L 2,031.12 C 2,031.21
+- gold candle with no FXTM candle: 2024-02-26 23:45:00 server: O 2,031.19 H 2,031.37 L 2,030.83 C 2,031.19
+- gold candle with no FXTM candle: 2024-02-27 23:00:00 server: O 2,030.21 H 2,030.32 L 2,029.99 C 2,030.16
+- gold candle with no FXTM candle: 2024-02-27 23:15:00 server: O 2,030.15 H 2,030.24 L 2,029.86 C 2,029.87
+- gold candle with no FXTM candle: 2024-02-27 23:30:00 server: O 2,029.88 H 2,030.47 L 2,029.87 C 2,030.30
+- gold candle with no FXTM candle: 2024-02-27 23:45:00 server: O 2,030.30 H 2,030.57 L 2,029.84 C 2,030.33
+- gold candle with no FXTM candle: 2024-02-28 23:00:00 server: O 2,033.79 H 2,033.91 L 2,033.45 C 2,033.56
+- gold candle with no FXTM candle: 2024-02-28 23:15:00 server: O 2,033.54 H 2,033.70 L 2,033.05 C 2,033.60
+- gold candle with no FXTM candle: 2024-02-28 23:30:00 server: O 2,033.70 H 2,034.94 L 2,033.54 C 2,034.72
+- gold candle with no FXTM candle: 2024-02-28 23:45:00 server: O 2,034.72 H 2,035.27 L 2,033.43 C 2,033.71
+- gold candle with no FXTM candle: 2024-02-29 23:00:00 server: O 2,044.11 H 2,044.22 L 2,043.24 C 2,043.62
+- gold candle with no FXTM candle: 2024-02-29 23:15:00 server: O 2,043.58 H 2,043.81 L 2,043.29 C 2,043.65
+- gold candle with no FXTM candle: 2024-02-29 23:30:00 server: O 2,043.65 H 2,043.65 L 2,042.87 C 2,043.14
+- gold candle with no FXTM candle: 2024-02-29 23:45:00 server: O 2,043.12 H 2,043.88 L 2,043.10 C 2,043.77
+- gold candle with no FXTM candle: 2024-03-01 23:00:00 server: O 2,083.40 H 2,083.82 L 2,082.80 C 2,083.79
+- gold candle with no FXTM candle: 2024-03-01 23:15:00 server: O 2,083.78 H 2,083.89 L 2,082.87 C 2,083.51
+- gold candle with no FXTM candle: 2024-03-01 23:30:00 server: O 2,083.51 H 2,083.99 L 2,083.03 C 2,083.39
+- gold candle with no FXTM candle: 2024-03-01 23:45:00 server: O 2,083.39 H 2,083.95 L 2,083.01 C 2,083.20
+- gold candle with no FXTM candle: 2024-03-04 23:00:00 server: O 2,116.67 H 2,117.32 L 2,115.42 C 2,115.53
+- gold candle with no FXTM candle: 2024-03-04 23:15:00 server: O 2,115.54 H 2,116.17 L 2,115.45 C 2,115.95
+- gold candle with no FXTM candle: 2024-03-04 23:30:00 server: O 2,115.95 H 2,116.02 L 2,114.95 C 2,115.22
+- gold candle with no FXTM candle: 2024-03-04 23:45:00 server: O 2,115.22 H 2,115.48 L 2,114.36 C 2,114.42
+- gold candle with no FXTM candle: 2024-03-05 23:00:00 server: O 2,129.64 H 2,130.07 L 2,128.64 C 2,129.29
+- gold candle with no FXTM candle: 2024-03-05 23:15:00 server: O 2,129.34 H 2,129.49 L 2,128.87 C 2,129.15
+- gold candle with no FXTM candle: 2024-03-05 23:30:00 server: O 2,129.15 H 2,129.15 L 2,127.08 C 2,127.84
+- gold candle with no FXTM candle: 2024-03-05 23:45:00 server: O 2,127.84 H 2,128.28 L 2,127.56 C 2,127.82
+- gold candle with no FXTM candle: 2024-03-06 23:00:00 server: O 2,146.68 H 2,146.73 L 2,145.80 C 2,145.86
+- gold candle with no FXTM candle: 2024-03-06 23:15:00 server: O 2,145.88 H 2,146.08 L 2,144.54 C 2,145.46
+- gold candle with no FXTM candle: 2024-03-06 23:30:00 server: O 2,145.46 H 2,147.89 L 2,145.30 C 2,147.69
+- gold candle with no FXTM candle: 2024-03-06 23:45:00 server: O 2,147.65 H 2,149.34 L 2,147.48 C 2,148.10
+- gold candle with no FXTM candle: 2024-03-07 23:00:00 server: O 2,158.72 H 2,158.95 L 2,158.35 C 2,158.66
+- gold candle with no FXTM candle: 2024-03-07 23:15:00 server: O 2,158.61 H 2,159.41 L 2,158.46 C 2,159.41
+- gold candle with no FXTM candle: 2024-03-07 23:30:00 server: O 2,159.41 H 2,159.52 L 2,159.10 C 2,159.31
+- gold candle with no FXTM candle: 2024-03-07 23:45:00 server: O 2,159.31 H 2,159.75 L 2,159.24 C 2,159.63
+- gold candle with no FXTM candle: 2024-03-08 23:00:00 server: O 2,177.31 H 2,178.17 L 2,177.11 C 2,177.52
+- gold candle with no FXTM candle: 2024-03-08 23:15:00 server: O 2,177.52 H 2,178.04 L 2,177.44 C 2,177.67
+- gold candle with no FXTM candle: 2024-03-08 23:30:00 server: O 2,177.66 H 2,177.93 L 2,176.89 C 2,177.14
+- gold candle with no FXTM candle: 2024-03-08 23:45:00 server: O 2,177.07 H 2,178.94 L 2,177.05 C 2,178.49
+- gold candle with no FXTM candle: 2024-03-11 01:00:00 server: O 2,177.89 H 2,181.49 L 2,177.89 C 2,179.63
+- gold candle with no FXTM candle: 2024-03-18 01:00:00 server: O 2,154.91 H 2,155.61 L 2,151.09 C 2,154.35
+- gold candle with no FXTM candle: 2024-03-25 01:00:00 server: O 2,165.48 H 2,167.76 L 2,164.98 C 2,167.73
+- gold candle with no FXTM candle: 2024-04-01 23:00:00 server: O 2,244.82 H 2,246.36 L 2,243.04 C 2,245.68
+- gold candle with no FXTM candle: 2024-04-01 23:15:00 server: O 2,245.68 H 2,248.77 L 2,245.54 C 2,248.61
+- gold candle with no FXTM candle: 2024-04-01 23:30:00 server: O 2,248.61 H 2,250.15 L 2,248.53 C 2,249.47
+- gold candle with no FXTM candle: 2024-04-01 23:45:00 server: O 2,249.47 H 2,250.57 L 2,249.03 C 2,250.57
+- gold candle with no FXTM candle: 2024-04-02 23:00:00 server: O 2,277.61 H 2,277.64 L 2,275.72 C 2,276.32
+- gold candle with no FXTM candle: 2024-04-02 23:15:00 server: O 2,276.32 H 2,277.40 L 2,276.05 C 2,277.31
+- gold candle with no FXTM candle: 2024-04-02 23:30:00 server: O 2,277.31 H 2,280.25 L 2,277.10 C 2,279.43
+- gold candle with no FXTM candle: 2024-04-02 23:45:00 server: O 2,279.50 H 2,281.01 L 2,279.37 C 2,280.21
+- gold candle with no FXTM candle: 2024-04-03 23:00:00 server: O 2,297.60 H 2,298.19 L 2,297.27 C 2,298.05
+- gold candle with no FXTM candle: 2024-04-03 23:15:00 server: O 2,298.05 H 2,299.18 L 2,297.83 C 2,298.80
+- gold candle with no FXTM candle: 2024-04-03 23:30:00 server: O 2,298.80 H 2,300.06 L 2,297.92 C 2,299.20
+- gold candle with no FXTM candle: 2024-04-03 23:45:00 server: O 2,299.17 H 2,301.14 L 2,298.89 C 2,299.85
+- gold candle with no FXTM candle: 2024-04-04 23:00:00 server: O 2,285.01 H 2,287.99 L 2,284.84 C 2,287.85
+- gold candle with no FXTM candle: 2024-04-04 23:15:00 server: O 2,287.80 H 2,291.66 L 2,287.59 C 2,291.35
+- gold candle with no FXTM candle: 2024-04-04 23:30:00 server: O 2,291.47 H 2,291.48 L 2,290.09 C 2,291.04
+- gold candle with no FXTM candle: 2024-04-04 23:45:00 server: O 2,291.04 H 2,291.14 L 2,289.34 C 2,290.62
+- gold candle with no FXTM candle: 2024-04-05 23:00:00 server: O 2,323.28 H 2,324.04 L 2,322.86 C 2,323.59
+- gold candle with no FXTM candle: 2024-04-05 23:15:00 server: O 2,323.59 H 2,325.38 L 2,323.55 C 2,324.70
+- gold candle with no FXTM candle: 2024-04-05 23:30:00 server: O 2,324.72 H 2,327.92 L 2,324.65 C 2,327.63
+- gold candle with no FXTM candle: 2024-04-05 23:45:00 server: O 2,327.69 H 2,329.95 L 2,326.83 C 2,329.24
+- gold candle with no FXTM candle: 2024-04-08 23:00:00 server: O 2,338.38 H 2,339.07 L 2,338.21 C 2,338.26
+- gold candle with no FXTM candle: 2024-04-08 23:15:00 server: O 2,338.22 H 2,338.76 L 2,337.92 C 2,338.03
+- gold candle with no FXTM candle: 2024-04-08 23:30:00 server: O 2,338.03 H 2,338.78 L 2,337.98 C 2,338.46
+- gold candle with no FXTM candle: 2024-04-08 23:45:00 server: O 2,338.47 H 2,339.07 L 2,338.11 C 2,339.03
+- gold candle with no FXTM candle: 2024-04-09 23:00:00 server: O 2,351.12 H 2,353.55 L 2,350.66 C 2,353.08
+- gold candle with no FXTM candle: 2024-04-09 23:15:00 server: O 2,353.08 H 2,353.64 L 2,352.44 C 2,353.41
+- gold candle with no FXTM candle: 2024-04-09 23:30:00 server: O 2,353.42 H 2,354.57 L 2,352.94 C 2,353.72
+- gold candle with no FXTM candle: 2024-04-09 23:45:00 server: O 2,353.72 H 2,354.11 L 2,352.74 C 2,352.84
+- gold candle with no FXTM candle: 2024-04-10 23:00:00 server: O 2,329.69 H 2,332.12 L 2,329.55 C 2,332.11
+- gold candle with no FXTM candle: 2024-04-10 23:15:00 server: O 2,332.11 H 2,333.60 L 2,331.91 C 2,332.95
+- gold candle with no FXTM candle: 2024-04-10 23:30:00 server: O 2,332.98 H 2,333.14 L 2,331.87 C 2,332.16
+- gold candle with no FXTM candle: 2024-04-10 23:45:00 server: O 2,332.16 H 2,332.90 L 2,331.82 C 2,332.76
+- gold candle with no FXTM candle: 2024-04-11 23:00:00 server: O 2,373.39 H 2,374.63 L 2,372.35 C 2,372.88
+- gold candle with no FXTM candle: 2024-04-11 23:15:00 server: O 2,372.88 H 2,376.18 L 2,372.57 C 2,375.11
+- gold candle with no FXTM candle: 2024-04-11 23:30:00 server: O 2,375.11 H 2,377.58 L 2,375.08 C 2,377.53
+- gold candle with no FXTM candle: 2024-04-11 23:45:00 server: O 2,377.51 H 2,377.68 L 2,373.27 C 2,373.33
+- gold candle with no FXTM candle: 2024-04-12 23:00:00 server: O 2,343.36 H 2,344.48 L 2,342.11 C 2,344.25
+- gold candle with no FXTM candle: 2024-04-12 23:15:00 server: O 2,344.26 H 2,344.81 L 2,341.73 C 2,342.36
+- gold candle with no FXTM candle: 2024-04-12 23:30:00 server: O 2,342.21 H 2,343.16 L 2,342.06 C 2,342.77
+- gold candle with no FXTM candle: 2024-04-12 23:45:00 server: O 2,342.74 H 2,345.04 L 2,342.63 C 2,344.17
+- gold candle with no FXTM candle: 2024-04-15 23:00:00 server: O 2,386.35 H 2,386.69 L 2,383.99 C 2,384.08
+- gold candle with no FXTM candle: 2024-04-15 23:15:00 server: O 2,384.08 H 2,384.50 L 2,382.68 C 2,382.98
+- gold candle with no FXTM candle: 2024-04-15 23:30:00 server: O 2,382.98 H 2,383.14 L 2,380.06 C 2,382.36
+- gold candle with no FXTM candle: 2024-04-15 23:45:00 server: O 2,382.36 H 2,383.79 L 2,380.89 C 2,382.75
+- gold candle with no FXTM candle: 2024-04-16 23:00:00 server: O 2,389.67 H 2,390.30 L 2,388.48 C 2,389.07
+- gold candle with no FXTM candle: 2024-04-16 23:15:00 server: O 2,389.07 H 2,389.10 L 2,384.74 C 2,385.36
+- gold candle with no FXTM candle: 2024-04-16 23:30:00 server: O 2,385.33 H 2,385.99 L 2,382.37 C 2,384.05
+- gold candle with no FXTM candle: 2024-04-16 23:45:00 server: O 2,384.05 H 2,384.51 L 2,378.34 C 2,382.27
+- gold candle with no FXTM candle: 2024-04-17 23:00:00 server: O 2,372.64 H 2,373.22 L 2,372.33 C 2,372.37
+- gold candle with no FXTM candle: 2024-04-17 23:15:00 server: O 2,372.37 H 2,373.18 L 2,372.11 C 2,372.38
+- gold candle with no FXTM candle: 2024-04-17 23:30:00 server: O 2,372.38 H 2,372.46 L 2,370.92 C 2,371.42
+- gold candle with no FXTM candle: 2024-04-17 23:45:00 server: O 2,371.42 H 2,371.60 L 2,354.44 C 2,360.76
+- gold candle with no FXTM candle: 2024-04-18 23:00:00 server: O 2,380.18 H 2,380.42 L 2,379.20 C 2,379.88
+- gold candle with no FXTM candle: 2024-04-18 23:15:00 server: O 2,379.88 H 2,380.00 L 2,378.43 C 2,378.66
+- gold candle with no FXTM candle: 2024-04-18 23:30:00 server: O 2,378.66 H 2,378.86 L 2,377.81 C 2,377.84
+- gold candle with no FXTM candle: 2024-04-18 23:45:00 server: O 2,377.81 H 2,377.89 L 2,376.93 C 2,377.42
+- gold candle with no FXTM candle: 2024-04-19 23:00:00 server: O 2,387.57 H 2,388.52 L 2,386.66 C 2,387.78
+- gold candle with no FXTM candle: 2024-04-19 23:15:00 server: O 2,387.78 H 2,389.01 L 2,387.43 C 2,388.83
+- gold candle with no FXTM candle: 2024-04-19 23:30:00 server: O 2,388.83 H 2,390.20 L 2,388.08 C 2,389.90
+- gold candle with no FXTM candle: 2024-04-19 23:45:00 server: O 2,389.90 H 2,391.22 L 2,389.70 C 2,390.57
+- gold candle with no FXTM candle: 2024-04-22 23:00:00 server: O 2,329.25 H 2,329.57 L 2,328.56 C 2,328.72
+- gold candle with no FXTM candle: 2024-04-22 23:15:00 server: O 2,328.72 H 2,330.16 L 2,328.72 C 2,329.60
+- gold candle with no FXTM candle: 2024-04-22 23:30:00 server: O 2,329.60 H 2,329.79 L 2,328.76 C 2,328.76
+- gold candle with no FXTM candle: 2024-04-22 23:45:00 server: O 2,328.76 H 2,328.95 L 2,325.38 C 2,325.38
+- gold candle with no FXTM candle: 2024-04-23 23:00:00 server: O 2,322.28 H 2,323.24 L 2,321.92 C 2,322.34
+- gold candle with no FXTM candle: 2024-04-23 23:15:00 server: O 2,322.34 H 2,322.92 L 2,322.09 C 2,322.39
+- gold candle with no FXTM candle: 2024-04-23 23:30:00 server: O 2,322.39 H 2,322.95 L 2,322.28 C 2,322.38
+- gold candle with no FXTM candle: 2024-04-23 23:45:00 server: O 2,322.38 H 2,322.90 L 2,321.37 C 2,321.76
+- gold candle with no FXTM candle: 2024-04-24 23:00:00 server: O 2,318.97 H 2,319.57 L 2,317.63 C 2,318.59
+- gold candle with no FXTM candle: 2024-04-24 23:15:00 server: O 2,318.59 H 2,318.59 L 2,315.52 C 2,316.07
+- gold candle with no FXTM candle: 2024-04-24 23:30:00 server: O 2,316.07 H 2,316.07 L 2,314.15 C 2,315.02
+- gold candle with no FXTM candle: 2024-04-24 23:45:00 server: O 2,315.02 H 2,315.83 L 2,313.67 C 2,315.78
+- gold candle with no FXTM candle: 2024-04-25 23:00:00 server: O 2,332.93 H 2,333.66 L 2,332.21 C 2,332.29
+- gold candle with no FXTM candle: 2024-04-25 23:15:00 server: O 2,332.29 H 2,332.66 L 2,331.63 C 2,331.81
+- gold candle with no FXTM candle: 2024-04-25 23:30:00 server: O 2,331.81 H 2,332.42 L 2,331.35 C 2,331.72
+- gold candle with no FXTM candle: 2024-04-25 23:45:00 server: O 2,331.73 H 2,332.23 L 2,330.82 C 2,331.83
+- gold candle with no FXTM candle: 2024-04-26 23:00:00 server: O 2,339.97 H 2,340.02 L 2,338.77 C 2,339.23
+- gold candle with no FXTM candle: 2024-04-26 23:15:00 server: O 2,339.23 H 2,339.32 L 2,338.00 C 2,338.07
+- gold candle with no FXTM candle: 2024-04-26 23:30:00 server: O 2,338.07 H 2,338.62 L 2,336.53 C 2,336.95
+- gold candle with no FXTM candle: 2024-04-26 23:45:00 server: O 2,336.95 H 2,337.93 L 2,336.34 C 2,337.72
+- gold candle with no FXTM candle: 2024-04-29 23:00:00 server: O 2,335.73 H 2,336.68 L 2,335.28 C 2,336.67
+- gold candle with no FXTM candle: 2024-04-29 23:15:00 server: O 2,336.67 H 2,336.67 L 2,335.66 C 2,335.87
+- gold candle with no FXTM candle: 2024-04-29 23:30:00 server: O 2,335.87 H 2,336.89 L 2,335.56 C 2,336.75
+- gold candle with no FXTM candle: 2024-04-29 23:45:00 server: O 2,336.75 H 2,337.09 L 2,335.80 C 2,335.80
+- gold candle with no FXTM candle: 2024-04-30 23:00:00 server: O 2,290.70 H 2,293.47 L 2,290.49 C 2,290.68
+- gold candle with no FXTM candle: 2024-04-30 23:15:00 server: O 2,290.68 H 2,292.36 L 2,290.68 C 2,290.79
+- gold candle with no FXTM candle: 2024-04-30 23:30:00 server: O 2,290.79 H 2,290.93 L 2,285.09 C 2,287.41
+- gold candle with no FXTM candle: 2024-04-30 23:45:00 server: O 2,287.41 H 2,287.49 L 2,285.23 C 2,285.25
+- gold candle with no FXTM candle: 2024-05-01 23:00:00 server: O 2,309.81 H 2,314.49 L 2,307.01 C 2,314.12
+- gold candle with no FXTM candle: 2024-05-01 23:15:00 server: O 2,314.12 H 2,318.96 L 2,313.63 C 2,318.66
+- gold candle with no FXTM candle: 2024-05-01 23:30:00 server: O 2,318.66 H 2,320.60 L 2,316.89 C 2,317.71
+- gold candle with no FXTM candle: 2024-05-01 23:45:00 server: O 2,317.71 H 2,320.06 L 2,316.98 C 2,317.16
+- gold candle with no FXTM candle: 2024-05-02 23:00:00 server: O 2,302.91 H 2,304.08 L 2,301.94 C 2,302.13
+- gold candle with no FXTM candle: 2024-05-02 23:15:00 server: O 2,302.12 H 2,303.55 L 2,301.70 C 2,301.70
+- gold candle with no FXTM candle: 2024-05-02 23:30:00 server: O 2,301.70 H 2,302.20 L 2,300.66 C 2,301.66
+- gold candle with no FXTM candle: 2024-05-02 23:45:00 server: O 2,301.63 H 2,303.46 L 2,301.50 C 2,303.36
+- gold candle with no FXTM candle: 2024-05-03 23:00:00 server: O 2,301.39 H 2,302.44 L 2,300.90 C 2,302.15
+- gold candle with no FXTM candle: 2024-05-03 23:15:00 server: O 2,302.14 H 2,303.35 L 2,300.82 C 2,300.89
+- gold candle with no FXTM candle: 2024-05-03 23:30:00 server: O 2,300.89 H 2,302.32 L 2,300.62 C 2,302.31
+- gold candle with no FXTM candle: 2024-05-03 23:45:00 server: O 2,302.28 H 2,303.40 L 2,300.79 C 2,302.11
+- gold candle with no FXTM candle: 2024-05-06 23:00:00 server: O 2,325.01 H 2,325.95 L 2,324.94 C 2,324.98
+- gold candle with no FXTM candle: 2024-05-06 23:15:00 server: O 2,324.98 H 2,328.75 L 2,323.55 C 2,324.96
+- gold candle with no FXTM candle: 2024-05-06 23:30:00 server: O 2,324.97 H 2,325.92 L 2,324.58 C 2,325.59
+- gold candle with no FXTM candle: 2024-05-06 23:45:00 server: O 2,325.58 H 2,325.82 L 2,323.13 C 2,324.01
+- gold candle with no FXTM candle: 2024-05-07 23:00:00 server: O 2,314.64 H 2,315.47 L 2,314.37 C 2,314.45
+- gold candle with no FXTM candle: 2024-05-07 23:15:00 server: O 2,314.46 H 2,314.49 L 2,313.48 C 2,313.91
+- gold candle with no FXTM candle: 2024-05-07 23:30:00 server: O 2,313.91 H 2,314.16 L 2,312.88 C 2,313.88
+- gold candle with no FXTM candle: 2024-05-07 23:45:00 server: O 2,313.87 H 2,314.00 L 2,312.58 C 2,313.69
+- gold candle with no FXTM candle: 2024-05-08 23:00:00 server: O 2,308.18 H 2,309.57 L 2,308.03 C 2,308.20
+- gold candle with no FXTM candle: 2024-05-08 23:15:00 server: O 2,308.18 H 2,309.17 L 2,307.84 C 2,308.54
+- gold candle with no FXTM candle: 2024-05-08 23:30:00 server: O 2,308.54 H 2,309.00 L 2,308.20 C 2,308.83
+- gold candle with no FXTM candle: 2024-05-08 23:45:00 server: O 2,308.83 H 2,308.91 L 2,307.96 C 2,308.87
+- gold candle with no FXTM candle: 2024-05-09 23:00:00 server: O 2,343.80 H 2,346.71 L 2,343.47 C 2,346.69
+- gold candle with no FXTM candle: 2024-05-09 23:15:00 server: O 2,346.61 H 2,347.21 L 2,344.29 C 2,344.34
+- gold candle with no FXTM candle: 2024-05-09 23:30:00 server: O 2,344.33 H 2,345.65 L 2,343.18 C 2,344.34
+- gold candle with no FXTM candle: 2024-05-09 23:45:00 server: O 2,344.34 H 2,346.51 L 2,343.84 C 2,345.94
+- gold candle with no FXTM candle: 2024-05-10 23:00:00 server: O 2,363.41 H 2,364.40 L 2,363.15 C 2,363.37
+- gold candle with no FXTM candle: 2024-05-10 23:15:00 server: O 2,363.42 H 2,363.90 L 2,363.03 C 2,363.74
+- gold candle with no FXTM candle: 2024-05-10 23:30:00 server: O 2,363.77 H 2,365.04 L 2,361.19 C 2,361.44
+- gold candle with no FXTM candle: 2024-05-10 23:45:00 server: O 2,361.44 H 2,361.78 L 2,359.51 C 2,359.98
+- gold candle with no FXTM candle: 2024-05-13 23:00:00 server: O 2,337.30 H 2,337.40 L 2,336.46 C 2,337.04
+- gold candle with no FXTM candle: 2024-05-13 23:15:00 server: O 2,337.04 H 2,337.05 L 2,335.94 C 2,336.22
+- gold candle with no FXTM candle: 2024-05-13 23:30:00 server: O 2,336.23 H 2,336.31 L 2,335.27 C 2,336.16
+- gold candle with no FXTM candle: 2024-05-13 23:45:00 server: O 2,336.15 H 2,336.63 L 2,335.59 C 2,336.60
+- gold candle with no FXTM candle: 2024-05-14 23:00:00 server: O 2,356.58 H 2,357.13 L 2,356.04 C 2,357.05
+- gold candle with no FXTM candle: 2024-05-14 23:15:00 server: O 2,357.08 H 2,357.09 L 2,356.45 C 2,356.59
+- gold candle with no FXTM candle: 2024-05-14 23:30:00 server: O 2,356.59 H 2,357.81 L 2,356.21 C 2,357.72
+- gold candle with no FXTM candle: 2024-05-14 23:45:00 server: O 2,357.72 H 2,358.08 L 2,357.09 C 2,357.75
+- gold candle with no FXTM candle: 2024-05-15 23:00:00 server: O 2,386.35 H 2,387.54 L 2,386.19 C 2,386.54
+- gold candle with no FXTM candle: 2024-05-15 23:15:00 server: O 2,386.54 H 2,388.47 L 2,386.46 C 2,387.96
+- gold candle with no FXTM candle: 2024-05-15 23:30:00 server: O 2,387.96 H 2,388.28 L 2,386.88 C 2,386.88
+- gold candle with no FXTM candle: 2024-05-15 23:45:00 server: O 2,386.88 H 2,388.56 L 2,385.66 C 2,385.97
+- gold candle with no FXTM candle: 2024-05-16 23:00:00 server: O 2,378.15 H 2,378.40 L 2,377.79 C 2,377.86
+- gold candle with no FXTM candle: 2024-05-16 23:15:00 server: O 2,377.85 H 2,378.12 L 2,376.12 C 2,377.11
+- gold candle with no FXTM candle: 2024-05-16 23:30:00 server: O 2,377.10 H 2,377.33 L 2,375.99 C 2,376.37
+- gold candle with no FXTM candle: 2024-05-16 23:45:00 server: O 2,376.38 H 2,376.89 L 2,375.73 C 2,376.68
+- gold candle with no FXTM candle: 2024-05-17 23:00:00 server: O 2,416.40 H 2,416.95 L 2,415.04 C 2,415.25
+- gold candle with no FXTM candle: 2024-05-17 23:15:00 server: O 2,415.21 H 2,416.13 L 2,414.83 C 2,415.87
+- gold candle with no FXTM candle: 2024-05-17 23:30:00 server: O 2,415.85 H 2,422.72 L 2,415.61 C 2,417.58
+- gold candle with no FXTM candle: 2024-05-17 23:45:00 server: O 2,417.60 H 2,417.86 L 2,411.81 C 2,413.41
+- gold candle with no FXTM candle: 2024-05-20 23:00:00 server: O 2,426.71 H 2,427.97 L 2,423.92 C 2,424.56
+- gold candle with no FXTM candle: 2024-05-20 23:15:00 server: O 2,424.54 H 2,426.49 L 2,423.65 C 2,426.43
+- gold candle with no FXTM candle: 2024-05-20 23:30:00 server: O 2,426.42 H 2,427.25 L 2,424.39 C 2,424.77
+- gold candle with no FXTM candle: 2024-05-20 23:45:00 server: O 2,424.77 H 2,425.59 L 2,423.35 C 2,425.23
+- gold candle with no FXTM candle: 2024-05-21 23:00:00 server: O 2,423.31 H 2,423.43 L 2,422.38 C 2,422.86
+- gold candle with no FXTM candle: 2024-05-21 23:15:00 server: O 2,422.86 H 2,422.86 L 2,421.03 C 2,421.68
+- gold candle with no FXTM candle: 2024-05-21 23:30:00 server: O 2,421.68 H 2,421.82 L 2,421.07 C 2,421.82
+- gold candle with no FXTM candle: 2024-05-21 23:45:00 server: O 2,421.83 H 2,421.90 L 2,420.33 C 2,420.81
+- gold candle with no FXTM candle: 2024-05-22 23:00:00 server: O 2,379.27 H 2,380.17 L 2,378.35 C 2,379.02
+- gold candle with no FXTM candle: 2024-05-22 23:15:00 server: O 2,379.02 H 2,380.63 L 2,378.40 C 2,379.02
+- gold candle with no FXTM candle: 2024-05-22 23:30:00 server: O 2,379.02 H 2,379.35 L 2,377.60 C 2,378.34
+- gold candle with no FXTM candle: 2024-05-22 23:45:00 server: O 2,378.34 H 2,379.01 L 2,377.23 C 2,378.00
+- gold candle with no FXTM candle: 2024-05-23 23:00:00 server: O 2,331.54 H 2,332.69 L 2,330.76 C 2,332.06
+- gold candle with no FXTM candle: 2024-05-23 23:15:00 server: O 2,332.06 H 2,332.59 L 2,330.51 C 2,330.58
+- gold candle with no FXTM candle: 2024-05-23 23:30:00 server: O 2,330.58 H 2,330.77 L 2,326.90 C 2,328.21
+- gold candle with no FXTM candle: 2024-05-23 23:45:00 server: O 2,328.21 H 2,328.78 L 2,327.69 C 2,328.45
+- gold candle with no FXTM candle: 2024-05-24 23:00:00 server: O 2,333.72 H 2,335.13 L 2,333.72 C 2,334.09
+- gold candle with no FXTM candle: 2024-05-24 23:15:00 server: O 2,334.09 H 2,334.67 L 2,334.04 C 2,334.56
+- gold candle with no FXTM candle: 2024-05-24 23:30:00 server: O 2,334.56 H 2,334.71 L 2,333.74 C 2,334.22
+- gold candle with no FXTM candle: 2024-05-24 23:45:00 server: O 2,334.22 H 2,334.89 L 2,332.98 C 2,333.78
+- gold candle with no FXTM candle: 2024-05-28 23:00:00 server: O 2,358.15 H 2,358.64 L 2,357.85 C 2,358.25
+- gold candle with no FXTM candle: 2024-05-28 23:15:00 server: O 2,358.26 H 2,360.52 L 2,358.26 C 2,359.81
+- gold candle with no FXTM candle: 2024-05-28 23:30:00 server: O 2,359.81 H 2,360.09 L 2,359.01 C 2,359.07
+- gold candle with no FXTM candle: 2024-05-28 23:45:00 server: O 2,359.07 H 2,361.04 L 2,358.82 C 2,361.04
+- gold candle with no FXTM candle: 2024-05-29 23:00:00 server: O 2,336.71 H 2,338.35 L 2,335.94 C 2,337.54
+- gold candle with no FXTM candle: 2024-05-29 23:15:00 server: O 2,337.54 H 2,337.54 L 2,336.45 C 2,336.96
+- gold candle with no FXTM candle: 2024-05-29 23:30:00 server: O 2,336.96 H 2,338.64 L 2,336.84 C 2,337.31
+- gold candle with no FXTM candle: 2024-05-29 23:45:00 server: O 2,337.31 H 2,338.68 L 2,337.21 C 2,338.23
+- gold candle with no FXTM candle: 2024-05-30 23:00:00 server: O 2,341.49 H 2,342.03 L 2,341.46 C 2,341.86
+- gold candle with no FXTM candle: 2024-05-30 23:15:00 server: O 2,341.86 H 2,342.80 L 2,341.63 C 2,342.33
+- gold candle with no FXTM candle: 2024-05-30 23:30:00 server: O 2,342.33 H 2,343.27 L 2,341.93 C 2,343.18
+- gold candle with no FXTM candle: 2024-05-30 23:45:00 server: O 2,343.18 H 2,343.47 L 2,341.85 C 2,343.01
+- gold candle with no FXTM candle: 2024-05-31 23:00:00 server: O 2,327.67 H 2,329.02 L 2,327.27 C 2,328.90
+- gold candle with no FXTM candle: 2024-05-31 23:15:00 server: O 2,328.90 H 2,329.32 L 2,327.62 C 2,328.05
+- gold candle with no FXTM candle: 2024-05-31 23:30:00 server: O 2,328.05 H 2,330.57 L 2,327.48 C 2,329.15
+- gold candle with no FXTM candle: 2024-05-31 23:45:00 server: O 2,329.16 H 2,330.17 L 2,327.11 C 2,327.63
+- gold candle with no FXTM candle: 2024-06-03 23:00:00 server: O 2,347.65 H 2,348.96 L 2,346.94 C 2,348.40
+- gold candle with no FXTM candle: 2024-06-03 23:15:00 server: O 2,348.40 H 2,348.90 L 2,347.83 C 2,348.89
+- gold candle with no FXTM candle: 2024-06-03 23:30:00 server: O 2,348.89 H 2,350.70 L 2,348.89 C 2,349.79
+- gold candle with no FXTM candle: 2024-06-03 23:45:00 server: O 2,349.79 H 2,351.07 L 2,349.74 C 2,350.56
+- gold candle with no FXTM candle: 2024-06-04 23:00:00 server: O 2,327.20 H 2,327.65 L 2,326.72 C 2,326.93
+- gold candle with no FXTM candle: 2024-06-04 23:15:00 server: O 2,326.93 H 2,327.01 L 2,326.35 C 2,326.54
+- gold candle with no FXTM candle: 2024-06-04 23:30:00 server: O 2,326.54 H 2,326.81 L 2,325.98 C 2,326.12
+- gold candle with no FXTM candle: 2024-06-04 23:45:00 server: O 2,326.12 H 2,327.47 L 2,326.12 C 2,326.84
+- gold candle with no FXTM candle: 2024-06-05 23:00:00 server: O 2,354.01 H 2,354.53 L 2,353.05 C 2,353.20
+- gold candle with no FXTM candle: 2024-06-05 23:15:00 server: O 2,353.18 H 2,353.75 L 2,353.15 C 2,353.26
+- gold candle with no FXTM candle: 2024-06-05 23:30:00 server: O 2,353.26 H 2,354.17 L 2,352.84 C 2,354.00
+- gold candle with no FXTM candle: 2024-06-05 23:45:00 server: O 2,354.00 H 2,355.11 L 2,353.77 C 2,355.00
+- gold candle with no FXTM candle: 2024-06-06 23:00:00 server: O 2,372.50 H 2,373.46 L 2,372.33 C 2,372.68
+- gold candle with no FXTM candle: 2024-06-06 23:15:00 server: O 2,372.68 H 2,373.62 L 2,372.32 C 2,373.22
+- gold candle with no FXTM candle: 2024-06-06 23:30:00 server: O 2,373.23 H 2,373.65 L 2,372.82 C 2,373.28
+- gold candle with no FXTM candle: 2024-06-06 23:45:00 server: O 2,373.22 H 2,376.10 L 2,373.01 C 2,375.92
+- gold candle with no FXTM candle: 2024-06-07 23:00:00 server: O 2,288.21 H 2,289.00 L 2,286.67 C 2,286.91
+- gold candle with no FXTM candle: 2024-06-07 23:15:00 server: O 2,286.91 H 2,292.05 L 2,286.89 C 2,290.97
+- gold candle with no FXTM candle: 2024-06-07 23:30:00 server: O 2,290.97 H 2,292.04 L 2,290.22 C 2,291.44
+- gold candle with no FXTM candle: 2024-06-07 23:45:00 server: O 2,291.44 H 2,294.27 L 2,290.73 C 2,293.32
+- gold candle with no FXTM candle: 2024-06-10 23:00:00 server: O 2,308.71 H 2,309.52 L 2,308.71 C 2,309.10
+- gold candle with no FXTM candle: 2024-06-10 23:15:00 server: O 2,309.10 H 2,310.12 L 2,308.48 C 2,309.80
+- gold candle with no FXTM candle: 2024-06-10 23:30:00 server: O 2,309.81 H 2,310.05 L 2,309.16 C 2,309.97
+- gold candle with no FXTM candle: 2024-06-10 23:45:00 server: O 2,309.97 H 2,310.83 L 2,309.81 C 2,310.79
+- gold candle with no FXTM candle: 2024-06-11 23:00:00 server: O 2,315.30 H 2,315.85 L 2,314.69 C 2,315.63
+- gold candle with no FXTM candle: 2024-06-11 23:15:00 server: O 2,315.63 H 2,316.54 L 2,315.63 C 2,316.02
+- gold candle with no FXTM candle: 2024-06-11 23:30:00 server: O 2,316.02 H 2,316.43 L 2,315.21 C 2,315.31
+- gold candle with no FXTM candle: 2024-06-11 23:45:00 server: O 2,315.31 H 2,316.80 L 2,315.31 C 2,316.73
+- gold candle with no FXTM candle: 2024-06-12 23:00:00 server: O 2,321.27 H 2,322.86 L 2,320.27 C 2,322.78
+- gold candle with no FXTM candle: 2024-06-12 23:15:00 server: O 2,322.78 H 2,324.69 L 2,322.65 C 2,323.14
+- gold candle with no FXTM candle: 2024-06-12 23:30:00 server: O 2,323.14 H 2,324.42 L 2,322.34 C 2,323.89
+- gold candle with no FXTM candle: 2024-06-12 23:45:00 server: O 2,323.89 H 2,324.48 L 2,323.42 C 2,324.36
+- gold candle with no FXTM candle: 2024-06-13 23:00:00 server: O 2,303.38 H 2,304.29 L 2,302.93 C 2,304.07
+- gold candle with no FXTM candle: 2024-06-13 23:15:00 server: O 2,304.07 H 2,304.17 L 2,303.63 C 2,303.71
+- gold candle with no FXTM candle: 2024-06-13 23:30:00 server: O 2,303.71 H 2,303.86 L 2,303.33 C 2,303.60
+- gold candle with no FXTM candle: 2024-06-13 23:45:00 server: O 2,303.60 H 2,304.16 L 2,303.46 C 2,304.01
+- gold candle with no FXTM candle: 2024-06-14 23:00:00 server: O 2,332.41 H 2,332.96 L 2,330.98 C 2,331.49
+- gold candle with no FXTM candle: 2024-06-14 23:15:00 server: O 2,331.49 H 2,331.72 L 2,330.94 C 2,331.70
+- gold candle with no FXTM candle: 2024-06-14 23:30:00 server: O 2,331.70 H 2,332.32 L 2,331.34 C 2,332.17
+- gold candle with no FXTM candle: 2024-06-14 23:45:00 server: O 2,332.17 H 2,332.86 L 2,331.94 C 2,332.60
+- gold candle with no FXTM candle: 2024-06-17 23:00:00 server: O 2,320.14 H 2,320.67 L 2,319.53 C 2,319.66
+- gold candle with no FXTM candle: 2024-06-17 23:15:00 server: O 2,319.66 H 2,320.57 L 2,319.02 C 2,319.02
+- gold candle with no FXTM candle: 2024-06-17 23:30:00 server: O 2,319.02 H 2,319.66 L 2,318.42 C 2,319.35
+- gold candle with no FXTM candle: 2024-06-17 23:45:00 server: O 2,319.35 H 2,319.46 L 2,318.55 C 2,318.99
+- gold candle with no FXTM candle: 2024-06-18 23:00:00 server: O 2,329.30 H 2,330.04 L 2,329.30 C 2,330.01
+- gold candle with no FXTM candle: 2024-06-18 23:15:00 server: O 2,330.01 H 2,330.53 L 2,329.72 C 2,329.90
+- gold candle with no FXTM candle: 2024-06-18 23:30:00 server: O 2,329.89 H 2,329.89 L 2,328.88 C 2,329.23
+- gold candle with no FXTM candle: 2024-06-18 23:45:00 server: O 2,329.23 H 2,329.38 L 2,328.86 C 2,329.28
+- gold candle with no FXTM candle: 2024-06-20 23:00:00 server: O 2,358.92 H 2,359.22 L 2,358.14 C 2,358.98
+- gold candle with no FXTM candle: 2024-06-20 23:15:00 server: O 2,358.98 H 2,359.21 L 2,358.67 C 2,358.87
+- gold candle with no FXTM candle: 2024-06-20 23:30:00 server: O 2,358.87 H 2,359.31 L 2,358.44 C 2,359.04
+- gold candle with no FXTM candle: 2024-06-20 23:45:00 server: O 2,359.04 H 2,359.43 L 2,358.78 C 2,359.43
+- gold candle with no FXTM candle: 2024-06-21 23:00:00 server: O 2,322.06 H 2,322.64 L 2,322.06 C 2,322.31
+- gold candle with no FXTM candle: 2024-06-21 23:15:00 server: O 2,322.31 H 2,322.42 L 2,320.80 C 2,321.49
+- gold candle with no FXTM candle: 2024-06-21 23:30:00 server: O 2,321.49 H 2,321.66 L 2,320.76 C 2,321.26
+- gold candle with no FXTM candle: 2024-06-21 23:45:00 server: O 2,321.26 H 2,321.69 L 2,320.95 C 2,321.41
+- gold candle with no FXTM candle: 2024-06-24 23:00:00 server: O 2,331.64 H 2,333.43 L 2,331.64 C 2,332.93
+- gold candle with no FXTM candle: 2024-06-24 23:15:00 server: O 2,332.93 H 2,333.27 L 2,332.80 C 2,333.03
+- gold candle with no FXTM candle: 2024-06-24 23:30:00 server: O 2,333.03 H 2,333.22 L 2,332.50 C 2,332.58
+- gold candle with no FXTM candle: 2024-06-24 23:45:00 server: O 2,332.58 H 2,333.83 L 2,332.51 C 2,333.74
+- gold candle with no FXTM candle: 2024-06-25 23:00:00 server: O 2,319.81 H 2,319.95 L 2,318.31 C 2,318.53
+- gold candle with no FXTM candle: 2024-06-25 23:15:00 server: O 2,318.53 H 2,318.80 L 2,317.99 C 2,318.12
+- gold candle with no FXTM candle: 2024-06-25 23:30:00 server: O 2,318.12 H 2,319.76 L 2,318.12 C 2,319.42
+- gold candle with no FXTM candle: 2024-06-25 23:45:00 server: O 2,319.42 H 2,319.66 L 2,318.80 C 2,319.31
+- gold candle with no FXTM candle: 2024-06-26 23:00:00 server: O 2,298.68 H 2,299.24 L 2,297.64 C 2,297.93
+- gold candle with no FXTM candle: 2024-06-26 23:15:00 server: O 2,297.93 H 2,298.27 L 2,297.59 C 2,297.91
+- gold candle with no FXTM candle: 2024-06-26 23:30:00 server: O 2,297.91 H 2,298.39 L 2,297.21 C 2,297.88
+- gold candle with no FXTM candle: 2024-06-26 23:45:00 server: O 2,297.88 H 2,298.51 L 2,297.37 C 2,298.22
+- gold candle with no FXTM candle: 2024-06-27 23:00:00 server: O 2,326.06 H 2,326.97 L 2,325.52 C 2,326.38
+- gold candle with no FXTM candle: 2024-06-27 23:15:00 server: O 2,326.39 H 2,326.99 L 2,326.05 C 2,326.11
+- gold candle with no FXTM candle: 2024-06-27 23:30:00 server: O 2,326.11 H 2,327.72 L 2,325.79 C 2,327.71
+- gold candle with no FXTM candle: 2024-06-27 23:45:00 server: O 2,327.71 H 2,328.57 L 2,327.35 C 2,327.80
+- gold candle with no FXTM candle: 2024-06-28 23:00:00 server: O 2,325.06 H 2,325.25 L 2,322.86 C 2,324.44
+- gold candle with no FXTM candle: 2024-06-28 23:15:00 server: O 2,324.44 H 2,325.43 L 2,324.43 C 2,325.12
+- gold candle with no FXTM candle: 2024-06-28 23:30:00 server: O 2,325.12 H 2,325.71 L 2,324.71 C 2,325.40
+- gold candle with no FXTM candle: 2024-06-28 23:45:00 server: O 2,325.40 H 2,326.69 L 2,325.21 C 2,326.44
+- gold candle with no FXTM candle: 2024-07-01 23:00:00 server: O 2,331.07 H 2,332.44 L 2,330.93 C 2,332.18
+- gold candle with no FXTM candle: 2024-07-01 23:15:00 server: O 2,332.18 H 2,332.35 L 2,331.29 C 2,331.67
+- gold candle with no FXTM candle: 2024-07-01 23:30:00 server: O 2,331.67 H 2,332.01 L 2,331.46 C 2,331.71
+- gold candle with no FXTM candle: 2024-07-01 23:45:00 server: O 2,331.71 H 2,332.19 L 2,331.61 C 2,331.84
+- gold candle with no FXTM candle: 2024-07-02 23:00:00 server: O 2,330.93 H 2,331.03 L 2,329.59 C 2,329.62
+- gold candle with no FXTM candle: 2024-07-02 23:15:00 server: O 2,329.62 H 2,329.72 L 2,328.69 C 2,329.39
+- gold candle with no FXTM candle: 2024-07-02 23:30:00 server: O 2,329.39 H 2,330.10 L 2,329.28 C 2,329.43
+- gold candle with no FXTM candle: 2024-07-02 23:45:00 server: O 2,329.43 H 2,329.92 L 2,329.13 C 2,329.52
+- gold candle with no FXTM candle: 2024-07-03 23:00:00 server: O 2,354.35 H 2,355.29 L 2,354.32 C 2,355.04
+- gold candle with no FXTM candle: 2024-07-03 23:15:00 server: O 2,355.04 H 2,355.24 L 2,354.30 C 2,354.63
+- gold candle with no FXTM candle: 2024-07-03 23:30:00 server: O 2,354.63 H 2,356.25 L 2,354.58 C 2,356.00
+- gold candle with no FXTM candle: 2024-07-03 23:45:00 server: O 2,356.00 H 2,356.43 L 2,355.77 C 2,356.03
+- gold candle with no FXTM candle: 2024-07-05 23:00:00 server: O 2,388.84 H 2,389.53 L 2,388.25 C 2,389.42
+- gold candle with no FXTM candle: 2024-07-05 23:15:00 server: O 2,389.42 H 2,389.52 L 2,388.69 C 2,388.99
+- gold candle with no FXTM candle: 2024-07-05 23:30:00 server: O 2,388.99 H 2,391.68 L 2,388.96 C 2,391.37
+- gold candle with no FXTM candle: 2024-07-05 23:45:00 server: O 2,391.31 H 2,391.68 L 2,390.57 C 2,391.08
+- gold candle with no FXTM candle: 2024-07-08 23:00:00 server: O 2,359.28 H 2,359.90 L 2,358.74 C 2,358.95
+- gold candle with no FXTM candle: 2024-07-08 23:15:00 server: O 2,358.93 H 2,358.93 L 2,358.08 C 2,358.29
+- gold candle with no FXTM candle: 2024-07-08 23:30:00 server: O 2,358.29 H 2,359.71 L 2,358.29 C 2,358.83
+- gold candle with no FXTM candle: 2024-07-08 23:45:00 server: O 2,358.83 H 2,359.20 L 2,358.52 C 2,358.83
+- gold candle with no FXTM candle: 2024-07-09 23:00:00 server: O 2,363.58 H 2,365.02 L 2,363.58 C 2,364.58
+- gold candle with no FXTM candle: 2024-07-09 23:15:00 server: O 2,364.58 H 2,364.69 L 2,363.79 C 2,364.13
+- gold candle with no FXTM candle: 2024-07-09 23:30:00 server: O 2,364.13 H 2,364.40 L 2,363.66 C 2,364.36
+- gold candle with no FXTM candle: 2024-07-09 23:45:00 server: O 2,364.36 H 2,364.63 L 2,363.62 C 2,363.87
+- gold candle with no FXTM candle: 2024-07-10 23:00:00 server: O 2,371.79 H 2,372.45 L 2,371.51 C 2,372.36
+- gold candle with no FXTM candle: 2024-07-10 23:15:00 server: O 2,372.36 H 2,372.42 L 2,371.28 C 2,371.61
+- gold candle with no FXTM candle: 2024-07-10 23:30:00 server: O 2,371.61 H 2,371.72 L 2,371.26 C 2,371.51
+- gold candle with no FXTM candle: 2024-07-10 23:45:00 server: O 2,371.51 H 2,371.62 L 2,370.94 C 2,371.43
+- gold candle with no FXTM candle: 2024-07-11 23:00:00 server: O 2,414.15 H 2,415.12 L 2,413.47 C 2,413.99
+- gold candle with no FXTM candle: 2024-07-11 23:15:00 server: O 2,413.99 H 2,414.41 L 2,413.18 C 2,414.22
+- gold candle with no FXTM candle: 2024-07-11 23:30:00 server: O 2,414.22 H 2,414.67 L 2,413.98 C 2,414.23
+- gold candle with no FXTM candle: 2024-07-11 23:45:00 server: O 2,414.25 H 2,414.78 L 2,413.43 C 2,414.78
+- gold candle with no FXTM candle: 2024-07-12 23:00:00 server: O 2,412.87 H 2,412.87 L 2,411.31 C 2,411.84
+- gold candle with no FXTM candle: 2024-07-12 23:15:00 server: O 2,411.84 H 2,412.17 L 2,411.68 C 2,411.80
+- gold candle with no FXTM candle: 2024-07-12 23:30:00 server: O 2,411.80 H 2,412.13 L 2,411.41 C 2,411.81
+- gold candle with no FXTM candle: 2024-07-12 23:45:00 server: O 2,411.81 H 2,411.82 L 2,411.22 C 2,411.59
+- gold candle with no FXTM candle: 2024-07-15 23:00:00 server: O 2,421.13 H 2,422.25 L 2,421.08 C 2,422.16
+- gold candle with no FXTM candle: 2024-07-15 23:15:00 server: O 2,422.18 H 2,422.42 L 2,421.36 C 2,421.40
+- gold candle with no FXTM candle: 2024-07-15 23:30:00 server: O 2,421.40 H 2,421.62 L 2,420.70 C 2,421.29
+- gold candle with no FXTM candle: 2024-07-15 23:45:00 server: O 2,421.29 H 2,422.02 L 2,421.14 C 2,421.84
+- gold candle with no FXTM candle: 2024-07-16 23:00:00 server: O 2,468.61 H 2,469.73 L 2,467.90 C 2,468.60
+- gold candle with no FXTM candle: 2024-07-16 23:15:00 server: O 2,468.60 H 2,468.60 L 2,466.91 C 2,467.70
+- gold candle with no FXTM candle: 2024-07-16 23:30:00 server: O 2,467.70 H 2,468.94 L 2,467.28 C 2,468.88
+- gold candle with no FXTM candle: 2024-07-16 23:45:00 server: O 2,468.88 H 2,469.17 L 2,468.28 C 2,468.47
+- gold candle with no FXTM candle: 2024-07-17 23:00:00 server: O 2,458.05 H 2,458.05 L 2,457.31 C 2,457.62
+- gold candle with no FXTM candle: 2024-07-17 23:15:00 server: O 2,457.62 H 2,457.83 L 2,457.30 C 2,457.67
+- gold candle with no FXTM candle: 2024-07-17 23:30:00 server: O 2,457.66 H 2,458.45 L 2,457.50 C 2,458.03
+- gold candle with no FXTM candle: 2024-07-17 23:45:00 server: O 2,458.03 H 2,459.51 L 2,458.01 C 2,459.11
+- gold candle with no FXTM candle: 2024-07-18 23:00:00 server: O 2,442.94 H 2,443.19 L 2,441.26 C 2,443.10
+- gold candle with no FXTM candle: 2024-07-18 23:15:00 server: O 2,443.10 H 2,445.52 L 2,442.56 C 2,444.56
+- gold candle with no FXTM candle: 2024-07-18 23:30:00 server: O 2,444.56 H 2,445.07 L 2,443.97 C 2,444.44
+- gold candle with no FXTM candle: 2024-07-18 23:45:00 server: O 2,444.43 H 2,445.44 L 2,444.43 C 2,445.07
+- gold candle with no FXTM candle: 2024-07-19 23:00:00 server: O 2,398.79 H 2,399.19 L 2,397.84 C 2,398.94
+- gold candle with no FXTM candle: 2024-07-19 23:15:00 server: O 2,398.94 H 2,399.94 L 2,398.85 C 2,399.85
+- gold candle with no FXTM candle: 2024-07-19 23:30:00 server: O 2,399.85 H 2,399.95 L 2,398.45 C 2,398.75
+- gold candle with no FXTM candle: 2024-07-19 23:45:00 server: O 2,398.75 H 2,400.50 L 2,398.05 C 2,400.39
+- gold candle with no FXTM candle: 2024-07-22 23:00:00 server: O 2,399.08 H 2,399.53 L 2,398.32 C 2,399.09
+- gold candle with no FXTM candle: 2024-07-22 23:15:00 server: O 2,399.09 H 2,399.10 L 2,398.40 C 2,398.82
+- gold candle with no FXTM candle: 2024-07-22 23:30:00 server: O 2,398.82 H 2,398.83 L 2,396.86 C 2,396.88
+- gold candle with no FXTM candle: 2024-07-22 23:45:00 server: O 2,396.88 H 2,396.97 L 2,395.77 C 2,396.26
+- gold candle with no FXTM candle: 2024-07-23 23:00:00 server: O 2,407.59 H 2,408.40 L 2,406.28 C 2,406.43
+- gold candle with no FXTM candle: 2024-07-23 23:15:00 server: O 2,406.48 H 2,406.81 L 2,405.42 C 2,406.78
+- gold candle with no FXTM candle: 2024-07-23 23:30:00 server: O 2,406.78 H 2,407.39 L 2,406.51 C 2,407.37
+- gold candle with no FXTM candle: 2024-07-23 23:45:00 server: O 2,407.37 H 2,410.06 L 2,406.89 C 2,409.38
+- gold candle with no FXTM candle: 2024-07-24 23:00:00 server: O 2,398.47 H 2,400.53 L 2,397.43 C 2,398.93
+- gold candle with no FXTM candle: 2024-07-24 23:15:00 server: O 2,398.93 H 2,399.89 L 2,397.45 C 2,397.72
+- gold candle with no FXTM candle: 2024-07-24 23:30:00 server: O 2,397.70 H 2,398.96 L 2,397.11 C 2,397.59
+- gold candle with no FXTM candle: 2024-07-24 23:45:00 server: O 2,397.59 H 2,399.94 L 2,397.34 C 2,397.64
+- gold candle with no FXTM candle: 2024-07-25 23:00:00 server: O 2,362.61 H 2,362.97 L 2,359.51 C 2,362.14
+- gold candle with no FXTM candle: 2024-07-25 23:15:00 server: O 2,362.14 H 2,362.26 L 2,359.36 C 2,361.67
+- gold candle with no FXTM candle: 2024-07-25 23:30:00 server: O 2,361.69 H 2,365.24 L 2,361.59 C 2,363.96
+- gold candle with no FXTM candle: 2024-07-25 23:45:00 server: O 2,363.96 H 2,365.11 L 2,363.46 C 2,364.63
+- gold candle with no FXTM candle: 2024-07-26 23:00:00 server: O 2,386.35 H 2,388.31 L 2,385.64 C 2,385.91
+- gold candle with no FXTM candle: 2024-07-26 23:15:00 server: O 2,385.91 H 2,386.54 L 2,385.46 C 2,386.43
+- gold candle with no FXTM candle: 2024-07-26 23:30:00 server: O 2,386.43 H 2,388.01 L 2,386.01 C 2,388.01
+- gold candle with no FXTM candle: 2024-07-26 23:45:00 server: O 2,388.01 H 2,388.81 L 2,387.11 C 2,387.32
+- gold candle with no FXTM candle: 2024-07-29 23:00:00 server: O 2,383.12 H 2,384.55 L 2,382.98 C 2,383.24
+- gold candle with no FXTM candle: 2024-07-29 23:15:00 server: O 2,383.24 H 2,383.82 L 2,382.36 C 2,382.47
+- gold candle with no FXTM candle: 2024-07-29 23:30:00 server: O 2,382.47 H 2,382.54 L 2,381.44 C 2,381.53
+- gold candle with no FXTM candle: 2024-07-29 23:45:00 server: O 2,381.50 H 2,384.13 L 2,381.24 C 2,383.59
+- gold candle with no FXTM candle: 2024-07-30 23:00:00 server: O 2,407.07 H 2,410.38 L 2,406.98 C 2,409.61
+- gold candle with no FXTM candle: 2024-07-30 23:15:00 server: O 2,409.61 H 2,412.79 L 2,408.96 C 2,411.83
+- gold candle with no FXTM candle: 2024-07-30 23:30:00 server: O 2,411.78 H 2,411.99 L 2,409.08 C 2,410.39
+- gold candle with no FXTM candle: 2024-07-30 23:45:00 server: O 2,410.39 H 2,411.54 L 2,410.10 C 2,411.26
+- gold candle with no FXTM candle: 2024-07-31 23:00:00 server: O 2,449.89 H 2,450.96 L 2,448.29 C 2,449.21
+- gold candle with no FXTM candle: 2024-07-31 23:15:00 server: O 2,449.21 H 2,449.79 L 2,447.10 C 2,447.57
+- gold candle with no FXTM candle: 2024-07-31 23:30:00 server: O 2,447.57 H 2,448.91 L 2,446.99 C 2,447.96
+- gold candle with no FXTM candle: 2024-07-31 23:45:00 server: O 2,447.96 H 2,447.96 L 2,446.19 C 2,447.86
+- gold candle with no FXTM candle: 2024-08-01 23:00:00 server: O 2,443.15 H 2,443.71 L 2,442.63 C 2,443.03
+- gold candle with no FXTM candle: 2024-08-01 23:15:00 server: O 2,443.03 H 2,443.36 L 2,441.81 C 2,442.77
+- gold candle with no FXTM candle: 2024-08-01 23:30:00 server: O 2,442.82 H 2,443.23 L 2,442.03 C 2,443.08
+- gold candle with no FXTM candle: 2024-08-01 23:45:00 server: O 2,443.08 H 2,447.56 L 2,443.00 C 2,446.84
+- gold candle with no FXTM candle: 2024-08-02 23:00:00 server: O 2,437.59 H 2,437.59 L 2,435.61 C 2,437.09
+- gold candle with no FXTM candle: 2024-08-02 23:15:00 server: O 2,437.09 H 2,438.05 L 2,436.10 C 2,437.25
+- gold candle with no FXTM candle: 2024-08-02 23:30:00 server: O 2,437.25 H 2,442.37 L 2,437.05 C 2,441.88
+- gold candle with no FXTM candle: 2024-08-02 23:45:00 server: O 2,441.89 H 2,442.32 L 2,439.89 C 2,441.36
+- gold candle with no FXTM candle: 2024-08-05 23:00:00 server: O 2,407.71 H 2,408.68 L 2,406.15 C 2,406.38
+- gold candle with no FXTM candle: 2024-08-05 23:15:00 server: O 2,406.38 H 2,407.19 L 2,405.49 C 2,407.18
+- gold candle with no FXTM candle: 2024-08-05 23:30:00 server: O 2,407.18 H 2,411.52 L 2,407.09 C 2,410.74
+- gold candle with no FXTM candle: 2024-08-05 23:45:00 server: O 2,410.74 H 2,411.27 L 2,409.28 C 2,409.34
+- gold candle with no FXTM candle: 2024-08-06 23:00:00 server: O 2,387.68 H 2,388.97 L 2,387.54 C 2,388.21
+- gold candle with no FXTM candle: 2024-08-06 23:15:00 server: O 2,388.21 H 2,388.87 L 2,387.34 C 2,388.31
+- gold candle with no FXTM candle: 2024-08-06 23:30:00 server: O 2,388.31 H 2,388.67 L 2,387.67 C 2,388.08
+- gold candle with no FXTM candle: 2024-08-06 23:45:00 server: O 2,388.08 H 2,389.24 L 2,386.88 C 2,389.24
+- gold candle with no FXTM candle: 2024-08-07 23:00:00 server: O 2,385.73 H 2,387.31 L 2,385.59 C 2,385.89
+- gold candle with no FXTM candle: 2024-08-07 23:15:00 server: O 2,385.92 H 2,386.16 L 2,382.75 C 2,383.09
+- gold candle with no FXTM candle: 2024-08-07 23:30:00 server: O 2,383.09 H 2,383.44 L 2,382.35 C 2,383.05
+- gold candle with no FXTM candle: 2024-08-07 23:45:00 server: O 2,383.05 H 2,383.72 L 2,381.81 C 2,382.64
+- gold candle with no FXTM candle: 2024-08-08 23:00:00 server: O 2,423.61 H 2,424.27 L 2,423.07 C 2,423.90
+- gold candle with no FXTM candle: 2024-08-08 23:15:00 server: O 2,423.89 H 2,426.35 L 2,423.75 C 2,425.87
+- gold candle with no FXTM candle: 2024-08-08 23:30:00 server: O 2,425.87 H 2,426.11 L 2,424.66 C 2,425.76
+- gold candle with no FXTM candle: 2024-08-08 23:45:00 server: O 2,425.76 H 2,427.71 L 2,425.37 C 2,426.85
+- gold candle with no FXTM candle: 2024-08-09 23:00:00 server: O 2,429.03 H 2,430.64 L 2,429.03 C 2,430.29
+- gold candle with no FXTM candle: 2024-08-09 23:15:00 server: O 2,430.29 H 2,430.86 L 2,429.23 C 2,429.44
+- gold candle with no FXTM candle: 2024-08-09 23:30:00 server: O 2,429.44 H 2,430.67 L 2,429.20 C 2,430.47
+- gold candle with no FXTM candle: 2024-08-09 23:45:00 server: O 2,430.47 H 2,431.06 L 2,430.25 C 2,431.05
+- gold candle with no FXTM candle: 2024-08-12 23:00:00 server: O 2,470.51 H 2,472.14 L 2,470.48 C 2,471.59
+- gold candle with no FXTM candle: 2024-08-12 23:15:00 server: O 2,471.59 H 2,472.20 L 2,471.17 C 2,471.91
+- gold candle with no FXTM candle: 2024-08-12 23:30:00 server: O 2,471.90 H 2,472.27 L 2,471.44 C 2,471.69
+- gold candle with no FXTM candle: 2024-08-12 23:45:00 server: O 2,471.69 H 2,473.15 L 2,471.05 C 2,473.11
+- gold candle with no FXTM candle: 2024-08-13 23:00:00 server: O 2,467.01 H 2,467.29 L 2,466.21 C 2,466.77
+- gold candle with no FXTM candle: 2024-08-13 23:15:00 server: O 2,466.77 H 2,467.68 L 2,466.22 C 2,466.49
+- gold candle with no FXTM candle: 2024-08-13 23:30:00 server: O 2,466.48 H 2,467.84 L 2,465.54 C 2,465.68
+- gold candle with no FXTM candle: 2024-08-13 23:45:00 server: O 2,465.68 H 2,465.77 L 2,464.58 C 2,464.75
+- gold candle with no FXTM candle: 2024-08-14 23:00:00 server: O 2,447.13 H 2,448.23 L 2,446.57 C 2,447.67
+- gold candle with no FXTM candle: 2024-08-14 23:15:00 server: O 2,447.67 H 2,448.36 L 2,447.27 C 2,447.87
+- gold candle with no FXTM candle: 2024-08-14 23:30:00 server: O 2,447.87 H 2,448.42 L 2,447.27 C 2,447.87
+- gold candle with no FXTM candle: 2024-08-14 23:45:00 server: O 2,447.87 H 2,448.29 L 2,447.63 C 2,447.76
+- gold candle with no FXTM candle: 2024-08-15 23:00:00 server: O 2,455.53 H 2,456.62 L 2,454.81 C 2,456.19
+- gold candle with no FXTM candle: 2024-08-15 23:15:00 server: O 2,456.19 H 2,456.67 L 2,454.95 C 2,455.88
+- gold candle with no FXTM candle: 2024-08-15 23:30:00 server: O 2,455.88 H 2,457.51 L 2,455.75 C 2,456.75
+- gold candle with no FXTM candle: 2024-08-15 23:45:00 server: O 2,456.75 H 2,456.98 L 2,454.80 C 2,456.37
+- gold candle with no FXTM candle: 2024-08-16 23:00:00 server: O 2,507.88 H 2,509.75 L 2,507.62 C 2,509.51
+- gold candle with no FXTM candle: 2024-08-16 23:15:00 server: O 2,509.51 H 2,509.59 L 2,506.87 C 2,507.27
+- gold candle with no FXTM candle: 2024-08-16 23:30:00 server: O 2,507.27 H 2,508.69 L 2,505.46 C 2,507.64
+- gold candle with no FXTM candle: 2024-08-16 23:45:00 server: O 2,507.64 H 2,509.01 L 2,506.31 C 2,507.35
+- gold candle with no FXTM candle: 2024-08-19 23:00:00 server: O 2,505.47 H 2,505.67 L 2,503.65 C 2,503.66
+- gold candle with no FXTM candle: 2024-08-19 23:15:00 server: O 2,503.66 H 2,504.51 L 2,503.65 C 2,504.27
+- gold candle with no FXTM candle: 2024-08-19 23:30:00 server: O 2,504.27 H 2,504.56 L 2,503.38 C 2,503.48
+- gold candle with no FXTM candle: 2024-08-19 23:45:00 server: O 2,503.48 H 2,504.58 L 2,503.44 C 2,504.20
+- gold candle with no FXTM candle: 2024-08-20 23:00:00 server: O 2,515.09 H 2,516.20 L 2,514.88 C 2,516.01
+- gold candle with no FXTM candle: 2024-08-20 23:15:00 server: O 2,516.01 H 2,516.93 L 2,515.85 C 2,516.41
+- gold candle with no FXTM candle: 2024-08-20 23:30:00 server: O 2,516.41 H 2,516.61 L 2,515.63 C 2,516.47
+- gold candle with no FXTM candle: 2024-08-20 23:45:00 server: O 2,516.47 H 2,516.47 L 2,513.84 C 2,514.10
+- gold candle with no FXTM candle: 2024-08-21 23:00:00 server: O 2,511.53 H 2,512.38 L 2,509.74 C 2,510.72
+- gold candle with no FXTM candle: 2024-08-21 23:15:00 server: O 2,510.71 H 2,512.08 L 2,510.71 C 2,511.57
+- gold candle with no FXTM candle: 2024-08-21 23:30:00 server: O 2,511.56 H 2,512.36 L 2,510.74 C 2,511.13
+- gold candle with no FXTM candle: 2024-08-21 23:45:00 server: O 2,511.13 H 2,512.13 L 2,510.75 C 2,511.85
+- gold candle with no FXTM candle: 2024-08-22 23:00:00 server: O 2,482.90 H 2,484.77 L 2,482.47 C 2,484.72
+- gold candle with no FXTM candle: 2024-08-22 23:15:00 server: O 2,484.72 H 2,484.84 L 2,483.02 C 2,484.11
+- gold candle with no FXTM candle: 2024-08-22 23:30:00 server: O 2,484.11 H 2,484.52 L 2,483.57 C 2,483.87
+- gold candle with no FXTM candle: 2024-08-22 23:45:00 server: O 2,483.87 H 2,484.55 L 2,483.68 C 2,484.26
+- gold candle with no FXTM candle: 2024-08-23 23:00:00 server: O 2,510.79 H 2,511.14 L 2,509.55 C 2,511.04
+- gold candle with no FXTM candle: 2024-08-23 23:15:00 server: O 2,511.05 H 2,511.51 L 2,510.71 C 2,510.92
+- gold candle with no FXTM candle: 2024-08-23 23:30:00 server: O 2,510.92 H 2,512.29 L 2,510.71 C 2,510.88
+- gold candle with no FXTM candle: 2024-08-23 23:45:00 server: O 2,510.88 H 2,512.03 L 2,510.41 C 2,511.91
+- gold candle with no FXTM candle: 2024-08-26 23:00:00 server: O 2,518.17 H 2,518.79 L 2,517.46 C 2,518.40
+- gold candle with no FXTM candle: 2024-08-26 23:15:00 server: O 2,518.41 H 2,518.85 L 2,517.85 C 2,518.81
+- gold candle with no FXTM candle: 2024-08-26 23:30:00 server: O 2,518.83 H 2,519.06 L 2,517.85 C 2,517.94
+- gold candle with no FXTM candle: 2024-08-26 23:45:00 server: O 2,517.94 H 2,518.32 L 2,517.57 C 2,518.21
+- gold candle with no FXTM candle: 2024-08-27 23:00:00 server: O 2,525.08 H 2,525.19 L 2,523.77 C 2,525.10
+- gold candle with no FXTM candle: 2024-08-27 23:15:00 server: O 2,525.10 H 2,525.95 L 2,524.65 C 2,525.07
+- gold candle with no FXTM candle: 2024-08-27 23:30:00 server: O 2,525.09 H 2,525.57 L 2,524.07 C 2,524.86
+- gold candle with no FXTM candle: 2024-08-27 23:45:00 server: O 2,524.86 H 2,525.06 L 2,523.97 C 2,524.48
+- gold candle with no FXTM candle: 2024-08-28 23:00:00 server: O 2,507.64 H 2,508.54 L 2,507.34 C 2,507.93
+- gold candle with no FXTM candle: 2024-08-28 23:15:00 server: O 2,507.93 H 2,508.61 L 2,506.68 C 2,507.12
+- gold candle with no FXTM candle: 2024-08-28 23:30:00 server: O 2,507.14 H 2,507.25 L 2,502.87 C 2,504.42
+- gold candle with no FXTM candle: 2024-08-28 23:45:00 server: O 2,504.42 H 2,505.36 L 2,504.09 C 2,504.50
+- gold candle with no FXTM candle: 2024-08-29 23:00:00 server: O 2,521.16 H 2,522.25 L 2,521.16 C 2,521.86
+- gold candle with no FXTM candle: 2024-08-29 23:15:00 server: O 2,521.85 H 2,521.93 L 2,520.74 C 2,521.34
+- gold candle with no FXTM candle: 2024-08-29 23:30:00 server: O 2,521.34 H 2,521.98 L 2,520.79 C 2,521.87
+- gold candle with no FXTM candle: 2024-08-29 23:45:00 server: O 2,521.87 H 2,522.15 L 2,520.98 C 2,521.25
+- gold candle with no FXTM candle: 2024-08-30 23:00:00 server: O 2,502.32 H 2,503.17 L 2,501.87 C 2,502.28
+- gold candle with no FXTM candle: 2024-08-30 23:15:00 server: O 2,502.28 H 2,503.12 L 2,502.19 C 2,503.02
+- gold candle with no FXTM candle: 2024-08-30 23:30:00 server: O 2,503.02 H 2,503.02 L 2,501.96 C 2,502.45
+- gold candle with no FXTM candle: 2024-08-30 23:45:00 server: O 2,502.45 H 2,503.55 L 2,502.45 C 2,503.34
+- gold candle with no FXTM candle: 2024-09-03 23:00:00 server: O 2,492.07 H 2,492.40 L 2,491.42 C 2,491.98
+- gold candle with no FXTM candle: 2024-09-03 23:15:00 server: O 2,491.98 H 2,492.32 L 2,491.62 C 2,492.01
+- gold candle with no FXTM candle: 2024-09-03 23:30:00 server: O 2,492.01 H 2,493.01 L 2,491.71 C 2,492.29
+- gold candle with no FXTM candle: 2024-09-03 23:45:00 server: O 2,492.29 H 2,492.90 L 2,491.87 C 2,492.90
+- gold candle with no FXTM candle: 2024-09-04 23:00:00 server: O 2,493.39 H 2,494.90 L 2,492.95 C 2,494.82
+- gold candle with no FXTM candle: 2024-09-04 23:15:00 server: O 2,494.82 H 2,494.92 L 2,493.89 C 2,494.73
+- gold candle with no FXTM candle: 2024-09-04 23:30:00 server: O 2,494.74 H 2,496.12 L 2,494.59 C 2,495.69
+- gold candle with no FXTM candle: 2024-09-04 23:45:00 server: O 2,495.69 H 2,496.98 L 2,495.40 C 2,496.09
+- gold candle with no FXTM candle: 2024-09-05 23:00:00 server: O 2,514.88 H 2,515.89 L 2,514.84 C 2,515.02
+- gold candle with no FXTM candle: 2024-09-05 23:15:00 server: O 2,515.02 H 2,515.86 L 2,514.92 C 2,515.78
+- gold candle with no FXTM candle: 2024-09-05 23:30:00 server: O 2,515.78 H 2,516.67 L 2,515.65 C 2,516.63
+- gold candle with no FXTM candle: 2024-09-05 23:45:00 server: O 2,516.63 H 2,516.90 L 2,516.04 C 2,516.13
+- gold candle with no FXTM candle: 2024-09-06 23:00:00 server: O 2,495.93 H 2,496.32 L 2,494.79 C 2,495.30
+- gold candle with no FXTM candle: 2024-09-06 23:15:00 server: O 2,495.30 H 2,496.09 L 2,495.19 C 2,495.38
+- gold candle with no FXTM candle: 2024-09-06 23:30:00 server: O 2,495.38 H 2,496.69 L 2,495.19 C 2,496.18
+- gold candle with no FXTM candle: 2024-09-06 23:45:00 server: O 2,496.18 H 2,497.86 L 2,495.89 C 2,497.54
+- gold candle with no FXTM candle: 2024-09-09 23:00:00 server: O 2,505.99 H 2,506.30 L 2,505.58 C 2,505.81
+- gold candle with no FXTM candle: 2024-09-09 23:15:00 server: O 2,505.81 H 2,506.03 L 2,505.32 C 2,505.49
+- gold candle with no FXTM candle: 2024-09-09 23:30:00 server: O 2,505.49 H 2,507.19 L 2,505.44 C 2,506.96
+- gold candle with no FXTM candle: 2024-09-09 23:45:00 server: O 2,506.96 H 2,507.02 L 2,505.57 C 2,506.27
+- gold candle with no FXTM candle: 2024-09-10 23:00:00 server: O 2,517.32 H 2,517.47 L 2,516.67 C 2,516.75
+- gold candle with no FXTM candle: 2024-09-10 23:15:00 server: O 2,516.75 H 2,516.89 L 2,515.81 C 2,516.55
+- gold candle with no FXTM candle: 2024-09-10 23:30:00 server: O 2,516.55 H 2,516.72 L 2,516.10 C 2,516.62
+- gold candle with no FXTM candle: 2024-09-10 23:45:00 server: O 2,516.62 H 2,516.95 L 2,516.19 C 2,516.57
+- gold candle with no FXTM candle: 2024-09-11 23:00:00 server: O 2,512.94 H 2,513.19 L 2,512.31 C 2,512.69
+- gold candle with no FXTM candle: 2024-09-11 23:15:00 server: O 2,512.69 H 2,513.87 L 2,512.43 C 2,513.38
+- gold candle with no FXTM candle: 2024-09-11 23:30:00 server: O 2,513.38 H 2,513.64 L 2,512.71 C 2,512.87
+- gold candle with no FXTM candle: 2024-09-11 23:45:00 server: O 2,512.87 H 2,512.99 L 2,511.57 C 2,511.62
+- gold candle with no FXTM candle: 2024-09-12 23:00:00 server: O 2,557.91 H 2,558.20 L 2,556.76 C 2,557.89
+- gold candle with no FXTM candle: 2024-09-12 23:15:00 server: O 2,557.89 H 2,559.72 L 2,557.77 C 2,559.22
+- gold candle with no FXTM candle: 2024-09-12 23:30:00 server: O 2,559.22 H 2,560.07 L 2,558.45 C 2,559.81
+- gold candle with no FXTM candle: 2024-09-12 23:45:00 server: O 2,559.81 H 2,560.09 L 2,558.44 C 2,558.46
+- gold candle with no FXTM candle: 2024-09-13 23:00:00 server: O 2,582.65 H 2,582.95 L 2,580.65 C 2,580.70
+- gold candle with no FXTM candle: 2024-09-13 23:15:00 server: O 2,580.70 H 2,581.20 L 2,580.46 C 2,580.88
+- gold candle with no FXTM candle: 2024-09-13 23:30:00 server: O 2,580.88 H 2,580.89 L 2,579.88 C 2,580.57
+- gold candle with no FXTM candle: 2024-09-13 23:45:00 server: O 2,580.57 H 2,580.77 L 2,577.47 C 2,578.35
+- gold candle with no FXTM candle: 2024-09-16 23:00:00 server: O 2,582.56 H 2,582.70 L 2,581.82 C 2,582.60
+- gold candle with no FXTM candle: 2024-09-16 23:15:00 server: O 2,582.64 H 2,583.19 L 2,582.54 C 2,582.96
+- gold candle with no FXTM candle: 2024-09-16 23:30:00 server: O 2,582.93 H 2,583.40 L 2,581.92 C 2,582.63
+- gold candle with no FXTM candle: 2024-09-16 23:45:00 server: O 2,582.63 H 2,583.50 L 2,582.40 C 2,582.97
+- gold candle with no FXTM candle: 2024-09-17 23:00:00 server: O 2,568.69 H 2,569.12 L 2,568.30 C 2,568.81
+- gold candle with no FXTM candle: 2024-09-17 23:15:00 server: O 2,568.81 H 2,570.29 L 2,568.51 C 2,569.47
+- gold candle with no FXTM candle: 2024-09-17 23:30:00 server: O 2,569.47 H 2,570.27 L 2,569.03 C 2,569.54
+- gold candle with no FXTM candle: 2024-09-17 23:45:00 server: O 2,569.54 H 2,570.09 L 2,569.42 C 2,569.85
+- gold candle with no FXTM candle: 2024-09-18 23:00:00 server: O 2,548.92 H 2,555.87 L 2,548.25 C 2,554.88
+- gold candle with no FXTM candle: 2024-09-18 23:15:00 server: O 2,554.88 H 2,560.82 L 2,554.42 C 2,559.68
+- gold candle with no FXTM candle: 2024-09-18 23:30:00 server: O 2,559.57 H 2,559.61 L 2,557.00 C 2,558.19
+- gold candle with no FXTM candle: 2024-09-18 23:45:00 server: O 2,558.19 H 2,559.20 L 2,555.99 C 2,559.20
+- gold candle with no FXTM candle: 2024-09-19 23:00:00 server: O 2,588.40 H 2,589.82 L 2,588.40 C 2,588.92
+- gold candle with no FXTM candle: 2024-09-19 23:15:00 server: O 2,588.92 H 2,589.13 L 2,587.11 C 2,587.11
+- gold candle with no FXTM candle: 2024-09-19 23:30:00 server: O 2,587.11 H 2,587.33 L 2,586.39 C 2,586.97
+- gold candle with no FXTM candle: 2024-09-19 23:45:00 server: O 2,586.97 H 2,587.37 L 2,585.92 C 2,586.81
+- gold candle with no FXTM candle: 2024-09-20 23:00:00 server: O 2,621.10 H 2,621.72 L 2,620.28 C 2,620.73
+- gold candle with no FXTM candle: 2024-09-20 23:15:00 server: O 2,620.75 H 2,620.78 L 2,619.42 C 2,620.02
+- gold candle with no FXTM candle: 2024-09-20 23:30:00 server: O 2,620.02 H 2,621.64 L 2,619.05 C 2,621.19
+- gold candle with no FXTM candle: 2024-09-20 23:45:00 server: O 2,621.19 H 2,622.47 L 2,621.01 C 2,622.26
+- gold candle with no FXTM candle: 2024-09-23 23:00:00 server: O 2,626.29 H 2,627.04 L 2,626.23 C 2,626.24
+- gold candle with no FXTM candle: 2024-09-23 23:15:00 server: O 2,626.24 H 2,627.87 L 2,626.22 C 2,627.65
+- gold candle with no FXTM candle: 2024-09-23 23:30:00 server: O 2,627.65 H 2,627.84 L 2,627.11 C 2,627.41
+- gold candle with no FXTM candle: 2024-09-23 23:45:00 server: O 2,627.41 H 2,628.57 L 2,627.40 C 2,628.36
+- gold candle with no FXTM candle: 2024-09-24 23:00:00 server: O 2,662.73 H 2,663.72 L 2,662.60 C 2,663.00
+- gold candle with no FXTM candle: 2024-09-24 23:15:00 server: O 2,663.00 H 2,663.34 L 2,662.55 C 2,663.24
+- gold candle with no FXTM candle: 2024-09-24 23:30:00 server: O 2,663.24 H 2,663.26 L 2,658.99 C 2,659.49
+- gold candle with no FXTM candle: 2024-09-24 23:45:00 server: O 2,659.49 H 2,659.55 L 2,656.51 C 2,657.02
+- gold candle with no FXTM candle: 2024-09-25 23:00:00 server: O 2,659.76 H 2,660.34 L 2,659.34 C 2,659.61
+- gold candle with no FXTM candle: 2024-09-25 23:15:00 server: O 2,659.61 H 2,659.75 L 2,658.80 C 2,658.83
+- gold candle with no FXTM candle: 2024-09-25 23:30:00 server: O 2,658.83 H 2,658.92 L 2,656.66 C 2,657.19
+- gold candle with no FXTM candle: 2024-09-25 23:45:00 server: O 2,657.19 H 2,658.04 L 2,656.28 C 2,657.14
+- gold candle with no FXTM candle: 2024-09-26 23:00:00 server: O 2,673.68 H 2,674.06 L 2,671.14 C 2,671.25
+- gold candle with no FXTM candle: 2024-09-26 23:15:00 server: O 2,671.25 H 2,672.32 L 2,670.90 C 2,672.16
+- gold candle with no FXTM candle: 2024-09-26 23:30:00 server: O 2,672.16 H 2,672.98 L 2,671.86 C 2,672.21
+- gold candle with no FXTM candle: 2024-09-26 23:45:00 server: O 2,672.21 H 2,672.81 L 2,671.83 C 2,672.23
+- gold candle with no FXTM candle: 2024-09-27 23:00:00 server: O 2,652.01 H 2,652.07 L 2,651.18 C 2,651.50
+- gold candle with no FXTM candle: 2024-09-27 23:15:00 server: O 2,651.50 H 2,653.36 L 2,651.29 C 2,652.39
+- gold candle with no FXTM candle: 2024-09-27 23:30:00 server: O 2,652.39 H 2,653.97 L 2,651.99 C 2,653.34
+- gold candle with no FXTM candle: 2024-09-27 23:45:00 server: O 2,653.34 H 2,660.05 L 2,653.24 C 2,659.79
+- gold candle with no FXTM candle: 2024-09-30 23:00:00 server: O 2,631.00 H 2,632.49 L 2,630.78 C 2,631.57
+- gold candle with no FXTM candle: 2024-09-30 23:15:00 server: O 2,631.56 H 2,632.97 L 2,631.46 C 2,632.84
+- gold candle with no FXTM candle: 2024-09-30 23:30:00 server: O 2,632.84 H 2,633.94 L 2,632.48 C 2,633.78
+- gold candle with no FXTM candle: 2024-09-30 23:45:00 server: O 2,633.78 H 2,635.10 L 2,633.38 C 2,635.09
+- gold candle with no FXTM candle: 2024-10-01 23:00:00 server: O 2,658.71 H 2,658.97 L 2,657.96 C 2,658.71
+- gold candle with no FXTM candle: 2024-10-01 23:15:00 server: O 2,658.71 H 2,660.23 L 2,658.50 C 2,659.74
+- gold candle with no FXTM candle: 2024-10-01 23:30:00 server: O 2,659.78 H 2,661.43 L 2,659.58 C 2,661.18
+- gold candle with no FXTM candle: 2024-10-01 23:45:00 server: O 2,661.18 H 2,663.82 L 2,661.18 C 2,663.72
+- gold candle with no FXTM candle: 2024-10-02 23:00:00 server: O 2,658.69 H 2,659.53 L 2,658.36 C 2,659.23
+- gold candle with no FXTM candle: 2024-10-02 23:15:00 server: O 2,659.23 H 2,659.60 L 2,658.63 C 2,659.02
+- gold candle with no FXTM candle: 2024-10-02 23:30:00 server: O 2,659.01 H 2,659.94 L 2,659.01 C 2,659.30
+- gold candle with no FXTM candle: 2024-10-02 23:45:00 server: O 2,659.30 H 2,659.52 L 2,658.39 C 2,659.01
+- gold candle with no FXTM candle: 2024-10-03 23:00:00 server: O 2,657.96 H 2,657.96 L 2,657.05 C 2,657.41
+- gold candle with no FXTM candle: 2024-10-03 23:15:00 server: O 2,657.41 H 2,657.48 L 2,656.46 C 2,657.09
+- gold candle with no FXTM candle: 2024-10-03 23:30:00 server: O 2,657.09 H 2,657.49 L 2,656.43 C 2,656.62
+- gold candle with no FXTM candle: 2024-10-03 23:45:00 server: O 2,656.62 H 2,656.65 L 2,655.80 C 2,656.08
+- gold candle with no FXTM candle: 2024-10-04 23:00:00 server: O 2,651.58 H 2,651.96 L 2,649.83 C 2,651.02
+- gold candle with no FXTM candle: 2024-10-04 23:15:00 server: O 2,651.02 H 2,651.90 L 2,651.02 C 2,651.08
+- gold candle with no FXTM candle: 2024-10-04 23:30:00 server: O 2,651.08 H 2,652.37 L 2,650.72 C 2,651.94
+- gold candle with no FXTM candle: 2024-10-04 23:45:00 server: O 2,651.94 H 2,653.97 L 2,651.73 C 2,653.55
+- gold candle with no FXTM candle: 2024-10-07 23:00:00 server: O 2,643.27 H 2,643.69 L 2,642.66 C 2,642.94
+- gold candle with no FXTM candle: 2024-10-07 23:15:00 server: O 2,642.94 H 2,643.08 L 2,641.78 C 2,642.79
+- gold candle with no FXTM candle: 2024-10-07 23:30:00 server: O 2,642.79 H 2,643.02 L 2,642.31 C 2,643.01
+- gold candle with no FXTM candle: 2024-10-07 23:45:00 server: O 2,643.01 H 2,643.19 L 2,642.61 C 2,642.83
+- gold candle with no FXTM candle: 2024-10-08 23:00:00 server: O 2,622.99 H 2,623.17 L 2,621.01 C 2,622.50
+- gold candle with no FXTM candle: 2024-10-08 23:15:00 server: O 2,622.49 H 2,623.14 L 2,621.93 C 2,623.01
+- gold candle with no FXTM candle: 2024-10-08 23:30:00 server: O 2,623.01 H 2,623.01 L 2,618.83 C 2,620.15
+- gold candle with no FXTM candle: 2024-10-08 23:45:00 server: O 2,620.09 H 2,622.06 L 2,619.93 C 2,621.93
+- gold candle with no FXTM candle: 2024-10-09 23:00:00 server: O 2,609.16 H 2,609.47 L 2,607.88 C 2,607.93
+- gold candle with no FXTM candle: 2024-10-09 23:15:00 server: O 2,607.93 H 2,608.00 L 2,606.90 C 2,607.72
+- gold candle with no FXTM candle: 2024-10-09 23:30:00 server: O 2,607.71 H 2,608.20 L 2,607.30 C 2,607.80
+- gold candle with no FXTM candle: 2024-10-09 23:45:00 server: O 2,607.80 H 2,608.59 L 2,607.61 C 2,608.01
+- gold candle with no FXTM candle: 2024-10-10 23:00:00 server: O 2,629.17 H 2,630.48 L 2,629.16 C 2,629.41
+- gold candle with no FXTM candle: 2024-10-10 23:15:00 server: O 2,629.39 H 2,630.67 L 2,629.00 C 2,630.30
+- gold candle with no FXTM candle: 2024-10-10 23:30:00 server: O 2,630.30 H 2,631.52 L 2,628.82 C 2,629.50
+- gold candle with no FXTM candle: 2024-10-10 23:45:00 server: O 2,629.50 H 2,629.82 L 2,629.11 C 2,629.26
+- gold candle with no FXTM candle: 2024-10-11 23:00:00 server: O 2,656.13 H 2,656.49 L 2,655.20 C 2,655.21
+- gold candle with no FXTM candle: 2024-10-11 23:15:00 server: O 2,655.21 H 2,656.01 L 2,654.70 C 2,655.51
+- gold candle with no FXTM candle: 2024-10-11 23:30:00 server: O 2,655.51 H 2,656.88 L 2,654.99 C 2,656.78
+- gold candle with no FXTM candle: 2024-10-11 23:45:00 server: O 2,656.78 H 2,657.30 L 2,656.28 C 2,656.33
+- gold candle with no FXTM candle: 2024-10-14 23:00:00 server: O 2,652.54 H 2,653.36 L 2,652.43 C 2,652.94
+- gold candle with no FXTM candle: 2024-10-14 23:15:00 server: O 2,652.94 H 2,652.95 L 2,652.19 C 2,652.42
+- gold candle with no FXTM candle: 2024-10-14 23:30:00 server: O 2,652.42 H 2,652.81 L 2,648.03 C 2,648.28
+- gold candle with no FXTM candle: 2024-10-14 23:45:00 server: O 2,648.28 H 2,649.45 L 2,646.10 C 2,648.07
+- gold candle with no FXTM candle: 2024-10-15 23:00:00 server: O 2,661.76 H 2,662.28 L 2,660.37 C 2,660.69
+- gold candle with no FXTM candle: 2024-10-15 23:15:00 server: O 2,660.69 H 2,661.28 L 2,660.26 C 2,661.26
+- gold candle with no FXTM candle: 2024-10-15 23:30:00 server: O 2,661.26 H 2,662.26 L 2,660.89 C 2,662.24
+- gold candle with no FXTM candle: 2024-10-15 23:45:00 server: O 2,662.24 H 2,663.05 L 2,661.96 C 2,662.61
+- gold candle with no FXTM candle: 2024-10-16 23:00:00 server: O 2,674.80 H 2,675.01 L 2,673.97 C 2,673.97
+- gold candle with no FXTM candle: 2024-10-16 23:15:00 server: O 2,673.97 H 2,674.14 L 2,673.32 C 2,673.49
+- gold candle with no FXTM candle: 2024-10-16 23:30:00 server: O 2,673.49 H 2,674.05 L 2,673.14 C 2,673.59
+- gold candle with no FXTM candle: 2024-10-16 23:45:00 server: O 2,673.59 H 2,673.81 L 2,673.24 C 2,673.77
+- gold candle with no FXTM candle: 2024-10-17 23:00:00 server: O 2,691.96 H 2,692.50 L 2,691.62 C 2,691.78
+- gold candle with no FXTM candle: 2024-10-17 23:15:00 server: O 2,691.78 H 2,692.09 L 2,691.48 C 2,692.08
+- gold candle with no FXTM candle: 2024-10-17 23:30:00 server: O 2,692.09 H 2,692.21 L 2,690.99 C 2,691.52
+- gold candle with no FXTM candle: 2024-10-17 23:45:00 server: O 2,691.52 H 2,692.98 L 2,691.20 C 2,692.83
+- gold candle with no FXTM candle: 2024-10-18 23:00:00 server: O 2,719.71 H 2,721.72 L 2,719.20 C 2,721.55
+- gold candle with no FXTM candle: 2024-10-18 23:15:00 server: O 2,721.55 H 2,722.08 L 2,721.34 C 2,721.68
+- gold candle with no FXTM candle: 2024-10-18 23:30:00 server: O 2,721.68 H 2,721.68 L 2,720.69 C 2,721.35
+- gold candle with no FXTM candle: 2024-10-18 23:45:00 server: O 2,721.35 H 2,722.52 L 2,720.86 C 2,721.88
+- gold candle with no FXTM candle: 2024-10-21 23:00:00 server: O 2,719.89 H 2,720.99 L 2,719.02 C 2,720.39
+- gold candle with no FXTM candle: 2024-10-21 23:15:00 server: O 2,720.39 H 2,720.51 L 2,718.82 C 2,719.13
+- gold candle with no FXTM candle: 2024-10-21 23:30:00 server: O 2,719.14 H 2,719.63 L 2,718.91 C 2,719.05
+- gold candle with no FXTM candle: 2024-10-21 23:45:00 server: O 2,719.05 H 2,719.78 L 2,718.82 C 2,719.11
+- gold candle with no FXTM candle: 2024-10-22 23:00:00 server: O 2,748.33 H 2,748.69 L 2,746.95 C 2,748.12
+- gold candle with no FXTM candle: 2024-10-22 23:15:00 server: O 2,748.12 H 2,748.26 L 2,746.91 C 2,748.01
+- gold candle with no FXTM candle: 2024-10-22 23:30:00 server: O 2,748.01 H 2,748.64 L 2,746.73 C 2,748.02
+- gold candle with no FXTM candle: 2024-10-22 23:45:00 server: O 2,748.02 H 2,748.87 L 2,747.92 C 2,748.45
+- gold candle with no FXTM candle: 2024-10-23 23:00:00 server: O 2,716.17 H 2,716.65 L 2,715.24 C 2,715.29
+- gold candle with no FXTM candle: 2024-10-23 23:15:00 server: O 2,715.29 H 2,715.94 L 2,714.21 C 2,714.87
+- gold candle with no FXTM candle: 2024-10-23 23:30:00 server: O 2,714.87 H 2,716.33 L 2,714.66 C 2,715.57
+- gold candle with no FXTM candle: 2024-10-23 23:45:00 server: O 2,715.57 H 2,716.27 L 2,714.91 C 2,715.86
+- gold candle with no FXTM candle: 2024-10-24 23:00:00 server: O 2,737.04 H 2,737.13 L 2,735.80 C 2,735.86
+- gold candle with no FXTM candle: 2024-10-24 23:15:00 server: O 2,735.86 H 2,736.09 L 2,735.50 C 2,736.05
+- gold candle with no FXTM candle: 2024-10-24 23:30:00 server: O 2,736.05 H 2,736.34 L 2,735.01 C 2,735.99
+- gold candle with no FXTM candle: 2024-10-24 23:45:00 server: O 2,735.99 H 2,736.19 L 2,735.59 C 2,735.87
+- gold candle with no FXTM candle: 2024-10-25 23:00:00 server: O 2,742.51 H 2,744.04 L 2,742.44 C 2,743.94
+- gold candle with no FXTM candle: 2024-10-25 23:15:00 server: O 2,743.94 H 2,745.00 L 2,742.54 C 2,744.81
+- gold candle with no FXTM candle: 2024-10-25 23:30:00 server: O 2,744.81 H 2,746.04 L 2,744.48 C 2,745.28
+- gold candle with no FXTM candle: 2024-10-25 23:45:00 server: O 2,745.28 H 2,747.61 L 2,745.00 C 2,747.33
+- gold candle with no FXTM candle: 2024-10-28 01:00:00 server: O 2,735.56 H 2,736.92 L 2,730.23 C 2,735.61
+- gold candle with no FXTM candle: 2024-12-24 20:45:00 server: O 2,616.51 H 2,616.51 L 2,616.27 C 2,616.27
+- gold candle with no FXTM candle: 2024-12-24 21:00:00 server: O 2,616.27 H 2,616.27 L 2,616.27 C 2,616.27
+- gold candle with no FXTM candle: 2024-12-24 21:15:00 server: O 2,616.27 H 2,616.27 L 2,616.27 C 2,616.27
+- gold candle with no FXTM candle: 2025-03-10 01:00:00 server: O 2,912.16 H 2,915.04 L 2,909.95 C 2,913.35
+- gold candle with no FXTM candle: 2025-03-17 01:00:00 server: O 2,984.58 H 2,990.47 L 2,983.15 C 2,989.80
+- gold candle with no FXTM candle: 2025-03-24 01:00:00 server: O 3,020.55 H 3,024.70 L 3,020.14 C 3,024.30
+- gold candle with no FXTM candle: 2025-10-27 01:00:00 server: O 4,076.61 H 4,107.60 L 4,062.75 C 4,104.82
+- gold candle with no FXTM candle: 2025-11-28 10:15:00 server: O 4,172.47 H 4,172.49 L 4,155.00 C 4,162.50
+- gold candle with no FXTM candle: 2025-11-28 10:30:00 server: O 4,161.77 H 4,168.27 L 4,161.75 C 4,168.27
+- gold candle with no FXTM candle: 2025-11-28 10:45:00 server: O 4,162.52 H 4,162.53 L 4,162.52 C 4,162.53
+- gold candle with no FXTM candle: 2025-12-24 20:45:00 server: O 4,479.35 H 4,479.35 L 4,478.48 C 4,478.68
+- gold candle with no FXTM candle: 2026-02-02 01:00:00 server: O 4,831.45 H 4,831.45 L 4,712.59 C 4,741.25
+- gold candle with no FXTM candle: 2026-03-09 01:00:00 server: O 5,177.36 H 5,198.04 L 5,120.66 C 5,158.59
+- gold candle with no FXTM candle: 2026-03-16 01:00:00 server: O 4,998.58 H 5,030.92 L 4,996.98 C 5,023.32
+- gold candle with no FXTM candle: 2026-03-23 01:00:00 server: O 4,485.55 H 4,516.21 L 4,447.09 C 4,507.37
+- gold candle with no FXTM candle: 2026-09-07 21:30:00 server: O 4,406.24 H 4,406.36 L 4,406.24 C 4,406.31
+- gold beyond the WARN band: 2023-05-04 01:00:00 server: Tickmill O 2,042.24 H 2,079.55 L 2,042.06 C 2,050.10; FXTM O 2,062.00 H 2,062.91 L 2,045.02 C 2,050.00; largest gap open -0.958% (-19.76 USD)
+- gold beyond the WARN band: 2023-10-23 01:00:00 server: Tickmill O 1,961.93 H 1,976.43 L 1,961.93 C 1,975.65; FXTM O 1,972.30 H 1,976.46 L 1,972.23 C 1,975.61; largest gap open -0.526% (-10.37 USD)
+- gold beyond the WARN band: 2024-11-25 01:00:00 server: Tickmill O 2,713.57 H 2,714.85 L 2,691.05 C 2,713.61; FXTM O 2,710.28 H 2,713.87 L 2,710.20 C 2,713.64; largest gap low -0.707% (-19.15 USD)
+- gold beyond the WARN band: 2025-03-03 01:00:00 server: Tickmill O 2,853.35 H 2,876.90 L 2,850.98 C 2,872.70; FXTM O 2,873.30 H 2,876.88 L 2,869.27 C 2,872.96; largest gap open -0.694% (-19.95 USD)
+- gold beyond the WARN band: 2025-04-07 01:00:00 server: Tickmill O 3,006.81 H 3,032.17 L 2,995.99 C 3,031.83; FXTM O 3,026.05 H 3,032.16 L 3,009.87 C 3,031.91; largest gap open -0.636% (-19.24 USD)
+- gold beyond the WARN band: 2025-04-23 01:00:00 server: Tickmill O 3,355.96 H 3,355.96 L 3,313.35 C 3,334.79; FXTM O 3,326.79 H 3,347.06 L 3,318.07 C 3,335.39; largest gap open +0.877% (+29.17 USD)
+- gold beyond the WARN band: 2025-04-24 01:00:00 server: Tickmill O 3,287.03 H 3,311.52 L 3,287.03 C 3,309.89; FXTM O 3,305.86 H 3,311.90 L 3,305.78 C 3,310.10; largest gap open -0.570% (-18.83 USD)
+- gold beyond the WARN band: 2025-05-07 01:00:00 server: Tickmill O 3,435.34 H 3,438.18 L 3,396.46 C 3,412.26; FXTM O 3,416.60 H 3,421.55 L 3,397.36 C 3,412.82; largest gap open +0.548% (+18.74 USD)
+- gold beyond the WARN band: 2025-11-17 01:00:00 server: Tickmill O 4,082.90 H 4,104.78 L 4,075.61 C 4,098.88; FXTM O 4,077.12 H 4,077.67 L 4,077.08 C 4,077.62; largest gap high +0.665% (+27.11 USD)
+- gold beyond the WARN band: 2026-01-19 01:00:00 server: Tickmill O 4,626.70 H 4,662.11 L 4,618.74 C 4,654.11; FXTM O 4,649.08 H 4,662.71 L 4,647.08 C 4,654.32; largest gap low -0.610% (-28.34 USD)
+- gold beyond the WARN band: 2026-01-29 17:15:00 server: Tickmill O 5,383.97 H 5,386.07 L 5,101.29 C 5,189.15; FXTM O 5,385.58 H 5,387.00 L 5,232.37 C 5,232.37; largest gap low -2.505% (-131.08 USD)
+- gold beyond the WARN band: 2026-01-29 17:30:00 server: Tickmill O 5,189.15 H 5,257.10 L 5,104.36 C 5,121.71; FXTM O 5,218.59 H 5,250.09 L 5,104.51 C 5,125.46; largest gap open -0.564% (-29.44 USD)
+- gold beyond the WARN band: 2026-01-30 01:00:00 server: Tickmill O 5,381.67 H 5,448.51 L 5,378.47 C 5,422.29; FXTM O 5,419.55 H 5,448.20 L 5,418.51 C 5,422.16; largest gap low -0.739% (-40.04 USD)
+- gold beyond the WARN band: 2026-02-02 03:00:00 server: Tickmill O 4,767.00 H 4,784.74 L 4,584.46 C 4,643.71; FXTM O 4,766.75 H 4,784.60 L 4,685.79 C 4,685.79; largest gap low -2.162% (-101.33 USD)
+- gold beyond the WARN band: 2026-02-02 03:15:00 server: Tickmill O 4,643.71 H 4,709.85 L 4,642.51 C 4,696.62; FXTM O 4,671.97 H 4,709.64 L 4,645.18 C 4,695.87; largest gap open -0.605% (-28.26 USD)
+- gold beyond the WARN band: 2026-02-03 01:00:00 server: Tickmill O 4,663.72 H 4,723.67 L 4,663.60 C 4,718.47; FXTM O 4,700.81 H 4,723.34 L 4,695.29 C 4,718.44; largest gap open -0.789% (-37.09 USD)
+- gold beyond the WARN band: 2026-02-05 01:00:00 server: Tickmill O 4,965.59 H 5,009.56 L 4,965.56 C 5,009.56; FXTM O 4,994.97 H 5,009.09 L 4,987.28 C 5,007.15; largest gap open -0.588% (-29.38 USD)
+- gold beyond the WARN band: 2026-02-13 01:00:00 server: Tickmill O 4,924.97 H 4,928.39 L 4,884.22 C 4,910.52; FXTM O 4,892.58 H 4,911.41 L 4,889.35 C 4,910.38; largest gap open +0.662% (+32.39 USD)
+- gold beyond the WARN band: 2026-03-02 01:00:00 server: Tickmill O 5,277.67 H 5,373.82 L 5,276.86 C 5,348.18; FXTM O 5,368.46 H 5,372.91 L 5,333.89 C 5,347.29; largest gap open -1.691% (-90.79 USD)
+- gold beyond the WARN band: 2026-03-24 01:00:00 server: Tickmill O 4,408.99 H 4,419.65 L 4,357.08 C 4,398.14; FXTM O 4,380.86 H 4,402.59 L 4,361.79 C 4,398.22; largest gap open +0.642% (+28.13 USD)
+- gold beyond the WARN band: 2026-04-06 01:00:00 server: Tickmill O 4,665.15 H 4,670.93 L 4,612.42 C 4,630.22; FXTM O 4,637.71 H 4,640.12 L 4,614.61 C 4,630.62; largest gap high +0.664% (+30.81 USD)
+- gold beyond the WARN band: 2026-06-15 01:00:00 server: Tickmill O 4,273.77 H 4,308.96 L 4,257.65 C 4,299.49; FXTM O 4,301.03 H 4,309.10 L 4,293.74 C 4,299.65; largest gap low -0.841% (-36.09 USD)
+- gold in the WARN band: 2022-07-04 01:00:00 server: Tickmill O 1,812.24 H 1,812.24 L 1,809.44 C 1,810.75; FXTM O 1,810.14 H 1,810.89 L 1,809.25 C 1,810.74; largest gap open +0.116% (+2.10 USD)
+- gold in the WARN band: 2022-07-06 01:00:00 server: Tickmill O 1,762.53 H 1,767.85 L 1,762.53 C 1,767.43; FXTM O 1,766.96 H 1,767.85 L 1,766.76 C 1,767.46; largest gap open -0.251% (-4.43 USD)
+- gold in the WARN band: 2022-07-07 01:00:00 server: Tickmill O 1,737.42 H 1,740.70 L 1,737.42 C 1,739.30; FXTM O 1,740.00 H 1,740.72 L 1,739.10 C 1,739.33; largest gap open -0.148% (-2.58 USD)
+- gold in the WARN band: 2022-07-08 01:00:00 server: Tickmill O 1,738.19 H 1,740.95 L 1,738.19 C 1,740.67; FXTM O 1,740.69 H 1,740.95 L 1,740.44 C 1,740.75; largest gap open -0.144% (-2.50 USD)
+- gold in the WARN band: 2022-07-14 01:00:00 server: Tickmill O 1,733.59 H 1,736.28 L 1,733.38 C 1,736.09; FXTM O 1,736.09 H 1,736.34 L 1,735.75 C 1,736.21; largest gap open -0.144% (-2.50 USD)
+- gold in the WARN band: 2022-07-19 01:00:00 server: Tickmill O 1,707.51 H 1,710.05 L 1,707.51 C 1,709.56; FXTM O 1,709.76 H 1,710.05 L 1,709.46 C 1,709.56; largest gap open -0.132% (-2.25 USD)
+- gold in the WARN band: 2022-08-03 17:00:00 server: Tickmill O 1,764.98 H 1,764.98 L 1,758.11 C 1,758.47; FXTM O 1,766.88 H 1,766.88 L 1,758.14 C 1,758.50; largest gap open -0.108% (-1.90 USD)
+- gold in the WARN band: 2022-08-08 01:00:00 server: Tickmill O 1,772.97 H 1,774.79 L 1,770.67 C 1,773.58; FXTM O 1,773.46 H 1,774.79 L 1,772.74 C 1,773.59; largest gap low -0.117% (-2.07 USD)
+- gold in the WARN band: 2022-09-06 01:00:00 server: Tickmill O 1,708.84 H 1,711.76 L 1,708.84 C 1,711.75; FXTM O 1,710.66 H 1,711.76 L 1,710.54 C 1,711.75; largest gap open -0.106% (-1.82 USD)
+- gold in the WARN band: 2022-09-12 01:00:00 server: Tickmill O 1,715.52 H 1,719.08 L 1,715.46 C 1,717.45; FXTM O 1,718.21 H 1,718.66 L 1,716.98 C 1,717.45; largest gap open -0.157% (-2.69 USD)
+- gold in the WARN band: 2022-09-22 01:00:00 server: Tickmill O 1,672.98 H 1,673.76 L 1,670.31 C 1,670.68; FXTM O 1,671.56 H 1,671.60 L 1,670.33 C 1,670.67; largest gap high +0.129% (+2.16 USD)
+- gold in the WARN band: 2022-09-27 01:00:00 server: Tickmill O 1,622.08 H 1,625.07 L 1,621.69 C 1,624.79; FXTM O 1,623.66 H 1,625.10 L 1,623.57 C 1,624.77; largest gap low -0.116% (-1.88 USD)
+- gold in the WARN band: 2022-09-27 15:30:00 server: Tickmill O 1,636.62 H 1,640.46 L 1,636.62 C 1,639.56; FXTM O 1,638.65 H 1,640.51 L 1,636.77 C 1,639.61; largest gap open -0.124% (-2.03 USD)
+- gold in the WARN band: 2022-09-28 01:00:00 server: Tickmill O 1,627.68 H 1,629.85 L 1,627.51 C 1,629.57; FXTM O 1,629.91 H 1,630.02 L 1,628.96 C 1,629.64; largest gap open -0.137% (-2.23 USD)
+- gold in the WARN band: 2022-10-03 01:00:00 server: Tickmill O 1,661.45 H 1,665.36 L 1,660.08 C 1,664.52; FXTM O 1,664.30 H 1,665.36 L 1,663.44 C 1,664.52; largest gap low -0.202% (-3.36 USD)
+- gold in the WARN band: 2022-10-14 17:00:00 server: Tickmill O 1,648.64 H 1,652.44 L 1,645.17 C 1,649.63; FXTM O 1,650.60 H 1,652.48 L 1,645.25 C 1,649.67; largest gap open -0.119% (-1.96 USD)
+- gold in the WARN band: 2022-10-17 01:00:00 server: Tickmill O 1,643.65 H 1,647.06 L 1,643.07 C 1,645.44; FXTM O 1,646.17 H 1,647.13 L 1,645.10 C 1,645.42; largest gap open -0.153% (-2.52 USD)
+- gold in the WARN band: 2022-10-24 01:00:00 server: Tickmill O 1,657.70 H 1,663.32 L 1,657.24 C 1,659.00; FXTM O 1,660.17 H 1,662.33 L 1,657.26 C 1,659.06; largest gap open -0.149% (-2.47 USD)
+- gold in the WARN band: 2022-10-27 15:15:00 server: Tickmill O 1,661.09 H 1,665.08 L 1,654.86 C 1,661.18; FXTM O 1,661.01 H 1,662.40 L 1,654.88 C 1,661.36; largest gap high +0.161% (+2.68 USD)
+- gold in the WARN band: 2022-11-03 17:00:00 server: Tickmill O 1,621.26 H 1,625.04 L 1,619.01 C 1,623.72; FXTM O 1,619.54 H 1,625.13 L 1,619.02 C 1,623.78; largest gap open +0.106% (+1.72 USD)
+- gold in the WARN band: 2022-11-07 01:00:00 server: Tickmill O 1,674.10 H 1,680.25 L 1,673.03 C 1,678.40; FXTM O 1,675.35 H 1,680.22 L 1,674.89 C 1,678.33; largest gap low -0.111% (-1.86 USD)
+- gold in the WARN band: 2022-11-11 01:00:00 server: Tickmill O 1,755.14 H 1,755.14 L 1,752.51 C 1,753.03; FXTM O 1,753.13 H 1,753.55 L 1,752.48 C 1,753.04; largest gap open +0.115% (+2.01 USD)
+- gold in the WARN band: 2022-11-14 01:00:00 server: Tickmill O 1,766.47 H 1,766.69 L 1,761.34 C 1,762.44; FXTM O 1,763.70 H 1,764.26 L 1,761.34 C 1,762.40; largest gap open +0.157% (+2.77 USD)
+- gold in the WARN band: 2022-11-21 01:00:00 server: Tickmill O 1,748.48 H 1,752.36 L 1,748.48 C 1,751.59; FXTM O 1,751.45 H 1,752.13 L 1,751.01 C 1,751.59; largest gap open -0.170% (-2.97 USD)
+- gold in the WARN band: 2022-11-22 01:00:00 server: Tickmill O 1,736.66 H 1,739.09 L 1,736.66 C 1,737.73; FXTM O 1,738.93 H 1,739.00 L 1,737.56 C 1,737.60; largest gap open -0.131% (-2.27 USD)
+- gold in the WARN band: 2022-11-23 15:30:00 server: Tickmill O 1,734.49 H 1,740.11 L 1,721.32 C 1,734.63; FXTM O 1,734.49 H 1,740.16 L 1,728.70 C 1,734.18; largest gap low -0.427% (-7.38 USD)
+- gold in the WARN band: 2023-01-03 01:00:00 server: Tickmill O 1,825.18 H 1,830.08 L 1,825.08 C 1,826.12; FXTM O 1,828.51 H 1,830.76 L 1,827.01 C 1,827.08; largest gap open -0.182% (-3.33 USD)
+- gold in the WARN band: 2023-01-06 17:00:00 server: Tickmill O 1,848.53 H 1,861.13 L 1,846.80 C 1,858.76; FXTM O 1,843.85 H 1,861.15 L 1,843.85 C 1,858.83; largest gap open +0.254% (+4.68 USD)
+- gold in the WARN band: 2023-01-09 01:00:00 server: Tickmill O 1,867.57 H 1,868.50 L 1,864.43 C 1,868.29; FXTM O 1,866.38 H 1,868.47 L 1,866.36 C 1,868.27; largest gap low -0.103% (-1.93 USD)
+- gold in the WARN band: 2023-01-12 01:00:00 server: Tickmill O 1,875.52 H 1,877.53 L 1,874.46 C 1,877.32; FXTM O 1,876.94 H 1,877.50 L 1,876.68 C 1,877.26; largest gap low -0.118% (-2.22 USD)
+- gold in the WARN band: 2023-01-12 15:30:00 server: Tickmill O 1,886.88 H 1,899.22 L 1,871.95 C 1,891.92; FXTM O 1,887.15 H 1,899.08 L 1,875.14 C 1,891.89; largest gap low -0.170% (-3.19 USD)
+- gold in the WARN band: 2023-01-16 01:00:00 server: Tickmill O 1,920.15 H 1,922.62 L 1,918.48 C 1,919.54; FXTM O 1,922.15 H 1,922.24 L 1,918.79 C 1,919.75; largest gap open -0.104% (-2.00 USD)
+- gold in the WARN band: 2023-01-27 01:00:00 server: Tickmill O 1,928.31 H 1,930.02 L 1,926.83 C 1,929.70; FXTM O 1,929.25 H 1,930.02 L 1,929.07 C 1,929.64; largest gap low -0.116% (-2.24 USD)
+- gold in the WARN band: 2023-01-30 01:00:00 server: Tickmill O 1,929.09 H 1,929.27 L 1,925.49 C 1,927.31; FXTM O 1,926.82 H 1,928.55 L 1,926.39 C 1,927.20; largest gap open +0.118% (+2.27 USD)
+- gold in the WARN band: 2023-02-01 22:45:00 server: Tickmill O 1,952.28 H 1,953.52 L 1,948.72 C 1,953.49; FXTM O 1,952.28 H 1,952.88 L 1,948.73 C 1,950.11; largest gap close +0.173% (+3.38 USD)
+- gold in the WARN band: 2023-02-02 01:00:00 server: Tickmill O 1,950.26 H 1,956.10 L 1,950.26 C 1,955.79; FXTM O 1,952.95 H 1,956.04 L 1,952.09 C 1,955.70; largest gap open -0.138% (-2.69 USD)
+- gold in the WARN band: 2023-02-03 17:00:00 server: Tickmill O 1,878.93 H 1,879.07 L 1,869.14 C 1,876.18; FXTM O 1,882.59 H 1,882.59 L 1,869.11 C 1,876.21; largest gap open -0.194% (-3.66 USD)
+- gold in the WARN band: 2023-02-06 01:00:00 server: Tickmill O 1,863.88 H 1,867.18 L 1,859.84 C 1,867.12; FXTM O 1,864.22 H 1,867.18 L 1,863.79 C 1,867.11; largest gap low -0.212% (-3.95 USD)
+- gold in the WARN band: 2023-02-24 01:00:00 server: Tickmill O 1,819.94 H 1,822.85 L 1,819.94 C 1,822.44; FXTM O 1,822.73 H 1,822.73 L 1,822.05 C 1,822.41; largest gap open -0.153% (-2.79 USD)
+- gold in the WARN band: 2023-03-02 01:00:00 server: Tickmill O 1,834.85 H 1,838.45 L 1,834.85 C 1,837.77; FXTM O 1,837.53 H 1,838.46 L 1,837.41 C 1,837.78; largest gap open -0.146% (-2.68 USD)
+- gold in the WARN band: 2023-03-09 01:00:00 server: Tickmill O 1,812.09 H 1,815.34 L 1,812.09 C 1,815.34; FXTM O 1,814.32 H 1,815.25 L 1,814.24 C 1,815.25; largest gap open -0.123% (-2.23 USD)
+- gold in the WARN band: 2023-03-22 21:00:00 server: Tickmill O 1,946.20 H 1,966.28 L 1,946.15 C 1,953.32; FXTM O 1,950.28 H 1,966.39 L 1,949.13 C 1,953.23; largest gap open -0.209% (-4.08 USD)
+- gold in the WARN band: 2023-03-23 01:00:00 server: Tickmill O 1,971.27 H 1,971.27 L 1,965.01 C 1,965.82; FXTM O 1,967.68 H 1,967.78 L 1,965.07 C 1,965.78; largest gap open +0.182% (+3.59 USD)
+- gold in the WARN band: 2023-03-27 01:00:00 server: Tickmill O 1,978.72 H 1,980.12 L 1,969.28 C 1,972.18; FXTM O 1,976.55 H 1,976.60 L 1,969.26 C 1,972.16; largest gap high +0.178% (+3.52 USD)
+- gold in the WARN band: 2023-04-03 01:00:00 server: Tickmill O 1,972.32 H 1,972.42 L 1,960.72 C 1,963.15; FXTM O 1,966.20 H 1,967.30 L 1,960.64 C 1,963.03; largest gap open +0.311% (+6.12 USD)
+- gold in the WARN band: 2023-04-05 01:00:00 server: Tickmill O 2,018.52 H 2,021.61 L 2,018.52 C 2,020.41; FXTM O 2,021.04 H 2,021.20 L 2,019.66 C 2,020.40; largest gap open -0.125% (-2.52 USD)
+- gold in the WARN band: 2023-04-10 01:00:00 server: Tickmill O 1,989.02 H 2,001.60 L 1,989.02 C 2,001.45; FXTM O 1,997.38 H 2,002.49 L 1,997.38 C 2,001.71; largest gap open -0.419% (-8.36 USD)
+- gold in the WARN band: 2023-04-17 01:00:00 server: Tickmill O 1,999.24 H 2,004.97 L 1,997.30 C 2,002.75; FXTM O 2,000.93 H 2,004.96 L 2,000.93 C 2,002.70; largest gap low -0.181% (-3.63 USD)
+- gold in the WARN band: 2023-04-25 01:00:00 server: Tickmill O 1,988.81 H 1,993.07 L 1,987.35 C 1,992.33; FXTM O 1,991.29 H 1,993.05 L 1,991.29 C 1,992.27; largest gap low -0.198% (-3.94 USD)
+- gold in the WARN band: 2023-04-27 01:00:00 server: Tickmill O 1,989.46 H 1,990.30 L 1,986.09 C 1,990.25; FXTM O 1,989.61 H 1,990.25 L 1,989.36 C 1,990.12; largest gap low -0.164% (-3.27 USD)
+- gold in the WARN band: 2023-05-02 01:00:00 server: Tickmill O 1,979.26 H 1,982.37 L 1,979.26 C 1,982.18; FXTM O 1,981.59 H 1,982.08 L 1,981.39 C 1,982.05; largest gap open -0.118% (-2.33 USD)
+- gold in the WARN band: 2023-05-03 22:45:00 server: Tickmill O 2,025.86 H 2,036.03 L 2,025.86 C 2,035.09; FXTM O 2,025.88 H 2,033.38 L 2,025.87 C 2,033.37; largest gap high +0.130% (+2.65 USD)
+- gold in the WARN band: 2023-05-16 01:00:00 server: Tickmill O 2,014.02 H 2,016.51 L 2,014.02 C 2,016.15; FXTM O 2,016.35 H 2,016.60 L 2,016.17 C 2,016.23; largest gap open -0.116% (-2.33 USD)
+- gold in the WARN band: 2023-05-16 15:30:00 server: Tickmill O 2,008.59 H 2,014.46 L 2,001.18 C 2,014.25; FXTM O 2,005.85 H 2,014.45 L 2,001.14 C 2,014.26; largest gap open +0.137% (+2.74 USD)
+- gold in the WARN band: 2023-05-18 01:00:00 server: Tickmill O 1,980.51 H 1,983.09 L 1,980.07 C 1,983.00; FXTM O 1,982.07 H 1,983.07 L 1,982.07 C 1,982.98; largest gap low -0.101% (-2.00 USD)
+- gold in the WARN band: 2023-05-29 01:00:00 server: Tickmill O 1,940.67 H 1,946.23 L 1,940.67 C 1,944.72; FXTM O 1,943.01 H 1,946.25 L 1,943.01 C 1,944.73; largest gap open -0.120% (-2.34 USD)
+- gold in the WARN band: 2023-06-01 17:00:00 server: Tickmill O 1,975.35 H 1,977.43 L 1,969.86 C 1,972.31; FXTM O 1,973.33 H 1,977.58 L 1,969.86 C 1,972.24; largest gap open +0.102% (+2.02 USD)
+- gold in the WARN band: 2023-06-09 01:00:00 server: Tickmill O 1,963.46 H 1,966.36 L 1,963.46 C 1,966.32; FXTM O 1,965.97 H 1,966.38 L 1,965.91 C 1,966.34; largest gap open -0.128% (-2.51 USD)
+- gold in the WARN band: 2023-06-13 01:00:00 server: Tickmill O 1,957.21 H 1,957.38 L 1,953.71 C 1,957.32; FXTM O 1,957.09 H 1,957.27 L 1,956.78 C 1,957.26; largest gap low -0.157% (-3.07 USD)
+- gold in the WARN band: 2023-06-16 01:00:00 server: Tickmill O 1,953.02 H 1,958.00 L 1,953.02 C 1,957.69; FXTM O 1,957.41 H 1,957.98 L 1,957.40 C 1,957.67; largest gap open -0.224% (-4.39 USD)
+- gold in the WARN band: 2023-06-16 17:00:00 server: Tickmill O 1,962.94 H 1,966.02 L 1,957.63 C 1,959.01; FXTM O 1,960.83 H 1,966.05 L 1,957.59 C 1,959.05; largest gap open +0.108% (+2.11 USD)
+- gold in the WARN band: 2023-06-20 01:00:00 server: Tickmill O 1,949.77 H 1,952.90 L 1,947.90 C 1,952.86; FXTM O 1,951.32 H 1,952.90 L 1,951.24 C 1,952.88; largest gap low -0.171% (-3.34 USD)
+- gold in the WARN band: 2023-06-26 01:00:00 server: Tickmill O 1,925.33 H 1,925.33 L 1,922.91 C 1,923.86; FXTM O 1,923.02 H 1,923.95 L 1,922.90 C 1,923.87; largest gap open +0.120% (+2.31 USD)
+- gold in the WARN band: 2023-07-04 01:00:00 server: Tickmill O 1,918.99 H 1,921.47 L 1,918.99 C 1,921.43; FXTM O 1,921.09 H 1,921.42 L 1,921.03 C 1,921.34; largest gap open -0.109% (-2.10 USD)
+- gold in the WARN band: 2023-07-06 17:00:00 server: Tickmill O 1,908.14 H 1,910.81 L 1,904.98 C 1,906.63; FXTM O 1,910.80 H 1,910.83 L 1,904.76 C 1,906.64; largest gap open -0.139% (-2.66 USD)
+- gold in the WARN band: 2023-07-14 17:00:00 server: Tickmill O 1,957.94 H 1,957.99 L 1,950.99 C 1,952.81; FXTM O 1,959.94 H 1,959.94 L 1,950.89 C 1,952.79; largest gap open -0.102% (-2.00 USD)
+- gold in the WARN band: 2023-07-20 01:00:00 server: Tickmill O 1,976.17 H 1,978.70 L 1,975.43 C 1,977.47; FXTM O 1,978.22 H 1,978.76 L 1,977.29 C 1,977.48; largest gap open -0.104% (-2.05 USD)
+- gold in the WARN band: 2023-08-02 01:00:00 server: Tickmill O 1,950.67 H 1,951.76 L 1,945.84 C 1,950.02; FXTM O 1,950.33 H 1,950.96 L 1,948.46 C 1,949.97; largest gap low -0.134% (-2.62 USD)
+- gold in the WARN band: 2023-08-11 17:00:00 server: Tickmill O 1,918.13 H 1,920.98 L 1,915.47 C 1,917.65; FXTM O 1,915.56 H 1,920.14 L 1,915.17 C 1,917.66; largest gap open +0.134% (+2.57 USD)
+- gold in the WARN band: 2023-08-17 01:00:00 server: Tickmill O 1,892.00 H 1,894.90 L 1,891.89 C 1,894.79; FXTM O 1,893.95 H 1,894.86 L 1,893.95 C 1,894.77; largest gap low -0.109% (-2.06 USD)
+- gold in the WARN band: 2023-08-24 01:00:00 server: Tickmill O 1,914.76 H 1,917.58 L 1,914.76 C 1,917.14; FXTM O 1,916.73 H 1,917.51 L 1,916.49 C 1,917.12; largest gap open -0.103% (-1.97 USD)
+- gold in the WARN band: 2023-10-02 01:00:00 server: Tickmill O 1,847.45 H 1,849.60 L 1,843.59 C 1,848.17; FXTM O 1,847.36 H 1,848.68 L 1,846.94 C 1,848.15; largest gap low -0.181% (-3.35 USD)
+- gold in the WARN band: 2023-10-09 01:00:00 server: Tickmill O 1,845.14 H 1,855.24 L 1,845.14 C 1,851.31; FXTM O 1,853.34 H 1,854.54 L 1,849.55 C 1,851.41; largest gap open -0.442% (-8.20 USD)
+- gold in the WARN band: 2023-10-13 01:00:00 server: Tickmill O 1,865.25 H 1,869.82 L 1,865.25 C 1,869.65; FXTM O 1,869.17 H 1,869.75 L 1,869.13 C 1,869.56; largest gap open -0.210% (-3.92 USD)
+- gold in the WARN band: 2023-10-20 01:00:00 server: Tickmill O 1,974.96 H 1,974.96 L 1,972.88 C 1,973.11; FXTM O 1,972.96 H 1,973.25 L 1,972.77 C 1,973.06; largest gap open +0.101% (+2.00 USD)
+- gold in the WARN band: 2023-10-24 01:00:00 server: Tickmill O 1,971.07 H 1,973.76 L 1,971.07 C 1,973.68; FXTM O 1,973.32 H 1,973.76 L 1,973.17 C 1,973.59; largest gap open -0.114% (-2.25 USD)
+- gold in the WARN band: 2023-11-13 01:00:00 server: Tickmill O 1,938.05 H 1,940.95 L 1,937.83 C 1,940.12; FXTM O 1,940.93 H 1,941.25 L 1,939.92 C 1,940.40; largest gap open -0.148% (-2.88 USD)
+- gold in the WARN band: 2023-11-13 01:30:00 server: Tickmill O 1,940.38 H 1,940.40 L 1,925.56 C 1,939.66; FXTM O 1,940.38 H 1,940.42 L 1,933.99 C 1,939.57; largest gap low -0.436% (-8.43 USD)
+- gold in the WARN band: 2023-11-14 15:30:00 server: Tickmill O 1,945.71 H 1,959.18 L 1,941.50 C 1,956.52; FXTM O 1,945.76 H 1,959.41 L 1,945.66 C 1,956.41; largest gap low -0.214% (-4.16 USD)
+- gold in the WARN band: 2023-11-24 01:00:00 server: Tickmill O 1,991.13 H 1,994.01 L 1,991.13 C 1,993.87; FXTM O 1,993.22 H 1,994.12 L 1,992.90 C 1,993.86; largest gap open -0.105% (-2.09 USD)
+- gold in the WARN band: 2023-11-27 01:00:00 server: Tickmill O 2,000.31 H 2,009.90 L 2,000.26 C 2,002.06; FXTM O 2,001.25 H 2,002.38 L 2,000.51 C 2,002.11; largest gap high +0.376% (+7.52 USD)
+- gold in the WARN band: 2023-12-04 01:00:00 server: Tickmill O 2,069.88 H 2,077.68 L 2,069.88 C 2,075.24; FXTM O 2,074.51 H 2,075.36 L 2,071.68 C 2,075.30; largest gap open -0.223% (-4.63 USD)
+- gold in the WARN band: 2023-12-04 01:15:00 server: Tickmill O 2,075.24 H 2,136.61 L 2,074.79 C 2,129.09; FXTM O 2,075.31 H 2,142.92 L 2,074.65 C 2,129.79; largest gap high -0.294% (-6.31 USD)
+- gold in the WARN band: 2023-12-11 01:00:00 server: Tickmill O 2,003.42 H 2,007.55 L 2,003.42 C 2,006.47; FXTM O 2,005.57 H 2,007.66 L 2,005.32 C 2,006.48; largest gap open -0.107% (-2.15 USD)
+- gold in the WARN band: 2023-12-13 22:45:00 server: Tickmill O 2,020.59 H 2,024.37 L 2,017.90 C 2,023.97; FXTM O 2,020.37 H 2,021.09 L 2,017.75 C 2,020.76; largest gap high +0.162% (+3.28 USD)
+- gold in the WARN band: 2023-12-14 01:00:00 server: Tickmill O 2,026.76 H 2,027.47 L 2,022.26 C 2,025.64; FXTM O 2,025.23 H 2,027.20 L 2,024.58 C 2,025.60; largest gap low -0.115% (-2.32 USD)
+- gold in the WARN band: 2023-12-26 01:00:00 server: Tickmill O 2,053.23 H 2,057.74 L 2,052.32 C 2,054.08; FXTM O 2,057.81 H 2,058.09 L 2,053.71 C 2,054.19; largest gap open -0.223% (-4.58 USD)
+- gold in the WARN band: 2023-12-28 01:00:00 server: Tickmill O 2,075.30 H 2,079.19 L 2,075.30 C 2,078.89; FXTM O 2,078.01 H 2,079.32 L 2,077.75 C 2,079.01; largest gap open -0.130% (-2.71 USD)
+- gold in the WARN band: 2024-01-02 01:00:00 server: Tickmill O 2,062.89 H 2,066.37 L 2,062.42 C 2,065.86; FXTM O 2,065.38 H 2,066.54 L 2,063.82 C 2,065.70; largest gap open -0.121% (-2.49 USD)
+- gold in the WARN band: 2024-01-05 15:30:00 server: Tickmill O 2,037.16 H 2,037.16 L 2,024.49 C 2,034.00; FXTM O 2,039.39 H 2,039.39 L 2,024.34 C 2,033.78; largest gap open -0.109% (-2.23 USD)
+- gold in the WARN band: 2024-01-05 17:00:00 server: Tickmill O 2,049.42 H 2,063.38 L 2,049.42 C 2,060.11; FXTM O 2,046.96 H 2,063.45 L 2,046.96 C 2,060.05; largest gap open +0.120% (+2.46 USD)
+- gold in the WARN band: 2024-01-11 01:00:00 server: Tickmill O 2,022.39 H 2,025.94 L 2,022.25 C 2,025.84; FXTM O 2,025.02 H 2,026.03 L 2,024.61 C 2,025.83; largest gap open -0.130% (-2.63 USD)
+- gold in the WARN band: 2024-01-11 15:30:00 server: Tickmill O 2,037.37 H 2,037.37 L 2,025.18 C 2,030.77; FXTM O 2,037.52 H 2,045.75 L 2,025.13 C 2,030.83; largest gap high -0.410% (-8.38 USD)
+- gold in the WARN band: 2024-01-18 01:00:00 server: Tickmill O 2,004.63 H 2,008.71 L 2,004.63 C 2,007.56; FXTM O 2,006.87 H 2,008.69 L 2,006.73 C 2,007.54; largest gap open -0.112% (-2.24 USD)
+- gold in the WARN band: 2024-01-25 01:00:00 server: Tickmill O 2,012.68 H 2,017.22 L 2,012.68 C 2,016.56; FXTM O 2,015.69 H 2,017.20 L 2,015.58 C 2,016.49; largest gap open -0.149% (-3.01 USD)
+- gold in the WARN band: 2024-01-29 01:00:00 server: Tickmill O 2,021.46 H 2,027.19 L 2,021.46 C 2,024.34; FXTM O 2,023.77 H 2,026.67 L 2,023.23 C 2,024.30; largest gap open -0.114% (-2.31 USD)
+- gold in the WARN band: 2024-02-05 01:00:00 server: Tickmill O 2,039.25 H 2,042.19 L 2,038.97 C 2,039.61; FXTM O 2,041.58 H 2,042.29 L 2,039.21 C 2,039.68; largest gap open -0.114% (-2.33 USD)
+- gold in the WARN band: 2024-02-12 01:00:00 server: Tickmill O 2,023.30 H 2,026.83 L 2,022.51 C 2,025.06; FXTM O 2,026.68 H 2,026.80 L 2,025.00 C 2,025.10; largest gap open -0.167% (-3.38 USD)
+- gold in the WARN band: 2024-02-19 01:00:00 server: Tickmill O 2,014.00 H 2,015.72 L 2,008.92 C 2,011.32; FXTM O 2,012.10 H 2,015.97 L 2,011.41 C 2,014.27; largest gap close -0.146% (-2.95 USD)
+- gold in the WARN band: 2024-02-19 01:15:00 server: Tickmill O 2,011.31 H 2,013.75 L 2,009.33 C 2,012.50; FXTM O 2,014.26 H 2,015.28 L 2,011.38 C 2,012.73; largest gap open -0.146% (-2.95 USD)
+- gold in the WARN band: 2024-02-26 01:00:00 server: Tickmill O 2,033.04 H 2,034.30 L 2,029.65 C 2,033.62; FXTM O 2,033.11 H 2,034.34 L 2,033.01 C 2,033.67; largest gap low -0.165% (-3.36 USD)
+- gold in the WARN band: 2024-03-04 01:00:00 server: Tickmill O 2,082.02 H 2,085.61 L 2,080.46 C 2,084.99; FXTM O 2,082.68 H 2,085.66 L 2,082.62 C 2,085.07; largest gap low -0.104% (-2.16 USD)
+- gold in the WARN band: 2024-04-01 01:00:00 server: Tickmill O 2,239.36 H 2,244.78 L 2,234.88 C 2,240.41; FXTM O 2,239.28 H 2,243.13 L 2,238.23 C 2,240.31; largest gap low -0.150% (-3.35 USD)
+- gold in the WARN band: 2024-04-01 22:45:00 server: Tickmill O 2,240.98 H 2,244.74 L 2,240.72 C 2,244.74; FXTM O 2,241.06 H 2,242.00 L 2,240.68 C 2,241.97; largest gap close +0.124% (+2.77 USD)
+- gold in the WARN band: 2024-04-08 01:00:00 server: Tickmill O 2,322.24 H 2,328.34 L 2,317.06 C 2,317.23; FXTM O 2,327.62 H 2,328.47 L 2,317.03 C 2,317.47; largest gap open -0.231% (-5.38 USD)
+- gold in the WARN band: 2024-04-11 01:00:00 server: Tickmill O 2,332.47 H 2,335.24 L 2,331.85 C 2,334.90; FXTM O 2,334.39 H 2,335.10 L 2,334.19 C 2,334.82; largest gap low -0.100% (-2.34 USD)
+- gold in the WARN band: 2024-04-11 22:45:00 server: Tickmill O 2,370.02 H 2,374.63 L 2,368.61 C 2,372.83; FXTM O 2,370.10 H 2,370.77 L 2,368.55 C 2,370.72; largest gap high +0.163% (+3.86 USD)
+- gold in the WARN band: 2024-04-12 01:00:00 server: Tickmill O 2,371.54 H 2,377.29 L 2,370.79 C 2,376.77; FXTM O 2,373.83 H 2,377.25 L 2,373.71 C 2,376.66; largest gap low -0.123% (-2.92 USD)
+- gold in the WARN band: 2024-04-15 01:00:00 server: Tickmill O 2,352.98 H 2,372.62 L 2,352.44 C 2,366.73; FXTM O 2,359.39 H 2,372.65 L 2,359.32 C 2,366.69; largest gap low -0.292% (-6.88 USD)
+- gold in the WARN band: 2024-04-17 01:00:00 server: Tickmill O 2,378.45 H 2,385.56 L 2,378.45 C 2,384.65; FXTM O 2,383.38 H 2,385.57 L 2,382.98 C 2,384.58; largest gap open -0.207% (-4.93 USD)
+- gold in the WARN band: 2024-04-18 01:00:00 server: Tickmill O 2,360.56 H 2,366.25 L 2,360.22 C 2,365.54; FXTM O 2,365.15 H 2,366.22 L 2,363.88 C 2,365.68; largest gap open -0.194% (-4.59 USD)
+- gold in the WARN band: 2024-04-22 01:00:00 server: Tickmill O 2,387.90 H 2,388.42 L 2,381.23 C 2,382.68; FXTM O 2,384.34 H 2,388.52 L 2,381.85 C 2,382.85; largest gap open +0.149% (+3.56 USD)
+- gold in the WARN band: 2024-04-23 01:00:00 server: Tickmill O 2,327.01 H 2,331.13 L 2,326.84 C 2,330.68; FXTM O 2,330.22 H 2,331.13 L 2,329.36 C 2,330.67; largest gap open -0.138% (-3.21 USD)
+- gold in the WARN band: 2024-04-25 01:00:00 server: Tickmill O 2,314.58 H 2,318.51 L 2,313.87 C 2,317.53; FXTM O 2,317.41 H 2,318.57 L 2,316.73 C 2,317.64; largest gap low -0.123% (-2.86 USD)
+- gold in the WARN band: 2024-04-30 22:45:00 server: Tickmill O 2,293.85 H 2,294.84 L 2,289.33 C 2,290.79; FXTM O 2,293.79 H 2,294.93 L 2,292.08 C 2,292.62; largest gap low -0.120% (-2.75 USD)
+- gold in the WARN band: 2024-05-01 01:00:00 server: Tickmill O 2,286.58 H 2,289.38 L 2,284.63 C 2,288.72; FXTM O 2,287.98 H 2,289.31 L 2,287.42 C 2,288.74; largest gap low -0.122% (-2.79 USD)
+- gold in the WARN band: 2024-05-01 22:45:00 server: Tickmill O 2,314.90 H 2,317.92 L 2,309.77 C 2,309.80; FXTM O 2,315.03 H 2,317.97 L 2,313.85 C 2,313.98; largest gap close -0.181% (-4.18 USD)
+- gold in the WARN band: 2024-05-02 01:00:00 server: Tickmill O 2,317.05 H 2,321.70 L 2,317.05 C 2,319.79; FXTM O 2,320.22 H 2,321.76 L 2,319.48 C 2,319.91; largest gap open -0.137% (-3.17 USD)
+- gold in the WARN band: 2024-05-06 01:00:00 server: Tickmill O 2,302.93 H 2,305.78 L 2,300.54 C 2,302.79; FXTM O 2,302.01 H 2,303.16 L 2,301.77 C 2,302.60; largest gap high +0.114% (+2.62 USD)
+- gold in the WARN band: 2024-05-07 01:00:00 server: Tickmill O 2,323.38 H 2,326.09 L 2,321.97 C 2,325.83; FXTM O 2,325.17 H 2,326.50 L 2,324.80 C 2,325.84; largest gap low -0.122% (-2.83 USD)
+- gold in the WARN band: 2024-05-08 01:00:00 server: Tickmill O 2,312.89 H 2,316.30 L 2,312.24 C 2,316.16; FXTM O 2,314.97 H 2,316.30 L 2,314.79 C 2,316.23; largest gap low -0.110% (-2.55 USD)
+- gold in the WARN band: 2024-05-09 01:00:00 server: Tickmill O 2,307.85 H 2,310.38 L 2,307.01 C 2,309.69; FXTM O 2,310.14 H 2,310.69 L 2,309.46 C 2,309.60; largest gap low -0.106% (-2.45 USD)
+- gold in the WARN band: 2024-05-09 15:15:00 server: Tickmill O 2,315.31 H 2,319.52 L 2,313.64 C 2,315.81; FXTM O 2,315.32 H 2,319.51 L 2,314.57 C 2,318.15; largest gap close -0.101% (-2.34 USD)
+- gold in the WARN band: 2024-05-09 15:30:00 server: Tickmill O 2,313.79 H 2,328.77 L 2,313.79 C 2,327.52; FXTM O 2,319.26 H 2,328.82 L 2,319.26 C 2,327.46; largest gap open -0.236% (-5.47 USD)
+- gold in the WARN band: 2024-05-14 01:00:00 server: Tickmill O 2,335.48 H 2,338.23 L 2,334.13 C 2,337.11; FXTM O 2,337.25 H 2,338.27 L 2,336.84 C 2,336.99; largest gap low -0.116% (-2.71 USD)
+- gold in the WARN band: 2024-05-16 01:00:00 server: Tickmill O 2,384.46 H 2,389.49 L 2,383.57 C 2,388.16; FXTM O 2,387.70 H 2,389.51 L 2,387.31 C 2,388.15; largest gap low -0.157% (-3.74 USD)
+- gold in the WARN band: 2024-05-20 01:00:00 server: Tickmill O 2,417.01 H 2,425.10 L 2,416.00 C 2,418.54; FXTM O 2,425.19 H 2,425.32 L 2,418.13 C 2,418.52; largest gap open -0.337% (-8.18 USD)
+- gold in the WARN band: 2024-05-23 01:00:00 server: Tickmill O 2,377.47 H 2,380.13 L 2,376.79 C 2,379.12; FXTM O 2,380.43 H 2,380.43 L 2,379.01 C 2,379.21; largest gap open -0.124% (-2.96 USD)
+- gold in the WARN band: 2024-05-23 16:45:00 server: Tickmill O 2,365.67 H 2,365.67 L 2,350.69 C 2,358.45; FXTM O 2,363.02 H 2,363.02 L 2,350.61 C 2,358.70; largest gap open +0.112% (+2.65 USD)
+- gold in the WARN band: 2024-05-27 01:00:00 server: Tickmill O 2,333.42 H 2,337.28 L 2,333.42 C 2,336.83; FXTM O 2,335.85 H 2,337.28 L 2,335.54 C 2,336.80; largest gap open -0.104% (-2.43 USD)
+- gold in the WARN band: 2024-06-05 17:00:00 server: Tickmill O 2,344.86 H 2,344.86 L 2,335.79 C 2,336.29; FXTM O 2,339.23 H 2,344.32 L 2,335.83 C 2,336.23; largest gap open +0.241% (+5.63 USD)
+- gold in the WARN band: 2024-06-07 22:45:00 server: Tickmill O 2,293.76 H 2,294.09 L 2,287.61 C 2,288.19; FXTM O 2,293.88 H 2,294.19 L 2,289.74 C 2,290.90; largest gap close -0.118% (-2.71 USD)
+- gold in the WARN band: 2024-06-10 01:00:00 server: Tickmill O 2,293.56 H 2,295.45 L 2,289.08 C 2,295.09; FXTM O 2,290.49 H 2,295.42 L 2,289.87 C 2,295.06; largest gap open +0.134% (+3.07 USD)
+- gold in the WARN band: 2024-06-14 01:00:00 server: Tickmill O 2,303.67 H 2,304.05 L 2,300.27 C 2,303.74; FXTM O 2,303.65 H 2,304.05 L 2,303.15 C 2,303.79; largest gap low -0.125% (-2.88 USD)
+- gold in the WARN band: 2024-06-20 01:00:00 server: Tickmill O 2,326.77 H 2,330.05 L 2,324.91 C 2,329.53; FXTM O 2,329.38 H 2,330.26 L 2,328.67 C 2,329.63; largest gap low -0.161% (-3.76 USD)
+- gold in the WARN band: 2024-06-24 01:00:00 server: Tickmill O 2,319.91 H 2,322.63 L 2,317.59 C 2,320.80; FXTM O 2,320.99 H 2,321.70 L 2,320.28 C 2,320.92; largest gap low -0.116% (-2.69 USD)
+- gold in the WARN band: 2024-07-01 01:00:00 server: Tickmill O 2,326.24 H 2,326.76 L 2,322.69 C 2,324.45; FXTM O 2,322.98 H 2,325.82 L 2,322.71 C 2,324.45; largest gap open +0.140% (+3.26 USD)
+- gold in the WARN band: 2024-07-08 01:00:00 server: Tickmill O 2,385.74 H 2,390.17 L 2,385.74 C 2,389.24; FXTM O 2,389.42 H 2,390.19 L 2,388.77 C 2,389.21; largest gap open -0.154% (-3.68 USD)
+- gold in the WARN band: 2024-07-11 01:00:00 server: Tickmill O 2,368.96 H 2,372.28 L 2,368.96 C 2,371.39; FXTM O 2,371.65 H 2,372.02 L 2,371.07 C 2,371.38; largest gap open -0.113% (-2.69 USD)
+- gold in the WARN band: 2024-07-12 01:00:00 server: Tickmill O 2,415.54 H 2,415.91 L 2,412.07 C 2,412.84; FXTM O 2,413.08 H 2,413.14 L 2,411.97 C 2,412.76; largest gap high +0.115% (+2.77 USD)
+- gold in the WARN band: 2024-07-15 01:00:00 server: Tickmill O 2,413.82 H 2,414.85 L 2,409.23 C 2,411.46; FXTM O 2,411.83 H 2,412.16 L 2,409.23 C 2,411.51; largest gap high +0.112% (+2.69 USD)
+- gold in the WARN band: 2024-07-16 15:30:00 server: Tickmill O 2,443.78 H 2,443.78 L 2,431.92 C 2,434.42; FXTM O 2,435.89 H 2,442.10 L 2,431.86 C 2,434.47; largest gap open +0.324% (+7.89 USD)
+- gold in the WARN band: 2024-07-22 01:00:00 server: Tickmill O 2,400.52 H 2,405.27 L 2,400.52 C 2,405.16; FXTM O 2,403.79 H 2,405.31 L 2,402.35 C 2,405.25; largest gap open -0.136% (-3.27 USD)
+- gold in the WARN band: 2024-07-24 22:45:00 server: Tickmill O 2,405.01 H 2,405.19 L 2,398.40 C 2,398.47; FXTM O 2,404.90 H 2,405.25 L 2,401.30 C 2,401.72; largest gap close -0.135% (-3.25 USD)
+- gold in the WARN band: 2024-08-05 22:45:00 server: Tickmill O 2,410.90 H 2,413.10 L 2,407.70 C 2,407.74; FXTM O 2,410.90 H 2,413.08 L 2,409.85 C 2,410.41; largest gap close -0.111% (-2.67 USD)
+- gold in the WARN band: 2024-08-06 01:00:00 server: Tickmill O 2,408.29 H 2,412.31 L 2,408.22 C 2,411.48; FXTM O 2,410.94 H 2,412.19 L 2,410.14 C 2,411.58; largest gap open -0.110% (-2.65 USD)
+- gold in the WARN band: 2024-08-15 01:00:00 server: Tickmill O 2,445.16 H 2,448.67 L 2,445.16 C 2,447.91; FXTM O 2,448.12 H 2,448.59 L 2,447.72 C 2,447.91; largest gap open -0.121% (-2.96 USD)
+- gold in the WARN band: 2024-08-19 01:00:00 server: Tickmill O 2,510.37 H 2,510.37 L 2,502.63 C 2,505.49; FXTM O 2,506.32 H 2,506.32 L 2,502.72 C 2,505.39; largest gap open +0.162% (+4.05 USD)
+- gold in the WARN band: 2024-08-21 01:00:00 server: Tickmill O 2,510.41 H 2,514.58 L 2,510.41 C 2,514.18; FXTM O 2,513.81 H 2,514.58 L 2,513.28 C 2,514.12; largest gap open -0.135% (-3.40 USD)
+- gold in the WARN band: 2024-08-22 15:30:00 server: Tickmill O 2,497.94 H 2,504.20 L 2,495.24 C 2,502.93; FXTM O 2,500.70 H 2,504.14 L 2,495.33 C 2,502.97; largest gap open -0.110% (-2.76 USD)
+- gold in the WARN band: 2024-08-26 01:00:00 server: Tickmill O 2,508.61 H 2,514.58 L 2,508.61 C 2,514.19; FXTM O 2,512.04 H 2,514.54 L 2,511.57 C 2,514.14; largest gap open -0.137% (-3.43 USD)
+- gold in the WARN band: 2024-08-28 01:00:00 server: Tickmill O 2,520.67 H 2,525.43 L 2,520.67 C 2,525.43; FXTM O 2,525.17 H 2,525.48 L 2,524.95 C 2,525.34; largest gap open -0.178% (-4.50 USD)
+- gold in the WARN band: 2024-09-30 01:00:00 server: Tickmill O 2,657.37 H 2,663.43 L 2,657.03 C 2,660.75; FXTM O 2,661.67 H 2,663.01 L 2,659.82 C 2,660.79; largest gap open -0.162% (-4.30 USD)
+- gold in the WARN band: 2024-10-14 01:00:00 server: Tickmill O 2,655.57 H 2,656.70 L 2,645.14 C 2,648.10; FXTM O 2,649.68 H 2,652.47 L 2,647.81 C 2,648.17; largest gap open +0.222% (+5.89 USD)
+- gold in the WARN band: 2024-10-15 01:00:00 server: Tickmill O 2,646.36 H 2,649.48 L 2,646.36 C 2,648.99; FXTM O 2,649.07 H 2,649.61 L 2,647.97 C 2,648.81; largest gap open -0.102% (-2.71 USD)
+- gold in the WARN band: 2024-11-01 15:30:00 server: Tickmill O 2,752.43 H 2,759.89 L 2,749.66 C 2,755.94; FXTM O 2,758.49 H 2,759.87 L 2,748.88 C 2,755.93; largest gap open -0.220% (-6.06 USD)
+- gold in the WARN band: 2024-11-05 17:00:00 server: Tickmill O 2,746.76 H 2,746.76 L 2,736.71 C 2,737.91; FXTM O 2,743.28 H 2,745.40 L 2,736.66 C 2,737.86; largest gap open +0.127% (+3.48 USD)
+- gold in the WARN band: 2024-11-07 01:00:00 server: Tickmill O 2,658.78 H 2,664.25 L 2,658.64 C 2,663.60; FXTM O 2,661.87 H 2,664.33 L 2,661.54 C 2,663.63; largest gap open -0.116% (-3.09 USD)
+- gold in the WARN band: 2024-11-11 01:00:00 server: Tickmill O 2,679.81 H 2,684.55 L 2,675.07 C 2,682.96; FXTM O 2,683.28 H 2,683.30 L 2,681.44 C 2,683.01; largest gap low -0.238% (-6.37 USD)
+- gold in the WARN band: 2024-11-13 15:30:00 server: Tickmill O 2,608.54 H 2,618.87 L 2,608.54 C 2,609.53; FXTM O 2,611.41 H 2,618.81 L 2,609.31 C 2,609.43; largest gap open -0.110% (-2.87 USD)
+- gold in the WARN band: 2024-11-18 01:00:00 server: Tickmill O 2,561.28 H 2,573.54 L 2,560.51 C 2,573.19; FXTM O 2,567.94 H 2,573.61 L 2,567.88 C 2,573.39; largest gap low -0.287% (-7.37 USD)
+- gold in the WARN band: 2024-11-20 01:00:00 server: Tickmill O 2,629.30 H 2,633.81 L 2,629.30 C 2,633.62; FXTM O 2,632.50 H 2,633.49 L 2,631.79 C 2,633.12; largest gap open -0.122% (-3.20 USD)
+- gold in the WARN band: 2024-11-21 01:00:00 server: Tickmill O 2,652.02 H 2,652.02 L 2,648.86 C 2,648.86; FXTM O 2,649.29 H 2,649.87 L 2,648.93 C 2,648.93; largest gap open +0.103% (+2.73 USD)
+- gold in the WARN band: 2024-11-22 16:45:00 server: Tickmill O 2,692.72 H 2,696.32 L 2,688.20 C 2,694.62; FXTM O 2,689.74 H 2,696.28 L 2,689.49 C 2,694.10; largest gap open +0.111% (+2.98 USD)
+- gold in the WARN band: 2024-11-26 01:00:00 server: Tickmill O 2,624.16 H 2,627.96 L 2,624.16 C 2,627.96; FXTM O 2,626.95 H 2,627.91 L 2,626.29 C 2,627.91; largest gap open -0.106% (-2.79 USD)
+- gold in the WARN band: 2024-12-02 01:00:00 server: Tickmill O 2,652.98 H 2,653.32 L 2,647.79 C 2,648.50; FXTM O 2,649.01 H 2,649.47 L 2,647.74 C 2,648.36; largest gap open +0.150% (+3.97 USD)
+- gold in the WARN band: 2024-12-03 01:00:00 server: Tickmill O 2,636.10 H 2,640.12 L 2,636.09 C 2,639.92; FXTM O 2,638.87 H 2,640.11 L 2,638.61 C 2,639.80; largest gap open -0.105% (-2.77 USD)
+- gold in the WARN band: 2024-12-05 01:00:00 server: Tickmill O 2,651.07 H 2,651.07 L 2,648.50 C 2,649.23; FXTM O 2,648.20 H 2,649.56 L 2,648.20 C 2,649.28; largest gap open +0.108% (+2.87 USD)
+- gold in the WARN band: 2024-12-06 15:30:00 server: Tickmill O 2,634.79 H 2,643.55 L 2,631.23 C 2,635.89; FXTM O 2,642.63 H 2,643.34 L 2,631.01 C 2,635.76; largest gap open -0.297% (-7.84 USD)
+- gold in the WARN band: 2024-12-09 01:00:00 server: Tickmill O 2,645.95 H 2,648.07 L 2,640.79 C 2,642.70; FXTM O 2,643.14 H 2,648.18 L 2,642.24 C 2,642.54; largest gap open +0.106% (+2.81 USD)
+- gold in the WARN band: 2024-12-11 05:30:00 server: Tickmill O 2,700.43 H 2,700.50 L 2,690.20 C 2,692.14; FXTM O 2,699.92 H 2,700.07 L 2,695.02 C 2,697.10; largest gap close -0.184% (-4.96 USD)
+- gold in the WARN band: 2024-12-12 03:30:00 server: Tickmill O 2,713.52 H 2,713.52 L 2,699.31 C 2,710.69; FXTM O 2,713.23 H 2,713.23 L 2,708.23 C 2,710.66; largest gap low -0.329% (-8.92 USD)
+- gold in the WARN band: 2024-12-18 21:00:00 server: Tickmill O 2,635.61 H 2,635.92 L 2,615.31 C 2,616.65; FXTM O 2,632.02 H 2,633.86 L 2,615.49 C 2,616.62; largest gap open +0.136% (+3.59 USD)
+- gold in the WARN band: 2024-12-19 01:00:00 server: Tickmill O 2,582.24 H 2,590.22 L 2,582.22 C 2,589.71; FXTM O 2,587.24 H 2,590.14 L 2,586.95 C 2,589.69; largest gap open -0.193% (-5.00 USD)
+- gold in the WARN band: 2024-12-23 01:00:00 server: Tickmill O 2,618.91 H 2,624.17 L 2,618.91 C 2,622.33; FXTM O 2,622.35 H 2,623.31 L 2,621.43 C 2,622.31; largest gap open -0.131% (-3.44 USD)
+- gold in the WARN band: 2024-12-24 01:00:00 server: Tickmill O 2,612.00 H 2,615.31 L 2,610.93 C 2,614.44; FXTM O 2,614.80 H 2,614.80 L 2,613.64 C 2,614.42; largest gap open -0.107% (-2.80 USD)
+- gold in the WARN band: 2024-12-26 01:00:00 server: Tickmill O 2,618.38 H 2,619.31 L 2,613.29 C 2,617.86; FXTM O 2,614.94 H 2,618.08 L 2,613.99 C 2,617.72; largest gap open +0.132% (+3.44 USD)
+- gold in the WARN band: 2024-12-27 01:00:00 server: Tickmill O 2,632.92 H 2,633.09 L 2,621.96 C 2,632.76; FXTM O 2,631.68 H 2,632.88 L 2,631.52 C 2,632.74; largest gap low -0.363% (-9.56 USD)
+- gold in the WARN band: 2024-12-30 01:00:00 server: Tickmill O 2,618.96 H 2,623.31 L 2,617.97 C 2,622.95; FXTM O 2,621.54 H 2,623.14 L 2,621.42 C 2,622.97; largest gap low -0.132% (-3.45 USD)
+- gold in the WARN band: 2025-01-06 01:00:00 server: Tickmill O 2,635.39 H 2,641.06 L 2,635.39 C 2,640.99; FXTM O 2,639.71 H 2,641.04 L 2,639.71 C 2,640.96; largest gap open -0.164% (-4.32 USD)
+- gold in the WARN band: 2025-01-07 17:00:00 server: Tickmill O 2,657.47 H 2,657.47 L 2,641.76 C 2,648.52; FXTM O 2,653.67 H 2,654.54 L 2,642.22 C 2,648.48; largest gap open +0.143% (+3.80 USD)
+- gold in the WARN band: 2025-01-09 01:00:00 server: Tickmill O 2,660.83 H 2,662.91 L 2,656.73 C 2,662.29; FXTM O 2,662.62 H 2,662.92 L 2,661.88 C 2,662.29; largest gap low -0.193% (-5.15 USD)
+- gold in the WARN band: 2025-01-13 01:00:00 server: Tickmill O 2,689.25 H 2,691.20 L 2,685.72 C 2,690.38; FXTM O 2,689.61 H 2,691.17 L 2,688.50 C 2,690.54; largest gap low -0.103% (-2.78 USD)
+- gold in the WARN band: 2025-01-14 01:00:00 server: Tickmill O 2,661.24 H 2,665.51 L 2,661.24 C 2,665.28; FXTM O 2,664.19 H 2,665.58 L 2,663.67 C 2,665.30; largest gap open -0.111% (-2.95 USD)
+- gold in the WARN band: 2025-01-14 15:30:00 server: Tickmill O 2,666.48 H 2,674.41 L 2,660.70 C 2,663.61; FXTM O 2,671.90 H 2,674.35 L 2,660.66 C 2,663.63; largest gap open -0.203% (-5.42 USD)
+- gold in the WARN band: 2025-01-16 01:00:00 server: Tickmill O 2,694.30 H 2,697.84 L 2,693.36 C 2,695.62; FXTM O 2,697.27 H 2,697.31 L 2,694.16 C 2,695.54; largest gap open -0.110% (-2.97 USD)
+- gold in the WARN band: 2025-01-16 15:30:00 server: Tickmill O 2,708.88 H 2,715.03 L 2,708.44 C 2,714.19; FXTM O 2,712.06 H 2,715.06 L 2,709.78 C 2,714.22; largest gap open -0.117% (-3.18 USD)
+- gold in the WARN band: 2025-01-24 16:45:00 server: Tickmill O 2,777.94 H 2,782.08 L 2,776.37 C 2,778.07; FXTM O 2,780.75 H 2,782.12 L 2,776.32 C 2,777.35; largest gap open -0.101% (-2.81 USD)
+- gold in the WARN band: 2025-01-27 01:00:00 server: Tickmill O 2,769.92 H 2,770.57 L 2,764.56 C 2,767.67; FXTM O 2,765.81 H 2,769.81 L 2,764.70 C 2,767.86; largest gap open +0.149% (+4.11 USD)
+- gold in the WARN band: 2025-02-03 01:00:00 server: Tickmill O 2,804.80 H 2,804.80 L 2,790.98 C 2,801.53; FXTM O 2,802.50 H 2,804.19 L 2,797.24 C 2,802.51; largest gap low -0.224% (-6.26 USD)
+- gold in the WARN band: 2025-02-05 17:00:00 server: Tickmill O 2,870.53 H 2,876.24 L 2,870.53 C 2,874.05; FXTM O 2,874.07 H 2,876.24 L 2,871.49 C 2,873.96; largest gap open -0.123% (-3.54 USD)
+- gold in the WARN band: 2025-02-07 01:00:00 server: Tickmill O 2,852.56 H 2,856.57 L 2,852.56 C 2,856.28; FXTM O 2,856.02 H 2,856.67 L 2,855.90 C 2,856.37; largest gap open -0.121% (-3.46 USD)
+- gold in the WARN band: 2025-02-10 01:00:00 server: Tickmill O 2,858.09 H 2,863.60 L 2,854.51 C 2,863.12; FXTM O 2,860.87 H 2,863.58 L 2,859.86 C 2,863.11; largest gap low -0.187% (-5.35 USD)
+- gold in the WARN band: 2025-02-11 01:00:00 server: Tickmill O 2,907.44 H 2,913.26 L 2,906.94 C 2,911.12; FXTM O 2,911.80 H 2,912.12 L 2,910.12 C 2,911.34; largest gap open -0.150% (-4.36 USD)
+- gold in the WARN band: 2025-02-12 15:30:00 server: Tickmill O 2,877.51 H 2,878.02 L 2,864.00 C 2,871.29; FXTM O 2,868.99 H 2,873.77 L 2,863.54 C 2,871.36; largest gap open +0.297% (+8.52 USD)
+- gold in the WARN band: 2025-02-13 01:00:00 server: Tickmill O 2,900.99 H 2,905.10 L 2,900.99 C 2,904.13; FXTM O 2,904.84 H 2,905.26 L 2,904.10 C 2,904.29; largest gap open -0.133% (-3.85 USD)
+- gold in the WARN band: 2025-02-17 01:00:00 server: Tickmill O 2,881.82 H 2,893.93 L 2,881.82 C 2,893.18; FXTM O 2,893.50 H 2,893.89 L 2,889.05 C 2,893.32; largest gap open -0.404% (-11.68 USD)
+- gold in the WARN band: 2025-02-19 01:00:00 server: Tickmill O 2,930.05 H 2,935.45 L 2,930.05 C 2,934.64; FXTM O 2,934.61 H 2,935.55 L 2,934.40 C 2,934.83; largest gap open -0.155% (-4.56 USD)
+- gold in the WARN band: 2025-02-24 01:00:00 server: Tickmill O 2,935.15 H 2,940.24 L 2,933.78 C 2,938.99; FXTM O 2,939.22 H 2,940.53 L 2,936.69 C 2,939.31; largest gap open -0.138% (-4.07 USD)
+- gold in the WARN band: 2025-02-25 01:00:00 server: Tickmill O 2,948.56 H 2,953.58 L 2,948.56 C 2,950.02; FXTM O 2,952.61 H 2,952.69 L 2,950.09 C 2,950.12; largest gap open -0.137% (-4.05 USD)
+- gold in the WARN band: 2025-03-07 15:30:00 server: Tickmill O 2,911.90 H 2,926.51 L 2,911.61 C 2,923.05; FXTM O 2,917.57 H 2,926.37 L 2,911.85 C 2,922.85; largest gap open -0.194% (-5.67 USD)
+- gold in the WARN band: 2025-03-12 15:30:00 server: Tickmill O 2,914.16 H 2,923.21 L 2,913.15 C 2,918.95; FXTM O 2,920.14 H 2,923.12 L 2,916.28 C 2,918.91; largest gap open -0.205% (-5.98 USD)
+- gold in the WARN band: 2025-03-14 01:00:00 server: Tickmill O 2,988.37 H 2,989.03 L 2,982.84 C 2,983.66; FXTM O 2,984.14 H 2,984.90 L 2,983.20 C 2,983.76; largest gap open +0.142% (+4.23 USD)
+- gold in the WARN band: 2025-03-31 01:00:00 server: Tickmill O 3,082.46 H 3,097.71 L 3,082.46 C 3,090.70; FXTM O 3,092.56 H 3,097.77 L 3,090.12 C 3,090.66; largest gap open -0.327% (-10.10 USD)
+- gold in the WARN band: 2025-04-01 01:00:00 server: Tickmill O 3,122.65 H 3,125.90 L 3,121.08 C 3,124.34; FXTM O 3,124.80 H 3,125.47 L 3,124.34 C 3,124.42; largest gap low -0.104% (-3.26 USD)
+- gold in the WARN band: 2025-04-02 23:15:00 server: Tickmill O 3,117.44 H 3,142.64 L 3,106.80 C 3,135.94; FXTM O 3,117.27 H 3,138.33 L 3,106.43 C 3,134.70; largest gap high +0.137% (+4.31 USD)
+- gold in the WARN band: 2025-04-03 01:00:00 server: Tickmill O 3,139.29 H 3,146.67 L 3,122.85 C 3,144.23; FXTM O 3,128.11 H 3,146.96 L 3,124.66 C 3,143.89; largest gap open +0.357% (+11.18 USD)
+- gold in the WARN band: 2025-04-07 01:15:00 server: Tickmill O 3,031.83 H 3,031.88 L 2,999.60 C 3,014.48; FXTM O 3,031.77 H 3,031.83 L 3,005.09 C 3,014.69; largest gap low -0.183% (-5.49 USD)
+- gold in the WARN band: 2025-04-07 01:45:00 server: Tickmill O 3,016.06 H 3,017.12 L 3,003.09 C 3,009.70; FXTM O 3,015.98 H 3,017.28 L 3,006.80 C 3,009.39; largest gap low -0.123% (-3.71 USD)
+- gold in the WARN band: 2025-04-07 03:00:00 server: Tickmill O 2,999.73 H 3,009.39 L 2,970.53 C 2,981.53; FXTM O 2,999.32 H 3,009.42 L 2,976.77 C 2,981.08; largest gap low -0.210% (-6.24 USD)
+- gold in the WARN band: 2025-04-10 01:00:00 server: Tickmill O 3,083.49 H 3,083.90 L 3,071.37 C 3,075.75; FXTM O 3,079.77 H 3,079.98 L 3,071.36 C 3,075.74; largest gap high +0.127% (+3.92 USD)
+- gold in the WARN band: 2025-04-11 01:00:00 server: Tickmill O 3,175.67 H 3,180.17 L 3,175.61 C 3,179.74; FXTM O 3,179.55 H 3,179.85 L 3,177.21 C 3,179.72; largest gap open -0.122% (-3.88 USD)
+- gold in the WARN band: 2025-04-14 01:00:00 server: Tickmill O 3,229.76 H 3,229.76 L 3,209.96 C 3,220.34; FXTM O 3,222.50 H 3,224.81 L 3,215.48 C 3,220.33; largest gap open +0.225% (+7.26 USD)
+- gold in the WARN band: 2025-04-17 01:00:00 server: Tickmill O 3,342.76 H 3,356.00 L 3,342.43 C 3,354.39; FXTM O 3,348.51 H 3,355.98 L 3,348.43 C 3,354.40; largest gap low -0.179% (-6.00 USD)
+- gold in the WARN band: 2025-04-22 01:00:00 server: Tickmill O 3,422.74 H 3,433.35 L 3,422.74 C 3,432.03; FXTM O 3,428.01 H 3,433.36 L 3,427.91 C 3,432.09; largest gap open -0.154% (-5.27 USD)
+- gold in the WARN band: 2025-04-25 01:00:00 server: Tickmill O 3,349.18 H 3,358.07 L 3,343.18 C 3,351.42; FXTM O 3,354.04 H 3,354.04 L 3,353.58 C 3,353.70; largest gap low -0.310% (-10.40 USD)
+- gold in the WARN band: 2025-04-25 01:15:00 server: Tickmill O 3,338.98 H 3,363.28 L 3,338.98 C 3,363.20; FXTM O 3,354.87 H 3,363.43 L 3,352.89 C 3,363.43; largest gap open -0.474% (-15.89 USD)
+- gold in the WARN band: 2025-04-28 01:00:00 server: Tickmill O 3,322.55 H 3,336.45 L 3,320.20 C 3,326.35; FXTM O 3,325.68 H 3,330.10 L 3,320.92 C 3,326.85; largest gap high +0.191% (+6.35 USD)
+- gold in the WARN band: 2025-04-30 01:00:00 server: Tickmill O 3,313.08 H 3,322.99 L 3,313.08 C 3,320.26; FXTM O 3,317.62 H 3,323.22 L 3,317.28 C 3,320.48; largest gap open -0.137% (-4.54 USD)
+- gold in the WARN band: 2025-05-01 03:15:00 server: Tickmill O 3,275.16 H 3,276.34 L 3,242.52 C 3,258.58; FXTM O 3,275.36 H 3,276.27 L 3,254.45 C 3,258.93; largest gap low -0.367% (-11.93 USD)
+- gold in the WARN band: 2025-05-05 01:00:00 server: Tickmill O 3,238.75 H 3,244.65 L 3,237.31 C 3,239.63; FXTM O 3,238.37 H 3,241.35 L 3,237.44 C 3,239.89; largest gap high +0.102% (+3.30 USD)
+- gold in the WARN band: 2025-05-06 01:00:00 server: Tickmill O 3,335.78 H 3,337.77 L 3,327.88 C 3,329.85; FXTM O 3,333.31 H 3,333.97 L 3,328.15 C 3,329.99; largest gap high +0.114% (+3.80 USD)
+- gold in the WARN band: 2025-05-08 01:00:00 server: Tickmill O 3,363.79 H 3,373.76 L 3,363.79 C 3,366.96; FXTM O 3,372.49 H 3,373.53 L 3,366.71 C 3,367.21; largest gap open -0.258% (-8.70 USD)
+- gold in the WARN band: 2025-05-09 01:00:00 server: Tickmill O 3,305.28 H 3,315.22 L 3,303.81 C 3,313.29; FXTM O 3,310.56 H 3,315.29 L 3,310.56 C 3,313.76; largest gap low -0.204% (-6.75 USD)
+- gold in the WARN band: 2025-05-12 01:00:00 server: Tickmill O 3,287.02 H 3,292.05 L 3,271.00 C 3,281.38; FXTM O 3,282.71 H 3,292.73 L 3,281.22 C 3,281.93; largest gap low -0.311% (-10.22 USD)
+- gold in the WARN band: 2025-05-13 01:00:00 server: Tickmill O 3,235.35 H 3,241.51 L 3,232.67 C 3,235.77; FXTM O 3,237.43 H 3,237.83 L 3,232.95 C 3,235.96; largest gap high +0.114% (+3.68 USD)
+- gold in the WARN band: 2025-05-15 01:00:00 server: Tickmill O 3,176.37 H 3,183.59 L 3,176.37 C 3,180.34; FXTM O 3,181.14 H 3,183.86 L 3,180.47 C 3,180.65; largest gap open -0.150% (-4.77 USD)
+- gold in the WARN band: 2025-05-16 01:00:00 server: Tickmill O 3,239.61 H 3,246.66 L 3,236.73 C 3,245.13; FXTM O 3,241.82 H 3,246.73 L 3,241.65 C 3,245.29; largest gap low -0.152% (-4.92 USD)
+- gold in the WARN band: 2025-05-19 01:00:00 server: Tickmill O 3,206.88 H 3,221.76 L 3,205.54 C 3,217.51; FXTM O 3,216.22 H 3,218.62 L 3,211.70 C 3,217.85; largest gap open -0.290% (-9.34 USD)
+- gold in the WARN band: 2025-05-26 01:00:00 server: Tickmill O 3,354.58 H 3,356.02 L 3,345.56 C 3,351.20; FXTM O 3,351.81 H 3,352.56 L 3,346.38 C 3,351.50; largest gap high +0.103% (+3.46 USD)
+- gold in the WARN band: 2025-05-27 01:00:00 server: Tickmill O 3,342.83 H 3,347.34 L 3,342.40 C 3,343.46; FXTM O 3,346.48 H 3,347.74 L 3,342.82 C 3,343.61; largest gap open -0.109% (-3.65 USD)
+- gold in the WARN band: 2025-05-28 01:00:00 server: Tickmill O 3,299.39 H 3,305.09 L 3,298.87 C 3,303.32; FXTM O 3,304.22 H 3,305.24 L 3,302.84 C 3,303.22; largest gap open -0.146% (-4.83 USD)
+- gold in the WARN band: 2025-06-02 01:00:00 server: Tickmill O 3,298.54 H 3,309.35 L 3,295.22 C 3,307.05; FXTM O 3,303.25 H 3,309.72 L 3,303.24 C 3,307.48; largest gap low -0.243% (-8.02 USD)
+- gold in the WARN band: 2025-06-04 01:00:00 server: Tickmill O 3,352.96 H 3,357.05 L 3,352.96 C 3,356.29; FXTM O 3,356.49 H 3,357.07 L 3,355.70 C 3,356.44; largest gap open -0.105% (-3.53 USD)
+- gold in the WARN band: 2025-06-09 01:00:00 server: Tickmill O 3,311.00 H 3,321.09 L 3,310.42 C 3,317.12; FXTM O 3,317.77 H 3,321.15 L 3,315.35 C 3,317.33; largest gap open -0.204% (-6.77 USD)
+- gold in the WARN band: 2025-06-16 01:00:00 server: Tickmill O 3,431.92 H 3,451.32 L 3,430.90 C 3,449.58; FXTM O 3,441.01 H 3,451.22 L 3,438.68 C 3,450.02; largest gap open -0.264% (-9.09 USD)
+- gold in the WARN band: 2025-06-18 01:00:00 server: Tickmill O 3,389.68 H 3,396.01 L 3,389.68 C 3,393.44; FXTM O 3,395.33 H 3,395.81 L 3,392.61 C 3,393.56; largest gap open -0.166% (-5.65 USD)
+- gold in the WARN band: 2025-06-19 01:00:00 server: Tickmill O 3,367.82 H 3,375.09 L 3,367.82 C 3,374.24; FXTM O 3,371.35 H 3,375.22 L 3,370.59 C 3,374.36; largest gap open -0.105% (-3.53 USD)
+- gold in the WARN band: 2025-06-23 01:00:00 server: Tickmill O 3,385.28 H 3,395.15 L 3,375.10 C 3,379.70; FXTM O 3,384.14 H 3,388.68 L 3,375.50 C 3,380.07; largest gap high +0.191% (+6.47 USD)
+- gold in the WARN band: 2025-06-24 01:00:00 server: Tickmill O 3,367.64 H 3,369.33 L 3,356.03 C 3,357.45; FXTM O 3,358.79 H 3,363.79 L 3,356.33 C 3,357.26; largest gap open +0.263% (+8.85 USD)
+- gold in the WARN band: 2025-06-30 01:00:00 server: Tickmill O 3,271.84 H 3,281.40 L 3,264.45 C 3,265.56; FXTM O 3,272.74 H 3,274.30 L 3,264.54 C 3,265.77; largest gap high +0.217% (+7.10 USD)
+- gold in the WARN band: 2025-07-07 01:00:00 server: Tickmill O 3,333.12 H 3,342.40 L 3,332.86 C 3,338.15; FXTM O 3,341.33 H 3,341.95 L 3,336.13 C 3,338.30; largest gap open -0.246% (-8.21 USD)
+- gold in the WARN band: 2025-07-10 01:00:00 server: Tickmill O 3,312.32 H 3,317.44 L 3,312.32 C 3,317.38; FXTM O 3,315.75 H 3,317.63 L 3,315.10 C 3,317.57; largest gap open -0.103% (-3.43 USD)
+- gold in the WARN band: 2025-07-11 01:00:00 server: Tickmill O 3,322.30 H 3,326.57 L 3,322.30 C 3,325.14; FXTM O 3,325.75 H 3,326.47 L 3,325.07 C 3,325.26; largest gap open -0.104% (-3.45 USD)
+- gold in the WARN band: 2025-07-16 01:00:00 server: Tickmill O 3,321.80 H 3,327.49 L 3,321.80 C 3,326.94; FXTM O 3,326.03 H 3,327.63 L 3,325.93 C 3,327.03; largest gap open -0.127% (-4.23 USD)
+- gold in the WARN band: 2025-07-17 01:00:00 server: Tickmill O 3,347.40 H 3,351.45 L 3,347.40 C 3,350.92; FXTM O 3,350.79 H 3,351.16 L 3,348.88 C 3,351.06; largest gap open -0.101% (-3.39 USD)
+- gold in the WARN band: 2025-07-17 15:30:00 server: Tickmill O 3,327.73 H 3,327.85 L 3,312.75 C 3,312.93; FXTM O 3,324.32 H 3,326.86 L 3,312.60 C 3,312.96; largest gap open +0.103% (+3.41 USD)
+- gold in the WARN band: 2025-07-24 01:00:00 server: Tickmill O 3,386.34 H 3,392.31 L 3,386.34 C 3,391.03; FXTM O 3,390.56 H 3,392.49 L 3,390.02 C 3,391.15; largest gap open -0.124% (-4.22 USD)
+- gold in the WARN band: 2025-07-28 01:00:00 server: Tickmill O 3,319.04 H 3,335.22 L 3,319.04 C 3,332.66; FXTM O 3,329.16 H 3,335.43 L 3,329.16 C 3,332.93; largest gap open -0.304% (-10.12 USD)
+- gold in the WARN band: 2025-08-04 01:00:00 server: Tickmill O 3,364.35 H 3,368.70 L 3,359.97 C 3,360.22; FXTM O 3,364.24 H 3,364.62 L 3,359.92 C 3,360.36; largest gap high +0.121% (+4.08 USD)
+- gold in the WARN band: 2025-08-05 01:00:00 server: Tickmill O 3,371.24 H 3,376.22 L 3,371.24 C 3,374.64; FXTM O 3,376.17 H 3,376.46 L 3,374.67 C 3,374.74; largest gap open -0.146% (-4.93 USD)
+- gold in the WARN band: 2025-08-07 01:00:00 server: Tickmill O 3,369.03 H 3,374.43 L 3,367.42 C 3,371.57; FXTM O 3,372.59 H 3,374.80 L 3,371.48 C 3,371.78; largest gap low -0.120% (-4.06 USD)
+- gold in the WARN band: 2025-08-08 20:45:00 server: Tickmill O 3,397.21 H 3,398.28 L 3,378.31 C 3,378.33; FXTM O 3,397.16 H 3,398.22 L 3,382.87 C 3,382.87; largest gap low -0.135% (-4.56 USD)
+- gold in the WARN band: 2025-08-11 01:00:00 server: Tickmill O 3,396.30 H 3,404.88 L 3,389.24 C 3,393.70; FXTM O 3,400.58 H 3,401.85 L 3,390.69 C 3,394.84; largest gap open -0.126% (-4.28 USD)
+- gold in the WARN band: 2025-08-21 16:45:00 server: Tickmill O 3,344.88 H 3,345.30 L 3,336.25 C 3,339.36; FXTM O 3,340.78 H 3,341.36 L 3,336.25 C 3,339.35; largest gap open +0.123% (+4.10 USD)
+- gold in the WARN band: 2025-09-08 01:00:00 server: Tickmill O 3,579.26 H 3,596.70 L 3,577.17 C 3,590.65; FXTM O 3,591.69 H 3,596.56 L 3,589.73 C 3,590.48; largest gap low -0.350% (-12.56 USD)
+- gold in the WARN band: 2025-09-10 01:00:00 server: Tickmill O 3,619.73 H 3,630.23 L 3,617.60 C 3,630.11; FXTM O 3,627.44 H 3,630.29 L 3,626.67 C 3,630.05; largest gap low -0.250% (-9.07 USD)
+- gold in the WARN band: 2025-09-12 01:00:00 server: Tickmill O 3,632.10 H 3,636.96 L 3,632.10 C 3,636.86; FXTM O 3,635.99 H 3,636.84 L 3,635.42 C 3,636.84; largest gap open -0.107% (-3.89 USD)
+- gold in the WARN band: 2025-09-29 01:00:00 server: Tickmill O 3,756.46 H 3,768.61 L 3,755.99 C 3,768.04; FXTM O 3,764.81 H 3,768.47 L 3,763.44 C 3,767.87; largest gap open -0.222% (-8.35 USD)
+- gold in the WARN band: 2025-10-02 01:00:00 server: Tickmill O 3,867.66 H 3,870.15 L 3,861.07 C 3,863.06; FXTM O 3,864.61 H 3,865.85 L 3,861.31 C 3,863.03; largest gap high +0.111% (+4.30 USD)
+- gold in the WARN band: 2025-10-09 01:00:00 server: Tickmill O 4,041.26 H 4,042.06 L 4,014.63 C 4,025.44; FXTM O 4,036.47 H 4,036.86 L 4,015.41 C 4,025.73; largest gap high +0.129% (+5.20 USD)
+- gold in the WARN band: 2025-10-10 23:45:00 server: Tickmill O 4,012.66 H 4,020.06 L 4,009.29 C 4,012.22; FXTM O 4,012.91 H 4,019.79 L 4,010.22 C 4,018.95; largest gap close -0.167% (-6.73 USD)
+- gold in the WARN band: 2025-10-13 01:00:00 server: Tickmill O 4,002.01 H 4,029.89 L 4,000.16 C 4,021.97; FXTM O 4,011.25 H 4,027.47 L 4,008.63 C 4,022.02; largest gap open -0.230% (-9.24 USD)
+- gold in the WARN band: 2025-10-16 01:00:00 server: Tickmill O 4,206.80 H 4,212.68 L 4,203.62 C 4,205.28; FXTM O 4,212.40 H 4,212.44 L 4,203.37 C 4,205.14; largest gap open -0.133% (-5.60 USD)
+- gold in the WARN band: 2025-10-17 01:00:00 server: Tickmill O 4,331.50 H 4,360.18 L 4,326.30 C 4,349.90; FXTM O 4,337.14 H 4,360.27 L 4,332.52 C 4,349.72; largest gap low -0.144% (-6.22 USD)
+- gold in the WARN band: 2025-10-17 23:45:00 server: Tickmill O 4,246.51 H 4,251.87 L 4,243.56 C 4,251.80; FXTM O 4,247.20 H 4,250.11 L 4,243.92 C 4,247.22; largest gap close +0.108% (+4.58 USD)
+- gold in the WARN band: 2025-10-20 01:00:00 server: Tickmill O 4,248.16 H 4,275.21 L 4,238.22 C 4,259.32; FXTM O 4,264.56 H 4,266.89 L 4,252.22 C 4,259.15; largest gap open -0.385% (-16.40 USD)
+- gold in the WARN band: 2025-10-21 01:00:00 server: Tickmill O 4,354.86 H 4,372.08 L 4,352.81 C 4,361.60; FXTM O 4,363.93 H 4,370.39 L 4,358.75 C 4,361.68; largest gap open -0.208% (-9.07 USD)
+- gold in the WARN band: 2025-10-22 01:00:00 server: Tickmill O 4,125.06 H 4,132.29 L 4,113.80 C 4,118.52; FXTM O 4,122.42 H 4,123.33 L 4,114.06 C 4,118.41; largest gap high +0.217% (+8.96 USD)
+- gold in the WARN band: 2025-10-22 11:30:00 server: Tickmill O 4,103.28 H 4,110.21 L 4,084.95 C 4,088.00; FXTM O 4,102.36 H 4,110.00 L 4,084.79 C 4,094.43; largest gap close -0.157% (-6.43 USD)
+- gold in the WARN band: 2025-10-23 01:00:00 server: Tickmill O 4,095.31 H 4,116.06 L 4,093.15 C 4,098.43; FXTM O 4,111.22 H 4,111.35 L 4,093.35 C 4,098.77; largest gap open -0.387% (-15.91 USD)
+- gold in the WARN band: 2025-10-28 01:00:00 server: Tickmill O 3,987.05 H 3,996.39 L 3,978.80 C 3,985.43; FXTM O 3,988.51 H 3,995.68 L 3,983.76 C 3,985.54; largest gap low -0.125% (-4.96 USD)
+- gold in the WARN band: 2025-10-29 01:00:00 server: Tickmill O 3,951.86 H 3,960.94 L 3,916.26 C 3,936.85; FXTM O 3,956.29 H 3,956.34 L 3,928.06 C 3,937.20; largest gap low -0.300% (-11.80 USD)
+- gold in the WARN band: 2025-10-31 01:00:00 server: Tickmill O 4,024.06 H 4,024.06 L 4,016.19 C 4,022.13; FXTM O 4,019.54 H 4,023.16 L 4,016.32 C 4,022.28; largest gap open +0.112% (+4.52 USD)
+- gold in the WARN band: 2025-11-03 01:00:00 server: Tickmill O 3,989.88 H 3,998.30 L 3,983.00 C 3,995.98; FXTM O 3,996.00 H 3,996.93 L 3,990.06 C 3,996.34; largest gap low -0.177% (-7.06 USD)
+- gold in the WARN band: 2025-11-05 01:00:00 server: Tickmill O 3,932.96 H 3,940.58 L 3,931.76 C 3,935.73; FXTM O 3,937.60 H 3,940.35 L 3,933.66 C 3,935.77; largest gap open -0.118% (-4.64 USD)
+- gold in the WARN band: 2025-11-06 01:00:00 server: Tickmill O 3,974.89 H 3,980.50 L 3,966.87 C 3,970.03; FXTM O 3,967.80 H 3,972.12 L 3,966.24 C 3,969.92; largest gap high +0.211% (+8.38 USD)
+- gold in the WARN band: 2025-11-10 01:00:00 server: Tickmill O 3,997.86 H 4,011.51 L 3,997.44 C 4,010.74; FXTM O 4,006.62 H 4,011.63 L 4,005.36 C 4,010.75; largest gap open -0.219% (-8.76 USD)
+- gold in the WARN band: 2025-11-14 01:00:00 server: Tickmill O 4,171.27 H 4,181.49 L 4,168.89 C 4,176.54; FXTM O 4,176.98 H 4,181.58 L 4,175.31 C 4,176.43; largest gap low -0.154% (-6.42 USD)
+- gold in the WARN band: 2025-11-18 01:00:00 server: Tickmill O 4,046.85 H 4,055.39 L 4,046.39 C 4,050.26; FXTM O 4,050.94 H 4,055.36 L 4,046.51 C 4,050.24; largest gap open -0.101% (-4.09 USD)
+- gold in the WARN band: 2025-11-20 01:00:00 server: Tickmill O 4,076.54 H 4,089.41 L 4,076.54 C 4,087.98; FXTM O 4,088.22 H 4,089.67 L 4,083.93 C 4,088.07; largest gap open -0.286% (-11.68 USD)
+- gold in the WARN band: 2025-11-28 07:15:00 server: Tickmill O 4,182.42 H 4,187.96 L 4,171.21 C 4,184.62; FXTM O 4,182.89 H 4,187.95 L 4,177.36 C 4,185.04; largest gap low -0.147% (-6.15 USD)
+- gold in the WARN band: 2025-11-28 10:00:00 server: Tickmill O 4,174.87 H 4,178.26 L 4,162.01 C 4,162.03; FXTM O 4,174.49 H 4,176.49 L 4,172.24 C 4,172.24; largest gap low -0.245% (-10.23 USD)
+- gold in the WARN band: 2025-12-02 03:00:00 server: Tickmill O 4,226.78 H 4,227.25 L 4,190.87 C 4,205.42; FXTM O 4,227.21 H 4,227.21 L 4,200.69 C 4,204.87; largest gap low -0.234% (-9.82 USD)
+- gold in the WARN band: 2025-12-04 15:30:00 server: Tickmill O 4,195.90 H 4,196.11 L 4,187.43 C 4,191.82; FXTM O 4,189.82 H 4,195.95 L 4,187.06 C 4,191.73; largest gap open +0.145% (+6.08 USD)
+- gold in the WARN band: 2025-12-08 01:00:00 server: Tickmill O 4,196.38 H 4,204.45 L 4,194.06 C 4,197.18; FXTM O 4,195.59 H 4,197.19 L 4,195.35 C 4,197.18; largest gap high +0.173% (+7.26 USD)
+- gold in the WARN band: 2025-12-10 01:00:00 server: Tickmill O 4,204.42 H 4,210.92 L 4,204.42 C 4,208.65; FXTM O 4,208.75 H 4,210.40 L 4,208.20 C 4,208.69; largest gap open -0.103% (-4.33 USD)
+- gold in the WARN band: 2025-12-15 01:00:00 server: Tickmill O 4,299.31 H 4,307.70 L 4,294.73 C 4,302.63; FXTM O 4,303.58 H 4,307.63 L 4,302.42 C 4,302.63; largest gap low -0.179% (-7.69 USD)
+- gold in the WARN band: 2025-12-19 01:00:00 server: Tickmill O 4,330.98 H 4,336.48 L 4,330.98 C 4,334.92; FXTM O 4,335.81 H 4,336.39 L 4,334.74 C 4,334.83; largest gap open -0.111% (-4.83 USD)
+- gold in the WARN band: 2025-12-23 01:00:00 server: Tickmill O 4,447.32 H 4,455.14 L 4,444.76 C 4,455.02; FXTM O 4,449.46 H 4,455.23 L 4,449.31 C 4,454.87; largest gap low -0.102% (-4.55 USD)
+- gold in the WARN band: 2025-12-24 01:00:00 server: Tickmill O 4,486.59 H 4,495.58 L 4,482.84 C 4,495.28; FXTM O 4,488.64 H 4,495.53 L 4,488.18 C 4,495.25; largest gap low -0.119% (-5.34 USD)
+- gold in the WARN band: 2025-12-26 01:00:00 server: Tickmill O 4,491.97 H 4,493.44 L 4,482.01 C 4,489.08; FXTM O 4,487.09 H 4,492.43 L 4,483.08 C 4,488.85; largest gap open +0.109% (+4.88 USD)
+- gold in the WARN band: 2025-12-29 01:00:00 server: Tickmill O 4,534.67 H 4,550.03 L 4,523.44 C 4,533.79; FXTM O 4,541.83 H 4,546.37 L 4,523.78 C 4,533.77; largest gap open -0.158% (-7.16 USD)
+- gold in the WARN band: 2025-12-30 01:00:00 server: Tickmill O 4,331.98 H 4,347.38 L 4,331.98 C 4,340.85; FXTM O 4,340.35 H 4,347.07 L 4,339.73 C 4,340.57; largest gap open -0.193% (-8.37 USD)
+- gold in the WARN band: 2026-01-05 01:00:00 server: Tickmill O 4,350.40 H 4,370.68 L 4,345.12 C 4,370.21; FXTM O 4,356.76 H 4,370.65 L 4,350.01 C 4,370.17; largest gap open -0.146% (-6.36 USD)
+- gold in the WARN band: 2026-01-06 01:00:00 server: Tickmill O 4,446.93 H 4,460.26 L 4,446.93 C 4,451.66; FXTM O 4,454.65 H 4,460.42 L 4,451.41 C 4,451.61; largest gap open -0.173% (-7.72 USD)
+- gold in the WARN band: 2026-01-12 01:00:00 server: Tickmill O 4,520.15 H 4,531.20 L 4,511.47 C 4,530.46; FXTM O 4,521.04 H 4,531.05 L 4,521.04 C 4,530.31; largest gap low -0.212% (-9.57 USD)
+- gold in the WARN band: 2026-01-13 01:00:00 server: Tickmill O 4,600.81 H 4,607.85 L 4,577.22 C 4,579.28; FXTM O 4,596.73 H 4,597.46 L 4,578.05 C 4,579.16; largest gap high +0.226% (+10.39 USD)
+- gold in the WARN band: 2026-01-14 01:00:00 server: Tickmill O 4,587.12 H 4,596.04 L 4,586.99 C 4,595.98; FXTM O 4,591.75 H 4,595.97 L 4,591.30 C 4,595.97; largest gap open -0.101% (-4.63 USD)
+- gold in the WARN band: 2026-01-15 01:00:00 server: Tickmill O 4,629.24 H 4,632.65 L 4,612.22 C 4,616.85; FXTM O 4,622.81 H 4,623.98 L 4,612.17 C 4,616.84; largest gap high +0.188% (+8.67 USD)
+- gold in the WARN band: 2026-01-20 01:00:00 server: Tickmill O 4,672.04 H 4,677.10 L 4,664.79 C 4,670.91; FXTM O 4,668.80 H 4,671.68 L 4,668.03 C 4,670.81; largest gap high +0.116% (+5.42 USD)
+- gold in the WARN band: 2026-01-22 01:00:00 server: Tickmill O 4,832.68 H 4,833.97 L 4,801.12 C 4,815.02; FXTM O 4,816.14 H 4,821.47 L 4,802.72 C 4,815.02; largest gap open +0.343% (+16.54 USD)
+- gold in the WARN band: 2026-01-23 01:00:00 server: Tickmill O 4,938.21 H 4,960.01 L 4,938.15 C 4,942.93; FXTM O 4,952.23 H 4,959.88 L 4,942.65 C 4,943.08; largest gap open -0.283% (-14.02 USD)
+- gold in the WARN band: 2026-01-26 01:00:00 server: Tickmill O 5,002.85 H 5,027.32 L 5,001.89 C 5,021.20; FXTM O 5,013.86 H 5,026.11 L 5,003.42 C 5,021.64; largest gap open -0.220% (-11.01 USD)
+- gold in the WARN band: 2026-01-27 01:00:00 server: Tickmill O 5,011.64 H 5,040.86 L 5,011.64 C 5,039.98; FXTM O 5,034.07 H 5,040.80 L 5,028.42 C 5,039.80; largest gap open -0.446% (-22.43 USD)
+- gold in the WARN band: 2026-01-29 01:00:00 server: Tickmill O 5,419.37 H 5,475.20 L 5,418.19 C 5,474.52; FXTM O 5,440.82 H 5,475.03 L 5,432.43 C 5,474.92; largest gap open -0.394% (-21.45 USD)
+- gold in the WARN band: 2026-01-29 02:00:00 server: Tickmill O 5,512.46 H 5,513.07 L 5,454.33 C 5,495.17; FXTM O 5,513.58 H 5,513.58 L 5,468.41 C 5,495.11; largest gap low -0.257% (-14.08 USD)
+- gold in the WARN band: 2026-01-29 17:00:00 server: Tickmill O 5,497.00 H 5,497.00 L 5,366.41 C 5,383.97; FXTM O 5,497.18 H 5,497.18 L 5,373.59 C 5,384.23; largest gap low -0.134% (-7.18 USD)
+- gold in the WARN band: 2026-01-30 03:00:00 server: Tickmill O 5,407.14 H 5,409.74 L 5,302.06 C 5,309.65; FXTM O 5,408.05 H 5,409.14 L 5,307.42 C 5,313.20; largest gap low -0.101% (-5.36 USD)
+- gold in the WARN band: 2026-01-30 10:30:00 server: Tickmill O 5,152.66 H 5,154.88 L 5,055.90 C 5,096.39; FXTM O 5,151.94 H 5,154.76 L 5,075.61 C 5,095.50; largest gap low -0.388% (-19.71 USD)
+- gold in the WARN band: 2026-01-30 20:30:00 server: Tickmill O 4,743.60 H 4,785.11 L 4,686.64 C 4,779.22; FXTM O 4,740.38 H 4,785.09 L 4,693.27 C 4,781.04; largest gap low -0.141% (-6.63 USD)
+- gold in the WARN band: 2026-01-30 20:45:00 server: Tickmill O 4,779.22 H 4,893.36 L 4,772.50 C 4,878.61; FXTM O 4,780.15 H 4,891.71 L 4,779.06 C 4,881.12; largest gap low -0.137% (-6.56 USD)
+- gold in the WARN band: 2026-02-02 05:15:00 server: Tickmill O 4,692.07 H 4,729.34 L 4,659.33 C 4,696.26; FXTM O 4,692.01 H 4,729.40 L 4,668.03 C 4,695.84; largest gap low -0.186% (-8.70 USD)
+- gold in the WARN band: 2026-02-02 07:45:00 server: Tickmill O 4,575.31 H 4,579.30 L 4,497.60 C 4,549.57; FXTM O 4,574.81 H 4,578.73 L 4,497.52 C 4,542.70; largest gap close +0.151% (+6.87 USD)
+- gold in the WARN band: 2026-02-02 09:00:00 server: Tickmill O 4,505.12 H 4,554.50 L 4,483.95 C 4,537.24; FXTM O 4,504.55 H 4,554.43 L 4,490.21 C 4,537.19; largest gap low -0.139% (-6.26 USD)
+- gold in the WARN band: 2026-02-02 23:45:00 server: Tickmill O 4,669.48 H 4,672.83 L 4,648.57 C 4,656.11; FXTM O 4,669.45 H 4,672.66 L 4,650.24 C 4,664.87; largest gap close -0.188% (-8.76 USD)
+- gold in the WARN band: 2026-02-04 01:00:00 server: Tickmill O 4,945.58 H 4,972.17 L 4,909.20 C 4,932.33; FXTM O 4,957.44 H 4,957.44 L 4,913.50 C 4,932.17; largest gap high +0.297% (+14.73 USD)
+- gold in the WARN band: 2026-02-04 03:00:00 server: Tickmill O 5,015.70 H 5,053.19 L 4,985.19 C 5,051.31; FXTM O 5,016.25 H 5,053.02 L 4,996.43 C 5,051.18; largest gap low -0.225% (-11.24 USD)
+- gold in the WARN band: 2026-02-05 04:00:00 server: Tickmill O 4,958.94 H 4,962.06 L 4,903.98 C 4,915.21; FXTM O 4,959.07 H 4,962.04 L 4,913.24 C 4,915.02; largest gap low -0.188% (-9.26 USD)
+- gold in the WARN band: 2026-02-06 01:00:00 server: Tickmill O 4,789.86 H 4,795.10 L 4,759.01 C 4,768.27; FXTM O 4,777.00 H 4,781.63 L 4,766.04 C 4,766.26; largest gap high +0.282% (+13.47 USD)
+- gold in the WARN band: 2026-02-09 03:00:00 server: Tickmill O 5,020.11 H 5,042.01 L 5,006.11 C 5,019.05; FXTM O 5,027.13 H 5,042.12 L 5,006.18 C 5,019.11; largest gap open -0.140% (-7.02 USD)
+- gold in the WARN band: 2026-02-10 01:00:00 server: Tickmill O 5,055.89 H 5,075.45 L 4,987.42 C 5,013.09; FXTM O 5,056.51 H 5,064.63 L 4,987.50 C 5,013.35; largest gap high +0.214% (+10.82 USD)
+- gold in the WARN band: 2026-02-11 01:00:00 server: Tickmill O 5,021.24 H 5,037.28 L 5,021.24 C 5,034.22; FXTM O 5,033.80 H 5,037.03 L 5,029.41 C 5,034.27; largest gap open -0.250% (-12.56 USD)
+- gold in the WARN band: 2026-02-11 15:30:00 server: Tickmill O 5,081.54 H 5,085.24 L 5,018.34 C 5,060.35; FXTM O 5,082.97 H 5,082.97 L 5,040.60 C 5,060.27; largest gap low -0.442% (-22.26 USD)
+- gold in the WARN band: 2026-02-12 01:00:00 server: Tickmill O 5,083.59 H 5,100.25 L 5,053.13 C 5,063.49; FXTM O 5,095.74 H 5,096.53 L 5,058.67 C 5,063.43; largest gap open -0.238% (-12.15 USD)
+- gold in the WARN band: 2026-02-16 01:00:00 server: Tickmill O 5,034.92 H 5,035.43 L 5,010.69 C 5,022.42; FXTM O 5,013.62 H 5,024.48 L 5,010.82 C 5,022.46; largest gap open +0.425% (+21.30 USD)
+- gold in the WARN band: 2026-02-17 07:30:00 server: Tickmill O 4,900.54 H 4,902.36 L 4,859.41 C 4,879.72; FXTM O 4,900.80 H 4,901.95 L 4,875.60 C 4,880.08; largest gap low -0.332% (-16.19 USD)
+- gold in the WARN band: 2026-02-18 01:00:00 server: Tickmill O 4,877.26 H 4,883.70 L 4,857.25 C 4,882.76; FXTM O 4,870.83 H 4,883.43 L 4,865.54 C 4,882.35; largest gap low -0.170% (-8.29 USD)
+- gold in the WARN band: 2026-02-19 01:00:00 server: Tickmill O 4,976.57 H 4,981.17 L 4,959.18 C 4,976.72; FXTM O 4,973.16 H 4,981.28 L 4,967.32 C 4,976.94; largest gap low -0.164% (-8.14 USD)
+- gold in the WARN band: 2026-02-23 01:00:00 server: Tickmill O 5,104.19 H 5,146.77 L 5,097.72 C 5,146.54; FXTM O 5,117.74 H 5,146.67 L 5,117.74 C 5,146.67; largest gap low -0.391% (-20.02 USD)
+- gold in the WARN band: 2026-02-24 01:00:00 server: Tickmill O 5,228.86 H 5,249.61 L 5,219.15 C 5,244.52; FXTM O 5,242.89 H 5,249.24 L 5,235.71 C 5,244.47; largest gap low -0.316% (-16.56 USD)
+- gold in the WARN band: 2026-02-26 01:00:00 server: Tickmill O 5,162.86 H 5,182.15 L 5,162.08 C 5,168.59; FXTM O 5,175.47 H 5,181.66 L 5,166.32 C 5,168.77; largest gap open -0.244% (-12.61 USD)
+- gold in the WARN band: 2026-03-03 01:00:00 server: Tickmill O 5,321.14 H 5,347.05 L 5,320.63 C 5,338.94; FXTM O 5,345.38 H 5,347.06 L 5,333.02 C 5,338.78; largest gap open -0.453% (-24.24 USD)
+- gold in the WARN band: 2026-03-03 13:15:00 server: Tickmill O 5,198.85 H 5,208.96 L 5,111.69 C 5,126.91; FXTM O 5,198.40 H 5,209.69 L 5,122.62 C 5,132.01; largest gap low -0.213% (-10.93 USD)
+- gold in the WARN band: 2026-03-03 16:30:00 server: Tickmill O 5,146.09 H 5,146.09 L 5,061.99 C 5,071.50; FXTM O 5,136.67 H 5,138.59 L 5,062.07 C 5,071.38; largest gap open +0.183% (+9.42 USD)
+- gold in the WARN band: 2026-03-04 01:00:00 server: Tickmill O 5,103.18 H 5,118.65 L 5,081.61 C 5,117.69; FXTM O 5,111.06 H 5,118.38 L 5,104.67 C 5,117.22; largest gap low -0.452% (-23.06 USD)
+- gold in the WARN band: 2026-03-04 08:00:00 server: Tickmill O 5,159.98 H 5,159.98 L 5,120.12 C 5,141.95; FXTM O 5,160.19 H 5,160.19 L 5,125.88 C 5,141.57; largest gap low -0.112% (-5.76 USD)
+- gold in the WARN band: 2026-03-05 01:00:00 server: Tickmill O 5,138.17 H 5,154.95 L 5,138.17 C 5,146.84; FXTM O 5,153.03 H 5,154.82 L 5,144.82 C 5,146.85; largest gap open -0.288% (-14.86 USD)
+- gold in the WARN band: 2026-03-06 15:30:00 server: Tickmill O 5,082.93 H 5,130.78 L 5,082.68 C 5,122.02; FXTM O 5,083.51 H 5,123.85 L 5,083.51 C 5,122.15; largest gap high +0.135% (+6.93 USD)
+- gold in the WARN band: 2026-03-10 01:00:00 server: Tickmill O 5,148.27 H 5,149.91 L 5,117.18 C 5,132.79; FXTM O 5,128.71 H 5,137.04 L 5,124.44 C 5,132.88; largest gap open +0.381% (+19.56 USD)
+- gold in the WARN band: 2026-03-13 01:00:00 server: Tickmill O 5,078.01 H 5,086.55 L 5,070.15 C 5,081.63; FXTM O 5,084.99 H 5,086.66 L 5,079.04 C 5,081.67; largest gap low -0.175% (-8.89 USD)
+- gold in the WARN band: 2026-03-19 16:45:00 server: Tickmill O 4,559.15 H 4,621.37 L 4,539.17 C 4,621.37; FXTM O 4,558.80 H 4,620.94 L 4,538.98 C 4,613.51; largest gap close +0.170% (+7.86 USD)
+- gold in the WARN band: 2026-03-20 01:00:00 server: Tickmill O 4,649.61 H 4,671.98 L 4,649.61 C 4,671.19; FXTM O 4,658.83 H 4,671.93 L 4,657.61 C 4,671.09; largest gap open -0.198% (-9.22 USD)
+- gold in the WARN band: 2026-03-24 14:00:00 server: Tickmill O 4,438.76 H 4,442.12 L 4,375.63 C 4,419.59; FXTM O 4,438.19 H 4,442.12 L 4,389.08 C 4,419.47; largest gap low -0.306% (-13.45 USD)
+- gold in the WARN band: 2026-03-24 23:45:00 server: Tickmill O 4,460.27 H 4,481.82 L 4,456.46 C 4,475.47; FXTM O 4,460.31 H 4,481.43 L 4,456.60 C 4,480.77; largest gap close -0.118% (-5.30 USD)
+- gold in the WARN band: 2026-03-25 01:00:00 server: Tickmill O 4,476.12 H 4,485.20 L 4,464.07 C 4,483.49; FXTM O 4,479.49 H 4,485.76 L 4,475.36 C 4,483.52; largest gap low -0.252% (-11.29 USD)
+- gold in the WARN band: 2026-03-26 01:00:00 server: Tickmill O 4,508.89 H 4,532.04 L 4,508.89 C 4,512.57; FXTM O 4,521.53 H 4,532.34 L 4,508.92 C 4,512.31; largest gap open -0.280% (-12.64 USD)
+- gold in the WARN band: 2026-03-26 23:45:00 server: Tickmill O 4,405.91 H 4,410.04 L 4,373.11 C 4,380.77; FXTM O 4,406.04 H 4,410.31 L 4,373.10 C 4,375.81; largest gap close +0.113% (+4.96 USD)
+- gold in the WARN band: 2026-03-27 01:00:00 server: Tickmill O 4,378.73 H 4,404.40 L 4,376.84 C 4,400.77; FXTM O 4,387.21 H 4,404.36 L 4,387.21 C 4,401.12; largest gap low -0.236% (-10.37 USD)
+- gold in the WARN band: 2026-03-30 01:00:00 server: Tickmill O 4,492.57 H 4,514.78 L 4,467.76 C 4,497.65; FXTM O 4,510.66 H 4,512.64 L 4,480.59 C 4,496.94; largest gap open -0.401% (-18.09 USD)
+- gold in the WARN band: 2026-03-31 01:00:00 server: Tickmill O 4,514.60 H 4,523.34 L 4,508.06 C 4,508.82; FXTM O 4,517.70 H 4,517.92 L 4,507.71 C 4,508.66; largest gap high +0.120% (+5.42 USD)
+- gold in the WARN band: 2026-04-02 01:15:00 server: Tickmill O 4,759.40 H 4,774.65 L 4,757.85 C 4,773.13; FXTM O 4,758.09 H 4,774.73 L 4,749.68 C 4,772.85; largest gap low +0.172% (+8.17 USD)
+- gold in the WARN band: 2026-04-06 01:45:00 server: Tickmill O 4,642.67 H 4,651.13 L 4,608.56 C 4,645.76; FXTM O 4,642.41 H 4,650.57 L 4,616.54 C 4,645.85; largest gap low -0.173% (-7.98 USD)
+- gold in the WARN band: 2026-04-07 01:00:00 server: Tickmill O 4,650.28 H 4,668.35 L 4,647.30 C 4,664.09; FXTM O 4,661.96 H 4,668.10 L 4,661.17 C 4,664.00; largest gap low -0.298% (-13.87 USD)
+- gold in the WARN band: 2026-04-08 01:00:00 server: Tickmill O 4,720.69 H 4,752.29 L 4,719.95 C 4,732.48; FXTM O 4,744.40 H 4,751.71 L 4,730.93 C 4,731.94; largest gap open -0.500% (-23.71 USD)
+- gold in the WARN band: 2026-04-09 01:00:00 server: Tickmill O 4,719.11 H 4,731.97 L 4,709.90 C 4,712.68; FXTM O 4,727.49 H 4,729.47 L 4,709.30 C 4,712.31; largest gap open -0.177% (-8.38 USD)
+- gold in the WARN band: 2026-04-10 01:00:00 server: Tickmill O 4,766.43 H 4,781.53 L 4,764.09 C 4,770.71; FXTM O 4,772.16 H 4,772.42 L 4,766.78 C 4,770.15; largest gap high +0.191% (+9.11 USD)
+- gold in the WARN band: 2026-04-13 01:00:00 server: Tickmill O 4,684.67 H 4,691.49 L 4,666.49 C 4,676.71; FXTM O 4,670.23 H 4,684.92 L 4,666.09 C 4,676.25; largest gap open +0.309% (+14.44 USD)
+- gold in the WARN band: 2026-04-14 01:00:00 server: Tickmill O 4,742.56 H 4,754.97 L 4,741.28 C 4,749.17; FXTM O 4,746.87 H 4,752.25 L 4,746.32 C 4,748.58; largest gap low -0.106% (-5.04 USD)
+- gold in the WARN band: 2026-04-15 01:00:00 server: Tickmill O 4,840.45 H 4,851.27 L 4,836.86 C 4,845.37; FXTM O 4,849.09 H 4,850.72 L 4,843.15 C 4,844.60; largest gap open -0.178% (-8.64 USD)
+- gold in the WARN band: 2026-04-17 01:00:00 server: Tickmill O 4,793.43 H 4,798.46 L 4,788.58 C 4,795.94; FXTM O 4,795.14 H 4,797.73 L 4,794.09 C 4,795.09; largest gap low -0.115% (-5.51 USD)
+- gold in the WARN band: 2026-04-20 01:00:00 server: Tickmill O 4,770.50 H 4,794.85 L 4,757.52 C 4,790.39; FXTM O 4,774.77 H 4,794.53 L 4,770.48 C 4,790.40; largest gap low -0.272% (-12.96 USD)
+- gold in the WARN band: 2026-04-21 01:00:00 server: Tickmill O 4,821.46 H 4,832.73 L 4,818.28 C 4,829.29; FXTM O 4,825.10 H 4,832.41 L 4,823.48 C 4,828.88; largest gap low -0.108% (-5.20 USD)
+- gold in the WARN band: 2026-04-27 01:00:00 server: Tickmill O 4,700.20 H 4,702.29 L 4,680.80 C 4,685.67; FXTM O 4,697.00 H 4,697.00 L 4,680.33 C 4,685.62; largest gap high +0.113% (+5.29 USD)
+- gold in the WARN band: 2026-04-30 01:00:00 server: Tickmill O 4,545.21 H 4,549.03 L 4,539.54 C 4,546.26; FXTM O 4,539.55 H 4,548.89 L 4,539.55 C 4,546.49; largest gap open +0.125% (+5.66 USD)
+- gold in the WARN band: 2026-05-01 01:00:00 server: Tickmill O 4,623.74 H 4,633.74 L 4,621.65 C 4,631.42; FXTM O 4,628.82 H 4,633.04 L 4,626.38 C 4,631.15; largest gap open -0.110% (-5.08 USD)
+- gold in the WARN band: 2026-05-04 01:00:00 server: Tickmill O 4,635.98 H 4,635.98 L 4,616.42 C 4,623.42; FXTM O 4,625.57 H 4,627.26 L 4,619.19 C 4,623.22; largest gap open +0.225% (+10.41 USD)
+- gold in the WARN band: 2026-05-06 01:00:00 server: Tickmill O 4,558.29 H 4,559.34 L 4,549.31 C 4,550.89; FXTM O 4,552.43 H 4,552.71 L 4,548.96 C 4,550.40; largest gap high +0.146% (+6.63 USD)
+- gold in the WARN band: 2026-05-07 23:45:00 server: Tickmill O 4,704.12 H 4,704.43 L 4,687.45 C 4,688.89; FXTM O 4,703.72 H 4,704.20 L 4,694.59 C 4,695.36; largest gap low -0.152% (-7.14 USD)
+- gold in the WARN band: 2026-05-08 01:00:00 server: Tickmill O 4,680.27 H 4,698.22 L 4,676.54 C 4,691.47; FXTM O 4,694.22 H 4,698.29 L 4,685.98 C 4,691.12; largest gap open -0.297% (-13.95 USD)
+- gold in the WARN band: 2026-05-11 01:00:00 server: Tickmill O 4,694.07 H 4,699.67 L 4,677.77 C 4,687.69; FXTM O 4,686.94 H 4,694.94 L 4,679.92 C 4,687.41; largest gap open +0.152% (+7.13 USD)
+- gold in the WARN band: 2026-05-15 01:00:00 server: Tickmill O 4,651.55 H 4,658.26 L 4,646.55 C 4,655.64; FXTM O 4,653.13 H 4,658.24 L 4,651.58 C 4,655.76; largest gap low -0.108% (-5.03 USD)
+- gold in the WARN band: 2026-05-18 01:00:00 server: Tickmill O 4,535.04 H 4,555.27 L 4,527.69 C 4,548.53; FXTM O 4,545.26 H 4,555.01 L 4,545.12 C 4,548.60; largest gap low -0.383% (-17.43 USD)
+- gold in the WARN band: 2026-05-20 01:00:00 server: Tickmill O 4,485.23 H 4,486.04 L 4,476.29 C 4,482.96; FXTM O 4,484.54 H 4,485.99 L 4,482.28 C 4,482.79; largest gap low -0.134% (-5.99 USD)
+- gold in the WARN band: 2026-05-25 01:00:00 server: Tickmill O 4,541.13 H 4,557.59 L 4,530.39 C 4,555.22; FXTM O 4,550.34 H 4,557.83 L 4,549.65 C 4,554.96; largest gap low -0.423% (-19.26 USD)
+- gold in the WARN band: 2026-05-27 01:00:00 server: Tickmill O 4,503.46 H 4,509.53 L 4,496.26 C 4,504.41; FXTM O 4,505.02 H 4,510.63 L 4,501.63 C 4,504.58; largest gap low -0.119% (-5.37 USD)
+- gold in the WARN band: 2026-05-28 01:00:00 server: Tickmill O 4,461.17 H 4,464.95 L 4,452.72 C 4,457.88; FXTM O 4,456.68 H 4,462.17 L 4,455.62 C 4,458.07; largest gap open +0.101% (+4.49 USD)
+- gold in the WARN band: 2026-06-01 01:00:00 server: Tickmill O 4,514.65 H 4,535.17 L 4,514.65 C 4,534.55; FXTM O 4,520.87 H 4,535.50 L 4,520.00 C 4,534.55; largest gap open -0.138% (-6.22 USD)
+- gold in the WARN band: 2026-06-08 01:00:00 server: Tickmill O 4,333.09 H 4,335.15 L 4,309.37 C 4,329.97; FXTM O 4,320.69 H 4,330.66 L 4,310.40 C 4,329.68; largest gap open +0.287% (+12.40 USD)
+- gold in the WARN band: 2026-06-11 01:00:00 server: Tickmill O 4,069.58 H 4,072.20 L 4,050.15 C 4,056.06; FXTM O 4,063.36 H 4,063.72 L 4,050.08 C 4,056.25; largest gap high +0.209% (+8.48 USD)
+- gold in the WARN band: 2026-06-12 01:00:00 server: Tickmill O 4,206.47 H 4,219.62 L 4,204.92 C 4,209.56; FXTM O 4,208.31 H 4,210.94 L 4,206.69 C 4,209.43; largest gap high +0.206% (+8.68 USD)
+- gold in the WARN band: 2026-06-17 01:00:00 server: Tickmill O 4,324.83 H 4,335.16 L 4,324.83 C 4,332.24; FXTM O 4,331.75 H 4,333.14 L 4,331.02 C 4,332.52; largest gap open -0.160% (-6.92 USD)
+- gold in the WARN band: 2026-06-18 01:00:00 server: Tickmill O 4,253.94 H 4,268.35 L 4,253.09 C 4,265.89; FXTM O 4,258.25 H 4,268.48 L 4,258.23 C 4,265.88; largest gap low -0.121% (-5.14 USD)
+- gold in the WARN band: 2026-06-22 01:00:00 server: Tickmill O 4,142.91 H 4,159.13 L 4,138.53 C 4,151.37; FXTM O 4,157.46 H 4,160.06 L 4,148.46 C 4,151.04; largest gap open -0.350% (-14.55 USD)
+- gold in the WARN band: 2026-06-25 01:00:00 server: Tickmill O 3,998.09 H 4,008.51 L 3,998.08 C 4,001.76; FXTM O 4,007.47 H 4,007.61 L 4,000.72 C 4,001.82; largest gap open -0.234% (-9.38 USD)
+- gold in the WARN band: 2026-06-26 23:45:00 server: Tickmill O 4,070.76 H 4,087.75 L 4,070.12 C 4,087.42; FXTM O 4,070.73 H 4,082.06 L 4,070.42 C 4,081.01; largest gap close +0.157% (+6.41 USD)
+- gold in the WARN band: 2026-06-29 01:00:00 server: Tickmill O 4,081.60 H 4,086.27 L 4,069.56 C 4,070.08; FXTM O 4,075.85 H 4,083.80 L 4,069.79 C 4,070.08; largest gap open +0.141% (+5.75 USD)
+- gold in the WARN band: 2026-06-30 01:00:00 server: Tickmill O 4,012.24 H 4,022.13 L 4,012.24 C 4,018.59; FXTM O 4,018.60 H 4,021.93 L 4,017.03 C 4,018.59; largest gap open -0.158% (-6.36 USD)
+- gold in the WARN band: 2026-07-01 01:00:00 server: Tickmill O 4,009.32 H 4,017.56 L 4,008.99 C 4,014.62; FXTM O 4,014.03 H 4,017.74 L 4,013.75 C 4,014.78; largest gap low -0.119% (-4.76 USD)
+- gold in the WARN band: 2026-07-02 01:00:00 server: Tickmill O 4,030.58 H 4,040.65 L 4,030.38 C 4,036.73; FXTM O 4,039.35 H 4,040.97 L 4,035.31 C 4,036.54; largest gap open -0.217% (-8.77 USD)
+- gold in the WARN band: 2026-07-06 01:00:00 server: Tickmill O 4,178.03 H 4,185.44 L 4,168.66 C 4,181.17; FXTM O 4,180.60 H 4,185.66 L 4,178.60 C 4,181.41; largest gap low -0.238% (-9.94 USD)
+- gold in the WARN band: 2026-07-08 01:00:00 server: Tickmill O 4,096.57 H 4,106.01 L 4,093.39 C 4,104.07; FXTM O 4,104.95 H 4,106.32 L 4,100.33 C 4,104.14; largest gap open -0.204% (-8.38 USD)
+- gold in the WARN band: 2026-07-13 01:00:00 server: Tickmill O 4,083.43 H 4,102.65 L 4,080.63 C 4,081.29; FXTM O 4,091.43 H 4,094.15 L 4,080.74 C 4,081.79; largest gap high +0.208% (+8.50 USD)
+- gold in the WARN band: 2026-07-17 01:00:00 server: Tickmill O 3,972.96 H 3,979.93 L 3,972.96 C 3,976.26; FXTM O 3,978.50 H 3,978.63 L 3,975.78 C 3,976.09; largest gap open -0.139% (-5.54 USD)
+- gold in the WARN band: 2026-07-20 01:00:00 server: Tickmill O 4,001.54 H 4,006.88 L 3,994.17 C 3,996.46; FXTM O 3,996.45 H 4,002.16 L 3,994.82 C 3,996.77; largest gap open +0.127% (+5.09 USD)
+- gold in the WARN band: 2026-07-23 01:00:00 server: Tickmill O 4,122.88 H 4,125.05 L 4,111.89 C 4,124.26; FXTM O 4,120.85 H 4,125.75 L 4,120.01 C 4,123.74; largest gap low -0.197% (-8.12 USD)
+- gold in the WARN band: 2026-07-27 01:00:00 server: Tickmill O 4,095.45 H 4,096.43 L 4,085.93 C 4,087.94; FXTM O 4,089.55 H 4,092.26 L 4,086.30 C 4,087.83; largest gap open +0.144% (+5.90 USD)
+- gold in the WARN band: 2026-07-30 01:00:00 server: Tickmill O 4,062.91 H 4,077.74 L 4,057.34 C 4,076.26; FXTM O 4,073.72 H 4,077.80 L 4,064.57 C 4,076.06; largest gap open -0.265% (-10.81 USD)
+- gold in the WARN band: 2026-07-31 01:00:00 server: Tickmill O 4,094.71 H 4,107.91 L 4,094.71 C 4,106.99; FXTM O 4,103.28 H 4,107.96 L 4,102.45 C 4,106.71; largest gap open -0.209% (-8.57 USD)
+- gold in the WARN band: 2026-08-03 01:00:00 server: Tickmill O 4,072.68 H 4,079.12 L 4,067.14 C 4,076.54; FXTM O 4,075.65 H 4,078.90 L 4,071.49 C 4,076.80; largest gap low -0.107% (-4.35 USD)
+- gold in the WARN band: 2026-08-06 01:00:00 server: Tickmill O 4,244.28 H 4,253.53 L 4,243.54 C 4,247.65; FXTM O 4,249.37 H 4,249.65 L 4,245.61 C 4,247.88; largest gap open -0.120% (-5.09 USD)
+- gold in the WARN band: 2026-08-07 01:00:00 server: Tickmill O 4,239.66 H 4,240.69 L 4,228.24 C 4,239.11; FXTM O 4,236.56 H 4,239.20 L 4,236.35 C 4,238.90; largest gap low -0.191% (-8.11 USD)
+- gold in the WARN band: 2026-08-11 01:00:00 server: Tickmill O 4,384.67 H 4,392.90 L 4,382.07 C 4,391.34; FXTM O 4,389.61 H 4,393.06 L 4,389.31 C 4,391.26; largest gap low -0.165% (-7.24 USD)
+- gold in the WARN band: 2026-08-12 01:00:00 server: Tickmill O 4,361.34 H 4,375.66 L 4,360.67 C 4,374.10; FXTM O 4,372.60 H 4,375.71 L 4,371.86 C 4,374.03; largest gap open -0.258% (-11.26 USD)
+- gold in the WARN band: 2026-08-13 01:00:00 server: Tickmill O 4,403.19 H 4,410.39 L 4,402.41 C 4,403.23; FXTM O 4,405.46 H 4,405.55 L 4,402.47 C 4,403.38; largest gap high +0.110% (+4.84 USD)
+- gold in the WARN band: 2026-08-14 01:00:00 server: Tickmill O 4,346.89 H 4,356.93 L 4,346.89 C 4,354.13; FXTM O 4,353.09 H 4,356.98 L 4,352.71 C 4,353.91; largest gap open -0.142% (-6.20 USD)
+- gold in the WARN band: 2026-08-19 01:00:00 server: Tickmill O 4,331.59 H 4,342.67 L 4,328.38 C 4,340.48; FXTM O 4,340.95 H 4,343.23 L 4,339.53 C 4,340.30; largest gap low -0.257% (-11.15 USD)
+- gold in the WARN band: 2026-08-25 01:00:00 server: Tickmill O 4,650.31 H 4,660.50 L 4,645.29 C 4,658.71; FXTM O 4,655.68 H 4,660.74 L 4,655.05 C 4,658.56; largest gap low -0.210% (-9.76 USD)
+- gold in the WARN band: 2026-08-26 01:00:00 server: Tickmill O 4,658.03 H 4,664.77 L 4,648.76 C 4,664.61; FXTM O 4,661.60 H 4,665.12 L 4,660.26 C 4,664.69; largest gap low -0.247% (-11.50 USD)
+- gold in the WARN band: 2026-08-27 01:00:00 server: Tickmill O 4,595.99 H 4,606.46 L 4,594.63 C 4,602.46; FXTM O 4,603.35 H 4,605.39 L 4,601.77 C 4,602.64; largest gap open -0.160% (-7.36 USD)
+- gold in the WARN band: 2026-08-31 01:00:00 server: Tickmill O 4,435.81 H 4,459.64 L 4,432.34 C 4,458.97; FXTM O 4,445.98 H 4,459.41 L 4,445.75 C 4,458.77; largest gap low -0.302% (-13.41 USD)
+- gold in the WARN band: 2026-09-01 01:00:00 server: Tickmill O 4,446.60 H 4,455.75 L 4,445.11 C 4,451.82; FXTM O 4,454.35 H 4,455.93 L 4,451.58 C 4,451.63; largest gap open -0.174% (-7.75 USD)
+- gold in the WARN band: 2026-09-03 01:00:00 server: Tickmill O 4,385.32 H 4,392.89 L 4,385.32 C 4,390.04; FXTM O 4,391.28 H 4,391.93 L 4,389.84 C 4,389.90; largest gap open -0.136% (-5.96 USD)
+- gold in the WARN band: 2026-09-07 01:00:00 server: Tickmill O 4,417.32 H 4,428.95 L 4,416.89 C 4,428.93; FXTM O 4,422.18 H 4,429.30 L 4,421.77 C 4,429.23; largest gap low -0.110% (-4.88 USD)
+- gold in the WARN band: 2026-09-08 01:00:00 server: Tickmill O 4,406.12 H 4,413.98 L 4,403.17 C 4,412.61; FXTM O 4,412.48 H 4,413.56 L 4,411.75 C 4,412.71; largest gap low -0.194% (-8.58 USD)
+- gold in the WARN band: 2026-09-10 01:00:00 server: Tickmill O 4,400.43 H 4,406.09 L 4,400.43 C 4,402.99; FXTM O 4,405.30 H 4,406.19 L 4,402.48 C 4,403.09; largest gap open -0.111% (-4.87 USD)
+- gold in the WARN band: 2026-09-11 01:00:00 server: Tickmill O 4,317.96 H 4,324.89 L 4,315.92 C 4,321.25; FXTM O 4,322.37 H 4,323.89 L 4,320.80 C 4,321.54; largest gap low -0.113% (-4.88 USD)
+- gold in the WARN band: 2026-09-14 01:00:00 server: Tickmill O 4,327.56 H 4,341.57 L 4,327.56 C 4,330.68; FXTM O 4,338.67 H 4,340.99 L 4,329.87 C 4,330.97; largest gap open -0.256% (-11.11 USD)
+- gold in the WARN band: 2026-09-21 01:00:00 server: Tickmill O 4,375.26 H 4,381.94 L 4,373.29 C 4,379.74; FXTM O 4,380.36 H 4,382.24 L 4,374.27 C 4,379.46; largest gap open -0.116% (-5.10 USD)
+- gold in the WARN band: 2026-09-22 01:00:00 server: Tickmill O 4,341.08 H 4,350.65 L 4,341.08 C 4,349.57; FXTM O 4,348.23 H 4,350.82 L 4,346.40 C 4,349.53; largest gap open -0.164% (-7.15 USD)
+- gold in the WARN band: 2026-09-23 01:00:00 server: Tickmill O 4,355.12 H 4,364.47 L 4,355.12 C 4,364.26; FXTM O 4,363.13 H 4,364.66 L 4,361.18 C 4,364.44; largest gap open -0.184% (-8.01 USD)
+- gold in the WARN band: 2026-09-23 16:45:00 server: Tickmill O 4,292.46 H 4,292.46 L 4,280.83 C 4,283.92; FXTM O 4,288.13 H 4,289.86 L 4,280.63 C 4,283.72; largest gap open +0.101% (+4.33 USD)
+- gold in the WARN band: 2026-09-24 01:00:00 server: Tickmill O 4,284.65 H 4,294.44 L 4,284.65 C 4,288.13; FXTM O 4,292.91 H 4,294.52 L 4,286.83 C 4,288.26; largest gap open -0.192% (-8.26 USD)
+- gold in the WARN band: 2026-09-28 01:00:00 server: Tickmill O 4,276.79 H 4,280.14 L 4,264.48 C 4,266.13; FXTM O 4,272.29 H 4,275.19 L 4,265.87 C 4,265.87; largest gap high +0.116% (+4.95 USD)
+- gold in the WARN band: 2026-09-29 01:00:00 server: Tickmill O 4,116.75 H 4,122.77 L 4,114.96 C 4,122.46; FXTM O 4,120.85 H 4,122.83 L 4,119.80 C 4,122.54; largest gap low -0.117% (-4.84 USD)
+- TNX in the WARN band: 2025-04-09: TNX 4.400, FRED DGS10 4.340, gap +0.060 points
+- DXY in the WARN band: 2022-07-27: DXY 106.450, DXY rebuilt from FRED 107.345, gap -0.834%
+- DXY in the WARN band: 2022-11-30: DXY 105.950, DXY rebuilt from FRED 106.863, gap -0.854%
+- DXY in the WARN band: 2023-12-13: DXY 102.870, DXY rebuilt from FRED 103.821, gap -0.916%
+- DXY in the WARN band: 2024-12-18: DXY 108.030, DXY rebuilt from FRED 107.172, gap +0.801%
+- DXY in the WARN band: 2025-03-05: DXY 105.740, DXY rebuilt from FRED 104.501, gap +1.185%
+- DXY confirmed stale close: 2025-03-05: DXY 105.740 (same as the day before), DXY rebuilt from FRED 104.501, gap +1.185%
+
+</details>
+
+## V10. Spikes and opening jumps: WARN
+
+Rule: Spikes, isolated wicks, opening jumps, repeated candles and big cross-market days are listed; isolated wicks and moves given straight back are possible bad prices
+
+- Gold M15 spikes: 348 of 100,434 bars (167 not at a usual release time, 160 at a usual US release time (time match only), 21 first hour after the 01:00 reopen)
+- WARN: Gold M15: 21 spike(s) are an isolated wick, a possible bad price (12 at a usual US release time (time match only), 5 first hour after the 01:00 reopen, 4 not at a usual release time)
+- WARN: Gold M15 opening jumps over 5x: 9; 1 given back by 80% or more on the next candle
+- Gold M15: 1 candle(s) identical to the one before
+- DXY big days: 4; 0 given back by 80% or more the next day
+- SPX big days: 7; 0 given back by 80% or more the next day
+- TNX big days: 2; 0 given back by 80% or more the next day
+
+<details><summary>Rows</summary>
+
+- gold isolated wick (possible bad price): 2022-07-12 04:30 server (2022-07-11 21:30 New York): range 13.97 USD, 7.4 x the average; O 1731.15 H 1744.25 L 1730.28 C 1732.99, tickvol 2,331; not at a usual release time
+- gold isolated wick (possible bad price): 2022-09-02 15:30 server (2022-09-02 08:30 New York): range 10.33 USD, 5.4 x the average; O 1705.08 H 1714.81 L 1704.48 C 1704.48, tickvol 4,249; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2022-11-15 15:30 server (2022-11-15 08:30 New York): range 11.08 USD, 5.1 x the average; O 1775.40 H 1786.48 L 1775.40 C 1777.87, tickvol 4,736; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2022-11-23 15:30 server (2022-11-23 08:30 New York): range 18.79 USD, 11.3 x the average; O 1734.49 H 1740.11 L 1721.32 C 1734.63, tickvol 3,612; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2023-01-12 15:30 server (2023-01-12 08:30 New York): range 27.27 USD, 15.3 x the average; O 1886.88 H 1899.22 L 1871.95 C 1891.92, tickvol 5,062; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2023-05-03 21:00 server (2023-05-03 14:00 New York): range 16.53 USD, 8.5 x the average; O 2023.49 H 2036.00 L 2019.47 C 2025.48, tickvol 4,288; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2023-05-04 01:00 server (2023-05-03 18:00 New York): range 37.49 USD, 14.5 x the average; O 2042.24 H 2079.55 L 2042.06 C 2050.10, tickvol 2,425; first hour after the 01:00 reopen
+- gold isolated wick (possible bad price): 2023-07-07 15:30 server (2023-07-07 08:30 New York): range 10.73 USD, 6.0 x the average; O 1921.73 H 1929.21 L 1918.48 C 1920.05, tickvol 4,752; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2023-07-18 14:15 server (2023-07-18 07:15 New York): range 8.59 USD, 5.4 x the average; O 1963.56 H 1972.15 L 1963.56 C 1965.45, tickvol 2,481; not at a usual release time
+- gold isolated wick (possible bad price): 2023-08-15 15:30 server (2023-08-15 08:30 New York): range 8.56 USD, 5.8 x the average; O 1903.92 H 1905.00 L 1896.44 C 1903.15, tickvol 4,114; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2023-10-25 18:00 server (2023-10-25 11:00 New York): range 14.49 USD, 6.8 x the average; O 1977.12 H 1977.60 L 1963.11 C 1975.20, tickvol 3,462; not at a usual release time
+- gold isolated wick (possible bad price): 2023-11-13 01:30 server (2023-11-12 18:30 New York): range 14.84 USD, 8.0 x the average; O 1940.38 H 1940.40 L 1925.56 C 1939.66, tickvol 454; first hour after the 01:00 reopen
+- gold isolated wick (possible bad price): 2023-11-27 01:00 server (2023-11-26 18:00 New York): range 9.64 USD, 6.4 x the average; O 2000.31 H 2009.90 L 2000.26 C 2002.06, tickvol 571; first hour after the 01:00 reopen
+- gold isolated wick (possible bad price): 2024-02-09 15:30 server (2024-02-09 08:30 New York): range 11.27 USD, 7.6 x the average; O 2027.04 H 2037.20 L 2025.93 C 2029.34, tickvol 4,115; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2024-03-05 15:30 server (2024-03-05 08:30 New York): range 16.63 USD, 6.5 x the average; O 2131.76 H 2141.76 L 2125.13 C 2128.09, tickvol 4,277; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2024-11-25 01:00 server (2024-11-24 18:00 New York): range 23.80 USD, 6.3 x the average; O 2713.57 H 2714.85 L 2691.05 C 2713.61, tickvol 1,534; first hour after the 01:00 reopen
+- gold isolated wick (possible bad price): 2024-12-27 01:00 server (2024-12-26 18:00 New York): range 11.13 USD, 5.0 x the average; O 2632.92 H 2633.09 L 2621.96 C 2632.76, tickvol 1,046; first hour after the 01:00 reopen
+- gold isolated wick (possible bad price): 2025-01-10 15:30 server (2025-01-10 08:30 New York): range 13.05 USD, 5.2 x the average; O 2676.75 H 2676.79 L 2663.74 C 2675.88, tickvol 5,350; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2025-09-17 21:00 server (2025-09-17 14:00 New York): range 55.75 USD, 15.8 x the average; O 3685.90 H 3707.56 L 3651.81 C 3687.78, tickvol 6,503; at a usual US release time (time match only)
+- gold isolated wick (possible bad price): 2026-07-10 17:30 server (2026-07-10 10:30 New York): range 34.80 USD, 5.5 x the average; O 4105.49 H 4107.83 L 4073.03 C 4099.25, tickvol 5,929; not at a usual release time
+- gold isolated wick (possible bad price): 2026-09-11 15:30 server (2026-09-11 08:30 New York): range 74.04 USD, 7.6 x the average; O 4341.07 H 4362.46 L 4288.42 C 4353.91, tickvol 6,142; at a usual US release time (time match only)
+- gold spike: 2022-07-05 17:00 server (2022-07-05 10:00 New York): range 19.89 USD, 10.8 x the average; O 1786.29 H 1786.29 L 1766.40 C 1774.35, tickvol 4,008; at a usual US release time (time match only)
+- gold spike: 2022-07-12 04:30 server (2022-07-11 21:30 New York): range 13.97 USD, 7.4 x the average; O 1731.15 H 1744.25 L 1730.28 C 1732.99, tickvol 2,331; not at a usual release time
+- gold spike: 2022-07-13 15:30 server (2022-07-13 08:30 New York): range 22.06 USD, 12.1 x the average; O 1729.34 H 1729.34 L 1707.28 C 1709.20, tickvol 4,038; at a usual US release time (time match only)
+- gold spike: 2022-07-13 15:45 server (2022-07-13 08:45 New York): range 12.47 USD, 6.2 x the average; O 1709.20 H 1719.81 L 1707.34 C 1712.70, tickvol 3,164; not at a usual release time
+- gold spike: 2022-07-21 15:30 server (2022-07-21 08:30 New York): range 11.56 USD, 5.5 x the average; O 1689.22 H 1700.48 L 1688.92 C 1699.17, tickvol 3,314; at a usual US release time (time match only)
+- gold spike: 2022-07-21 16:15 server (2022-07-21 09:15 New York): range 11.61 USD, 5.0 x the average; O 1702.76 H 1704.81 L 1693.20 C 1698.59, tickvol 3,227; not at a usual release time
+- gold spike: 2022-07-27 21:30 server (2022-07-27 14:30 New York): range 15.64 USD, 8.9 x the average; O 1725.38 H 1734.90 L 1719.26 C 1732.80, tickvol 3,912; not at a usual release time
+- gold spike: 2022-08-05 15:30 server (2022-08-05 08:30 New York): range 15.19 USD, 7.8 x the average; O 1788.61 H 1788.61 L 1773.42 C 1773.66, tickvol 4,192; at a usual US release time (time match only)
+- gold spike: 2022-08-10 15:30 server (2022-08-10 08:30 New York): range 18.05 USD, 11.7 x the average; O 1790.03 H 1807.84 L 1789.79 C 1806.26, tickvol 4,068; at a usual US release time (time match only)
+- gold spike: 2022-08-10 15:45 server (2022-08-10 08:45 New York): range 9.38 USD, 5.5 x the average; O 1806.26 H 1806.48 L 1797.10 C 1797.37, tickvol 3,311; not at a usual release time
+- gold spike: 2022-08-15 15:15 server (2022-08-15 08:15 New York): range 12.58 USD, 6.7 x the average; O 1775.60 H 1785.58 L 1773.00 C 1783.66, tickvol 2,455; not at a usual release time
+- gold spike: 2022-08-17 16:30 server (2022-08-17 09:30 New York): range 8.28 USD, 5.0 x the average; O 1773.34 H 1773.34 L 1765.06 C 1769.21, tickvol 2,910; not at a usual release time
+- gold spike: 2022-08-26 17:00 server (2022-08-26 10:00 New York): range 14.74 USD, 9.1 x the average; O 1750.93 H 1756.21 L 1741.47 C 1752.92, tickvol 4,298; at a usual US release time (time match only)
+- gold spike: 2022-08-26 17:15 server (2022-08-26 10:15 New York): range 10.21 USD, 5.9 x the average; O 1752.78 H 1754.99 L 1744.78 C 1746.04, tickvol 3,896; not at a usual release time
+- gold spike: 2022-09-02 15:30 server (2022-09-02 08:30 New York): range 10.33 USD, 5.4 x the average; O 1705.08 H 1714.81 L 1704.48 C 1704.48, tickvol 4,249; at a usual US release time (time match only)
+- gold spike: 2022-09-13 15:30 server (2022-09-13 08:30 New York): range 22.96 USD, 12.1 x the average; O 1730.92 H 1730.96 L 1708.00 C 1710.07, tickvol 4,674; at a usual US release time (time match only)
+- gold spike: 2022-09-15 17:45 server (2022-09-15 10:45 New York): range 18.00 USD, 9.2 x the average; O 1681.39 H 1681.51 L 1663.51 C 1668.48, tickvol 3,389; not at a usual release time
+- gold spike: 2022-09-21 21:00 server (2022-09-21 14:00 New York): range 14.78 USD, 8.6 x the average; O 1668.60 H 1668.61 L 1653.83 C 1659.34, tickvol 4,294; at a usual US release time (time match only)
+- gold spike: 2022-09-21 21:30 server (2022-09-21 14:30 New York): range 21.46 USD, 11.1 x the average; O 1665.44 H 1684.07 L 1662.61 C 1683.89, tickvol 4,756; not at a usual release time
+- gold spike: 2022-09-21 21:45 server (2022-09-21 14:45 New York): range 11.05 USD, 5.1 x the average; O 1683.93 H 1687.99 L 1676.94 C 1685.97, tickvol 4,556; not at a usual release time
+- gold spike: 2022-09-23 13:45 server (2022-09-23 06:45 New York): range 12.76 USD, 5.3 x the average; O 1653.75 H 1654.03 L 1641.27 C 1643.51, tickvol 2,535; not at a usual release time
+- gold spike: 2022-09-26 04:00 server (2022-09-25 21:00 New York): range 18.36 USD, 6.3 x the average; O 1627.83 H 1645.86 L 1627.50 C 1640.23, tickvol 3,106; not at a usual release time
+- gold spike: 2022-10-03 17:00 server (2022-10-03 10:00 New York): range 11.73 USD, 5.3 x the average; O 1668.94 H 1680.67 L 1668.94 C 1678.14, tickvol 3,478; at a usual US release time (time match only)
+- gold spike: 2022-10-07 15:30 server (2022-10-07 08:30 New York): range 12.15 USD, 5.7 x the average; O 1710.01 H 1713.29 L 1701.14 C 1701.27, tickvol 4,085; at a usual US release time (time match only)
+- gold spike: 2022-10-07 15:45 server (2022-10-07 08:45 New York): range 12.25 USD, 5.5 x the average; O 1701.15 H 1702.90 L 1690.65 C 1697.97, tickvol 3,797; not at a usual release time
+- gold spike: 2022-10-13 15:30 server (2022-10-13 08:30 New York): range 22.73 USD, 11.5 x the average; O 1674.14 H 1674.14 L 1651.41 C 1653.18, tickvol 4,554; at a usual US release time (time match only)
+- gold spike: 2022-10-21 15:45 server (2022-10-21 08:45 New York): range 13.07 USD, 6.0 x the average; O 1623.39 H 1633.50 L 1620.43 C 1631.28, tickvol 2,961; not at a usual release time
+- gold spike: 2022-10-28 15:30 server (2022-10-28 08:30 New York): range 12.86 USD, 5.6 x the average; O 1645.59 H 1653.04 L 1640.18 C 1646.28, tickvol 4,168; at a usual US release time (time match only)
+- gold spike: 2022-11-02 21:00 server (2022-11-02 14:00 New York): range 17.80 USD, 10.6 x the average; O 1649.63 H 1665.53 L 1647.73 C 1664.27, tickvol 4,281; at a usual US release time (time match only)
+- gold spike: 2022-11-02 21:30 server (2022-11-02 14:30 New York): range 14.16 USD, 7.6 x the average; O 1664.78 H 1669.41 L 1655.25 C 1656.78, tickvol 4,800; not at a usual release time
+- gold spike: 2022-11-02 21:45 server (2022-11-02 14:45 New York): range 14.90 USD, 7.5 x the average; O 1656.28 H 1659.69 L 1644.79 C 1649.54, tickvol 4,502; not at a usual release time
+- gold spike: 2022-11-02 22:15 server (2022-11-02 15:15 New York): range 11.88 USD, 5.5 x the average; O 1648.30 H 1648.54 L 1636.66 C 1639.70, tickvol 3,726; not at a usual release time
+- gold spike: 2022-11-04 15:30 server (2022-11-04 08:30 New York): range 13.69 USD, 6.3 x the average; O 1650.08 H 1656.42 L 1642.73 C 1656.07, tickvol 4,480; at a usual US release time (time match only)
+- gold spike: 2022-11-08 17:00 server (2022-11-08 10:00 New York): range 20.97 USD, 12.4 x the average; O 1679.06 H 1699.74 L 1678.77 C 1698.75, tickvol 3,462; at a usual US release time (time match only)
+- gold spike: 2022-11-08 17:15 server (2022-11-08 10:15 New York): range 10.94 USD, 5.8 x the average; O 1698.76 H 1708.63 L 1697.69 C 1706.05, tickvol 4,075; not at a usual release time
+- gold spike: 2022-11-10 15:30 server (2022-11-10 08:30 New York): range 24.72 USD, 11.1 x the average; O 1711.56 H 1736.24 L 1711.52 C 1734.32, tickvol 4,877; at a usual US release time (time match only)
+- gold spike: 2022-11-15 15:30 server (2022-11-15 08:30 New York): range 11.08 USD, 5.1 x the average; O 1775.40 H 1786.48 L 1775.40 C 1777.87, tickvol 4,736; at a usual US release time (time match only)
+- gold spike: 2022-11-15 20:30 server (2022-11-15 13:30 New York): range 15.69 USD, 6.5 x the average; O 1773.85 H 1785.75 L 1770.06 C 1778.57, tickvol 4,507; not at a usual release time
+- gold spike: 2022-11-23 15:30 server (2022-11-23 08:30 New York): range 18.79 USD, 11.3 x the average; O 1734.49 H 1740.11 L 1721.32 C 1734.63, tickvol 3,612; at a usual US release time (time match only)
+- gold spike: 2022-11-23 16:45 server (2022-11-23 09:45 New York): range 11.38 USD, 6.0 x the average; O 1736.33 H 1747.71 L 1736.33 C 1742.56, tickvol 4,101; not at a usual release time
+- gold spike: 2022-11-23 21:00 server (2022-11-23 14:00 New York): range 10.65 USD, 5.2 x the average; O 1743.50 H 1753.26 L 1742.61 C 1749.59, tickvol 3,238; at a usual US release time (time match only)
+- gold spike: 2022-11-30 15:30 server (2022-11-30 08:30 New York): range 9.49 USD, 5.4 x the average; O 1763.62 H 1764.66 L 1755.17 C 1757.43, tickvol 3,799; at a usual US release time (time match only)
+- gold spike: 2022-11-30 20:30 server (2022-11-30 13:30 New York): range 13.61 USD, 6.9 x the average; O 1746.65 H 1758.81 L 1745.20 C 1757.79, tickvol 4,258; not at a usual release time
+- gold spike: 2022-12-02 15:30 server (2022-12-02 08:30 New York): range 17.37 USD, 8.9 x the average; O 1798.18 H 1798.45 L 1781.08 C 1783.65, tickvol 5,074; at a usual US release time (time match only)
+- gold spike: 2022-12-09 15:30 server (2022-12-09 08:30 New York): range 14.42 USD, 7.5 x the average; O 1801.55 H 1804.48 L 1790.06 C 1795.28, tickvol 4,303; at a usual US release time (time match only)
+- gold spike: 2022-12-13 15:30 server (2022-12-13 08:30 New York): range 22.89 USD, 13.2 x the average; O 1790.28 H 1812.95 L 1790.06 C 1809.16, tickvol 5,044; at a usual US release time (time match only)
+- gold spike: 2022-12-14 21:00 server (2022-12-14 14:00 New York): range 14.13 USD, 8.5 x the average; O 1809.52 H 1809.52 L 1795.39 C 1801.17, tickvol 4,437; at a usual US release time (time match only)
+- gold spike: 2022-12-14 21:30 server (2022-12-14 14:30 New York): range 10.32 USD, 5.6 x the average; O 1802.51 H 1806.69 L 1796.37 C 1804.36, tickvol 4,950; not at a usual release time
+- gold spike: 2022-12-14 22:00 server (2022-12-14 15:00 New York): range 9.93 USD, 5.0 x the average; O 1805.17 H 1814.16 L 1804.23 C 1812.24, tickvol 4,137; not at a usual release time
+- gold spike: 2022-12-20 05:00 server (2022-12-19 22:00 New York): range 9.39 USD, 5.8 x the average; O 1787.44 H 1796.15 L 1786.76 C 1794.26, tickvol 4,226; not at a usual release time
+- gold spike: 2022-12-22 15:30 server (2022-12-22 08:30 New York): range 8.32 USD, 5.2 x the average; O 1818.51 H 1818.51 L 1810.19 C 1812.66, tickvol 3,638; at a usual US release time (time match only)
+- gold spike: 2022-12-27 17:00 server (2022-12-27 10:00 New York): range 8.22 USD, 5.4 x the average; O 1808.23 H 1816.24 L 1808.02 C 1815.09, tickvol 2,319; at a usual US release time (time match only)
+- gold spike: 2022-12-27 17:30 server (2022-12-27 10:30 New York): range 12.76 USD, 7.9 x the average; O 1821.37 H 1833.24 L 1820.48 C 1827.46, tickvol 3,293; not at a usual release time
+- gold spike: 2023-01-06 15:30 server (2023-01-06 08:30 New York): range 15.00 USD, 6.9 x the average; O 1835.71 H 1849.58 L 1834.58 C 1847.81, tickvol 4,656; at a usual US release time (time match only)
+- gold spike: 2023-01-06 17:00 server (2023-01-06 10:00 New York): range 14.33 USD, 6.2 x the average; O 1848.53 H 1861.13 L 1846.80 C 1858.76, tickvol 4,610; at a usual US release time (time match only)
+- gold spike: 2023-01-12 15:30 server (2023-01-12 08:30 New York): range 27.27 USD, 15.3 x the average; O 1886.88 H 1899.22 L 1871.95 C 1891.92, tickvol 5,062; at a usual US release time (time match only)
+- gold spike: 2023-01-12 16:00 server (2023-01-12 09:00 New York): range 12.62 USD, 6.0 x the average; O 1899.65 H 1901.34 L 1888.72 C 1889.79, tickvol 4,131; not at a usual release time
+- gold spike: 2023-01-24 17:00 server (2023-01-24 10:00 New York): range 11.45 USD, 5.6 x the average; O 1921.38 H 1928.66 L 1917.21 C 1928.06, tickvol 3,925; at a usual US release time (time match only)
+- gold spike: 2023-02-01 21:30 server (2023-02-01 14:30 New York): range 17.49 USD, 8.9 x the average; O 1924.92 H 1938.87 L 1921.38 C 1938.82, tickvol 4,911; not at a usual release time
+- gold spike: 2023-02-02 16:45 server (2023-02-02 09:45 New York): range 17.01 USD, 5.6 x the average; O 1937.99 H 1938.22 L 1921.21 C 1921.34, tickvol 4,333; not at a usual release time
+- gold spike: 2023-02-03 15:30 server (2023-02-03 08:30 New York): range 27.03 USD, 10.2 x the average; O 1913.55 H 1913.64 L 1886.61 C 1888.18, tickvol 5,107; at a usual US release time (time match only)
+- gold spike: 2023-02-14 15:30 server (2023-02-14 08:30 New York): range 20.46 USD, 10.8 x the average; O 1860.33 H 1870.54 L 1850.08 C 1861.60, tickvol 5,187; at a usual US release time (time match only)
+- gold spike: 2023-02-14 16:15 server (2023-02-14 09:15 New York): range 11.84 USD, 5.3 x the average; O 1858.88 H 1859.76 L 1847.92 C 1849.40, tickvol 3,870; not at a usual release time
+- gold spike: 2023-03-01 17:00 server (2023-03-01 10:00 New York): range 11.12 USD, 5.5 x the average; O 1842.19 H 1844.51 L 1833.39 C 1835.45, tickvol 4,329; at a usual US release time (time match only)
+- gold spike: 2023-03-07 17:00 server (2023-03-07 10:00 New York): range 10.21 USD, 6.3 x the average; O 1831.79 H 1831.79 L 1821.58 C 1823.02, tickvol 4,773; at a usual US release time (time match only)
+- gold spike: 2023-03-10 15:30 server (2023-03-10 08:30 New York): range 10.62 USD, 5.1 x the average; O 1833.74 H 1844.36 L 1833.74 C 1843.87, tickvol 5,016; at a usual US release time (time match only)
+- gold spike: 2023-03-13 01:00 server (2023-03-12 18:00 New York): range 21.32 USD, 8.4 x the average; O 1873.21 H 1894.19 L 1872.87 C 1893.73, tickvol 1,847; first hour after the 01:00 reopen
+- gold spike: 2023-03-13 01:15 server (2023-03-12 18:15 New York): range 14.00 USD, 5.1 x the average; O 1893.73 H 1894.14 L 1880.14 C 1883.67, tickvol 2,125; first hour after the 01:00 reopen
+- gold spike: 2023-03-22 21:00 server (2023-03-22 14:00 New York): range 20.13 USD, 8.2 x the average; O 1946.20 H 1966.28 L 1946.15 C 1953.32, tickvol 4,645; at a usual US release time (time match only)
+- gold spike: 2023-03-22 21:30 server (2023-03-22 14:30 New York): range 20.70 USD, 7.7 x the average; O 1959.98 H 1975.82 L 1955.12 C 1973.09, tickvol 4,472; not at a usual release time
+- gold spike: 2023-03-22 22:00 server (2023-03-22 15:00 New York): range 16.77 USD, 5.6 x the average; O 1970.98 H 1971.04 L 1954.27 C 1963.97, tickvol 4,495; not at a usual release time
+- gold spike: 2023-03-31 15:30 server (2023-03-31 08:30 New York): range 11.14 USD, 5.2 x the average; O 1977.51 H 1987.58 L 1976.44 C 1981.96, tickvol 3,879; at a usual US release time (time match only)
+- gold spike: 2023-04-03 01:00 server (2023-04-02 18:00 New York): range 11.70 USD, 5.2 x the average; O 1972.32 H 1972.42 L 1960.72 C 1963.15, tickvol 1,063; first hour after the 01:00 reopen
+- gold spike: 2023-04-04 17:00 server (2023-04-04 10:00 New York): range 24.13 USD, 11.2 x the average; O 1992.39 H 2016.52 L 1992.39 C 2016.44, tickvol 4,891; at a usual US release time (time match only)
+- gold spike: 2023-04-10 01:00 server (2023-04-09 18:00 New York): range 12.58 USD, 5.8 x the average; O 1989.02 H 2001.60 L 1989.02 C 2001.45, tickvol 878; first hour after the 01:00 reopen
+- gold spike: 2023-04-12 15:30 server (2023-04-12 08:30 New York): range 21.22 USD, 11.0 x the average; O 2007.08 H 2028.30 L 2007.08 C 2022.35, tickvol 4,912; at a usual US release time (time match only)
+- gold spike: 2023-04-12 16:30 server (2023-04-12 09:30 New York): range 13.14 USD, 5.9 x the average; O 2018.17 H 2019.24 L 2006.10 C 2008.60, tickvol 4,138; not at a usual release time
+- gold spike: 2023-04-14 15:30 server (2023-04-14 08:30 New York): range 17.24 USD, 6.8 x the average; O 2036.62 H 2040.19 L 2022.95 C 2023.18, tickvol 4,611; at a usual US release time (time match only)
+- gold spike: 2023-04-18 17:00 server (2023-04-18 10:00 New York): range 11.68 USD, 5.4 x the average; O 1999.16 H 2010.65 L 1998.97 C 2008.48, tickvol 3,652; at a usual US release time (time match only)
+- gold spike: 2023-04-20 15:30 server (2023-04-20 08:30 New York): range 12.30 USD, 5.5 x the average; O 1999.05 H 2011.35 L 1999.05 C 2006.45, tickvol 4,019; at a usual US release time (time match only)
+- gold spike: 2023-04-21 16:45 server (2023-04-21 09:45 New York): range 20.95 USD, 7.9 x the average; O 1993.54 H 1993.54 L 1972.59 C 1973.86, tickvol 4,808; not at a usual release time
+- gold spike: 2023-04-27 15:30 server (2023-04-27 08:30 New York): range 21.45 USD, 8.3 x the average; O 1997.74 H 2003.38 L 1981.93 C 1983.97, tickvol 4,356; at a usual US release time (time match only)
+- gold spike: 2023-05-02 17:00 server (2023-05-02 10:00 New York): range 12.26 USD, 6.0 x the average; O 1987.15 H 1999.35 L 1987.09 C 1999.25, tickvol 4,065; at a usual US release time (time match only)
+- gold spike: 2023-05-03 21:00 server (2023-05-03 14:00 New York): range 16.53 USD, 8.5 x the average; O 2023.49 H 2036.00 L 2019.47 C 2025.48, tickvol 4,288; at a usual US release time (time match only)
+- gold spike: 2023-05-04 01:00 server (2023-05-03 18:00 New York): range 37.49 USD, 14.5 x the average; O 2042.24 H 2079.55 L 2042.06 C 2050.10, tickvol 2,425; first hour after the 01:00 reopen
+- gold spike: 2023-05-05 15:30 server (2023-05-05 08:30 New York): range 25.97 USD, 9.7 x the average; O 2033.80 H 2033.80 L 2007.83 C 2008.52, tickvol 4,950; at a usual US release time (time match only)
+- gold spike: 2023-05-10 15:30 server (2023-05-10 08:30 New York): range 17.83 USD, 10.4 x the average; O 2030.34 H 2048.15 L 2030.32 C 2046.13, tickvol 4,938; at a usual US release time (time match only)
+- gold spike: 2023-05-11 16:45 server (2023-05-11 09:45 New York): range 15.21 USD, 6.2 x the average; O 2025.41 H 2026.34 L 2011.13 C 2012.89, tickvol 4,651; not at a usual release time
+- gold spike: 2023-05-16 15:30 server (2023-05-16 08:30 New York): range 13.28 USD, 7.8 x the average; O 2008.59 H 2014.46 L 2001.18 C 2014.25, tickvol 4,119; at a usual US release time (time match only)
+- gold spike: 2023-05-19 18:00 server (2023-05-19 11:00 New York): range 9.77 USD, 5.2 x the average; O 1958.56 H 1967.86 L 1958.09 C 1967.28, tickvol 3,070; not at a usual release time
+- gold spike: 2023-05-19 18:15 server (2023-05-19 11:15 New York): range 9.87 USD, 5.1 x the average; O 1967.38 H 1977.18 L 1967.31 C 1975.00, tickvol 4,832; not at a usual release time
+- gold spike: 2023-05-25 15:30 server (2023-05-25 08:30 New York): range 20.80 USD, 9.1 x the average; O 1959.82 H 1959.99 L 1939.19 C 1940.27, tickvol 4,650; at a usual US release time (time match only)
+- gold spike: 2023-05-31 17:00 server (2023-05-31 10:00 New York): range 9.43 USD, 5.0 x the average; O 1969.90 H 1970.01 L 1960.58 C 1961.78, tickvol 4,270; at a usual US release time (time match only)
+- gold spike: 2023-06-05 17:00 server (2023-06-05 10:00 New York): range 14.54 USD, 7.4 x the average; O 1946.83 H 1961.37 L 1946.83 C 1960.07, tickvol 4,489; at a usual US release time (time match only)
+- gold spike: 2023-06-07 16:45 server (2023-06-07 09:45 New York): range 8.40 USD, 5.1 x the average; O 1962.01 H 1970.17 L 1961.77 C 1969.56, tickvol 2,604; not at a usual release time
+- gold spike: 2023-06-08 15:30 server (2023-06-08 08:30 New York): range 11.02 USD, 5.6 x the average; O 1948.63 H 1959.06 L 1948.04 C 1958.82, tickvol 3,358; at a usual US release time (time match only)
+- gold spike: 2023-06-12 16:45 server (2023-06-12 09:45 New York): range 9.26 USD, 5.5 x the average; O 1957.51 H 1958.36 L 1949.10 C 1951.96, tickvol 3,020; not at a usual release time
+- gold spike: 2023-06-13 15:30 server (2023-06-13 08:30 New York): range 21.25 USD, 11.9 x the average; O 1960.20 H 1970.90 L 1949.65 C 1962.13, tickvol 4,817; at a usual US release time (time match only)
+- gold spike: 2023-06-14 15:30 server (2023-06-14 08:30 New York): range 11.88 USD, 5.6 x the average; O 1948.30 H 1958.18 L 1946.30 C 1958.18, tickvol 3,560; at a usual US release time (time match only)
+- gold spike: 2023-06-14 21:00 server (2023-06-14 14:00 New York): range 13.58 USD, 8.1 x the average; O 1953.43 H 1953.53 L 1939.95 C 1946.26, tickvol 4,720; at a usual US release time (time match only)
+- gold spike: 2023-06-21 16:30 server (2023-06-21 09:30 New York): range 10.88 USD, 5.5 x the average; O 1929.28 H 1930.07 L 1919.19 C 1923.74, tickvol 4,002; not at a usual release time
+- gold spike: 2023-06-27 17:00 server (2023-06-27 10:00 New York): range 8.38 USD, 5.1 x the average; O 1923.57 H 1924.01 L 1915.63 C 1915.64, tickvol 3,990; at a usual US release time (time match only)
+- gold spike: 2023-06-29 15:30 server (2023-06-29 08:30 New York): range 12.88 USD, 7.2 x the average; O 1911.10 H 1911.13 L 1898.25 C 1900.11, tickvol 4,121; at a usual US release time (time match only)
+- gold spike: 2023-06-29 17:00 server (2023-06-29 10:00 New York): range 10.64 USD, 5.6 x the average; O 1899.60 H 1909.87 L 1899.23 C 1909.67, tickvol 3,851; at a usual US release time (time match only)
+- gold spike: 2023-07-05 16:30 server (2023-07-05 09:30 New York): range 7.17 USD, 5.5 x the average; O 1932.31 H 1932.46 L 1925.29 C 1925.71, tickvol 3,628; not at a usual release time
+- gold spike: 2023-07-06 15:15 server (2023-07-06 08:15 New York): range 18.57 USD, 10.7 x the average; O 1925.65 H 1926.14 L 1907.57 C 1910.47, tickvol 4,578; not at a usual release time
+- gold spike: 2023-07-07 15:30 server (2023-07-07 08:30 New York): range 10.73 USD, 6.0 x the average; O 1921.73 H 1929.21 L 1918.48 C 1920.05, tickvol 4,752; at a usual US release time (time match only)
+- gold spike: 2023-07-12 15:30 server (2023-07-12 08:30 New York): range 15.34 USD, 10.8 x the average; O 1934.99 H 1950.03 L 1934.69 C 1946.76, tickvol 4,855; at a usual US release time (time match only)
+- gold spike: 2023-07-13 15:30 server (2023-07-13 08:30 New York): range 11.09 USD, 5.8 x the average; O 1958.99 H 1963.53 L 1952.44 C 1954.76, tickvol 4,376; at a usual US release time (time match only)
+- gold spike: 2023-07-18 14:15 server (2023-07-18 07:15 New York): range 8.59 USD, 5.4 x the average; O 1963.56 H 1972.15 L 1963.56 C 1965.45, tickvol 2,481; not at a usual release time
+- gold spike: 2023-07-18 15:30 server (2023-07-18 08:30 New York): range 10.30 USD, 6.1 x the average; O 1966.98 H 1971.05 L 1960.75 C 1961.40, tickvol 4,150; at a usual US release time (time match only)
+- gold spike: 2023-07-26 21:30 server (2023-07-26 14:30 New York): range 11.54 USD, 7.4 x the average; O 1967.64 H 1978.24 L 1966.70 C 1976.16, tickvol 4,098; not at a usual release time
+- gold spike: 2023-07-27 15:30 server (2023-07-27 08:30 New York): range 12.23 USD, 5.8 x the average; O 1973.89 H 1975.30 L 1963.07 C 1964.25, tickvol 3,952; at a usual US release time (time match only)
+- gold spike: 2023-07-27 16:30 server (2023-07-27 09:30 New York): range 11.82 USD, 5.1 x the average; O 1956.47 H 1956.62 L 1944.80 C 1947.17, tickvol 4,259; not at a usual release time
+- gold spike: 2023-08-04 15:30 server (2023-08-04 08:30 New York): range 17.78 USD, 10.7 x the average; O 1932.13 H 1942.87 L 1925.09 C 1939.69, tickvol 4,805; at a usual US release time (time match only)
+- gold spike: 2023-08-15 15:30 server (2023-08-15 08:30 New York): range 8.56 USD, 5.8 x the average; O 1903.92 H 1905.00 L 1896.44 C 1903.15, tickvol 4,114; at a usual US release time (time match only)
+- gold spike: 2023-08-23 16:45 server (2023-08-23 09:45 New York): range 8.66 USD, 6.0 x the average; O 1910.25 H 1918.91 L 1910.25 C 1917.93, tickvol 4,130; not at a usual release time
+- gold spike: 2023-08-25 17:00 server (2023-08-25 10:00 New York): range 10.94 USD, 8.5 x the average; O 1915.30 H 1922.23 L 1911.29 C 1920.19, tickvol 4,455; at a usual US release time (time match only)
+- gold spike: 2023-08-25 17:15 server (2023-08-25 10:15 New York): range 12.56 USD, 9.1 x the average; O 1920.19 H 1922.35 L 1909.79 C 1911.11, tickvol 4,351; not at a usual release time
+- gold spike: 2023-08-29 17:00 server (2023-08-29 10:00 New York): range 11.73 USD, 9.9 x the average; O 1921.02 H 1932.53 L 1920.80 C 1930.54, tickvol 4,440; at a usual US release time (time match only)
+- gold spike: 2023-09-01 15:30 server (2023-09-01 08:30 New York): range 7.30 USD, 6.2 x the average; O 1945.70 H 1952.91 L 1945.61 C 1948.29, tickvol 4,236; at a usual US release time (time match only)
+- gold spike: 2023-09-01 16:30 server (2023-09-01 09:30 New York): range 7.54 USD, 6.1 x the average; O 1948.40 H 1951.47 L 1943.93 C 1945.81, tickvol 3,722; not at a usual release time
+- gold spike: 2023-09-05 15:30 server (2023-09-05 08:30 New York): range 5.46 USD, 5.5 x the average; O 1929.15 H 1933.44 L 1927.98 C 1932.76, tickvol 2,126; at a usual US release time (time match only)
+- gold spike: 2023-09-05 16:45 server (2023-09-05 09:45 New York): range 6.95 USD, 6.1 x the average; O 1931.84 H 1933.77 L 1926.82 C 1927.75, tickvol 3,127; not at a usual release time
+- gold spike: 2023-09-06 17:00 server (2023-09-06 10:00 New York): range 8.80 USD, 7.7 x the average; O 1928.08 H 1928.08 L 1919.28 C 1922.22, tickvol 4,163; at a usual US release time (time match only)
+- gold spike: 2023-09-08 16:45 server (2023-09-08 09:45 New York): range 6.81 USD, 5.7 x the average; O 1922.35 H 1928.89 L 1922.08 C 1928.63, tickvol 2,409; not at a usual release time
+- gold spike: 2023-09-13 15:30 server (2023-09-13 08:30 New York): range 8.12 USD, 6.6 x the average; O 1911.53 H 1913.70 L 1905.58 C 1910.60, tickvol 4,442; at a usual US release time (time match only)
+- gold spike: 2023-09-20 16:30 server (2023-09-20 09:30 New York): range 7.98 USD, 7.6 x the average; O 1933.15 H 1941.12 L 1933.14 C 1940.60, tickvol 2,534; not at a usual release time
+- gold spike: 2023-09-20 21:00 server (2023-09-20 14:00 New York): range 6.85 USD, 5.8 x the average; O 1946.19 H 1946.19 L 1939.34 C 1941.94, tickvol 4,071; at a usual US release time (time match only)
+- gold spike: 2023-09-25 17:15 server (2023-09-25 10:15 New York): range 7.85 USD, 6.8 x the average; O 1922.88 H 1922.99 L 1915.14 C 1916.59, tickvol 2,834; not at a usual release time
+- gold spike: 2023-09-29 17:00 server (2023-09-29 10:00 New York): range 10.44 USD, 5.7 x the average; O 1870.52 H 1871.73 L 1861.29 C 1862.47, tickvol 3,347; at a usual US release time (time match only)
+- gold spike: 2023-10-06 15:30 server (2023-10-06 08:30 New York): range 8.75 USD, 5.5 x the average; O 1819.57 H 1819.76 L 1811.01 C 1812.34, tickvol 4,545; at a usual US release time (time match only)
+- gold spike: 2023-10-09 01:00 server (2023-10-08 18:00 New York): range 10.10 USD, 5.1 x the average; O 1845.14 H 1855.24 L 1845.14 C 1851.31, tickvol 2,023; first hour after the 01:00 reopen
+- gold spike: 2023-10-12 15:30 server (2023-10-12 08:30 New York): range 9.28 USD, 5.8 x the average; O 1884.63 H 1884.63 L 1875.35 C 1878.64, tickvol 4,172; at a usual US release time (time match only)
+- gold spike: 2023-10-13 15:15 server (2023-10-13 08:15 New York): range 9.81 USD, 5.3 x the average; O 1898.39 H 1906.80 L 1896.99 C 1904.81, tickvol 2,993; not at a usual release time
+- gold spike: 2023-10-13 15:30 server (2023-10-13 08:30 New York): range 14.29 USD, 7.4 x the average; O 1904.89 H 1919.18 L 1904.89 C 1911.07, tickvol 4,179; at a usual US release time (time match only)
+- gold spike: 2023-10-25 17:00 server (2023-10-25 10:00 New York): range 10.89 USD, 5.3 x the average; O 1985.13 H 1985.75 L 1974.86 C 1976.69, tickvol 3,432; at a usual US release time (time match only)
+- gold spike: 2023-10-25 18:00 server (2023-10-25 11:00 New York): range 14.49 USD, 6.8 x the average; O 1977.12 H 1977.60 L 1963.11 C 1975.20, tickvol 3,462; not at a usual release time
+- gold spike: 2023-11-01 21:30 server (2023-11-01 14:30 New York): range 11.36 USD, 5.6 x the average; O 1978.63 H 1982.29 L 1970.93 C 1970.94, tickvol 3,698; not at a usual release time
+- gold spike: 2023-11-03 15:30 server (2023-11-03 08:30 New York): range 15.21 USD, 9.7 x the average; O 1988.91 H 2003.83 L 1988.62 C 2003.40, tickvol 4,244; at a usual US release time (time match only)
+- gold spike: 2023-11-03 16:15 server (2023-11-03 09:15 New York): range 15.17 USD, 8.6 x the average; O 2001.10 H 2001.72 L 1986.55 C 1989.14, tickvol 4,208; not at a usual release time
+- gold spike: 2023-11-03 16:30 server (2023-11-03 09:30 New York): range 11.45 USD, 6.1 x the average; O 1989.14 H 1999.37 L 1987.92 C 1998.65, tickvol 4,144; not at a usual release time
+- gold spike: 2023-11-13 01:30 server (2023-11-12 18:30 New York): range 14.84 USD, 8.0 x the average; O 1940.38 H 1940.40 L 1925.56 C 1939.66, tickvol 454; first hour after the 01:00 reopen
+- gold spike: 2023-11-14 15:30 server (2023-11-14 08:30 New York): range 17.68 USD, 12.6 x the average; O 1945.71 H 1959.18 L 1941.50 C 1956.52, tickvol 4,291; at a usual US release time (time match only)
+- gold spike: 2023-11-14 16:30 server (2023-11-14 09:30 New York): range 11.93 USD, 7.3 x the average; O 1959.79 H 1970.88 L 1958.95 C 1968.80, tickvol 3,851; not at a usual release time
+- gold spike: 2023-11-15 15:30 server (2023-11-15 08:30 New York): range 11.79 USD, 6.2 x the average; O 1971.48 H 1975.24 L 1963.45 C 1964.04, tickvol 3,942; at a usual US release time (time match only)
+- gold spike: 2023-11-16 16:30 server (2023-11-16 09:30 New York): range 8.25 USD, 5.1 x the average; O 1971.97 H 1979.92 L 1971.67 C 1979.48, tickvol 3,072; not at a usual release time
+- gold spike: 2023-11-22 17:00 server (2023-11-22 10:00 New York): range 9.59 USD, 5.5 x the average; O 2001.74 H 2001.74 L 1992.15 C 1993.30, tickvol 3,525; at a usual US release time (time match only)
+- gold spike: 2023-11-27 01:00 server (2023-11-26 18:00 New York): range 9.64 USD, 6.4 x the average; O 2000.31 H 2009.90 L 2000.26 C 2002.06, tickvol 571; first hour after the 01:00 reopen
+- gold spike: 2023-11-27 03:15 server (2023-11-26 20:15 New York): range 12.19 USD, 7.4 x the average; O 2006.02 H 2018.09 L 2005.90 C 2017.01, tickvol 3,128; not at a usual release time
+- gold spike: 2023-12-01 17:15 server (2023-12-01 10:15 New York): range 9.65 USD, 5.1 x the average; O 2045.68 H 2053.30 L 2043.65 C 2048.51, tickvol 3,903; not at a usual release time
+- gold spike: 2023-12-01 18:00 server (2023-12-01 11:00 New York): range 12.02 USD, 6.1 x the average; O 2049.37 H 2056.86 L 2044.84 C 2056.05, tickvol 4,286; not at a usual release time
+- gold spike: 2023-12-04 01:15 server (2023-12-03 18:15 New York): range 61.82 USD, 26.3 x the average; O 2075.24 H 2136.61 L 2074.79 C 2129.09, tickvol 1,908; first hour after the 01:00 reopen
+- gold spike: 2023-12-04 01:30 server (2023-12-03 18:30 New York): range 35.32 USD, 11.8 x the average; O 2129.79 H 2145.17 L 2109.85 C 2119.29, tickvol 1,390; first hour after the 01:00 reopen
+- gold spike: 2023-12-04 01:45 server (2023-12-03 18:45 New York): range 19.88 USD, 5.9 x the average; O 2119.09 H 2134.51 L 2114.63 C 2117.75, tickvol 2,251; first hour after the 01:00 reopen
+- gold spike: 2023-12-08 15:30 server (2023-12-08 08:30 New York): range 13.25 USD, 6.2 x the average; O 2027.55 H 2027.72 L 2014.47 C 2023.27, tickvol 4,601; at a usual US release time (time match only)
+- gold spike: 2023-12-12 15:30 server (2023-12-12 08:30 New York): range 12.81 USD, 7.0 x the average; O 1991.10 H 1996.78 L 1983.97 C 1985.31, tickvol 4,290; at a usual US release time (time match only)
+- gold spike: 2023-12-13 21:00 server (2023-12-13 14:00 New York): range 22.91 USD, 14.4 x the average; O 1981.98 H 2004.86 L 1981.95 C 2003.47, tickvol 4,251; at a usual US release time (time match only)
+- gold spike: 2023-12-13 21:30 server (2023-12-13 14:30 New York): range 13.25 USD, 7.0 x the average; O 2006.12 H 2016.18 L 2002.93 C 2015.48, tickvol 3,971; not at a usual release time
+- gold spike: 2023-12-15 15:30 server (2023-12-15 08:30 New York): range 17.09 USD, 7.4 x the average; O 2042.52 H 2044.08 L 2026.99 C 2028.60, tickvol 4,172; at a usual US release time (time match only)
+- gold spike: 2023-12-15 20:15 server (2023-12-15 13:15 New York): range 11.29 USD, 5.0 x the average; O 2031.87 H 2031.87 L 2020.58 C 2021.61, tickvol 2,754; not at a usual release time
+- gold spike: 2023-12-21 15:30 server (2023-12-21 08:30 New York): range 13.93 USD, 7.7 x the average; O 2036.05 H 2046.03 L 2032.10 C 2043.27, tickvol 3,738; at a usual US release time (time match only)
+- gold spike: 2024-01-03 17:00 server (2024-01-03 10:00 New York): range 12.44 USD, 5.5 x the average; O 2037.08 H 2048.78 L 2036.34 C 2040.63, tickvol 4,160; at a usual US release time (time match only)
+- gold spike: 2024-01-05 15:30 server (2024-01-05 08:30 New York): range 12.67 USD, 7.2 x the average; O 2037.16 H 2037.16 L 2024.49 C 2034.00, tickvol 4,722; at a usual US release time (time match only)
+- gold spike: 2024-01-05 15:45 server (2024-01-05 08:45 New York): range 11.94 USD, 6.5 x the average; O 2033.99 H 2041.92 L 2029.98 C 2040.02, tickvol 4,186; not at a usual release time
+- gold spike: 2024-01-05 17:00 server (2024-01-05 10:00 New York): range 13.96 USD, 6.6 x the average; O 2049.42 H 2063.38 L 2049.42 C 2060.11, tickvol 4,535; at a usual US release time (time match only)
+- gold spike: 2024-01-11 15:30 server (2024-01-11 08:30 New York): range 12.19 USD, 6.7 x the average; O 2037.37 H 2037.37 L 2025.18 C 2030.77, tickvol 4,705; at a usual US release time (time match only)
+- gold spike: 2024-01-16 15:30 server (2024-01-16 08:30 New York): range 12.02 USD, 7.1 x the average; O 2033.00 H 2045.02 L 2033.00 C 2043.13, tickvol 3,548; at a usual US release time (time match only)
+- gold spike: 2024-01-25 15:30 server (2024-01-25 08:30 New York): range 13.80 USD, 6.8 x the average; O 2016.82 H 2023.07 L 2009.27 C 2019.15, tickvol 3,881; at a usual US release time (time match only)
+- gold spike: 2024-01-30 17:00 server (2024-01-30 10:00 New York): range 12.90 USD, 7.1 x the average; O 2046.57 H 2048.20 L 2035.30 C 2035.68, tickvol 4,145; at a usual US release time (time match only)
+- gold spike: 2024-01-31 21:00 server (2024-01-31 14:00 New York): range 9.10 USD, 5.5 x the average; O 2046.25 H 2048.48 L 2039.38 C 2045.29, tickvol 4,051; at a usual US release time (time match only)
+- gold spike: 2024-01-31 21:30 server (2024-01-31 14:30 New York): range 9.70 USD, 5.4 x the average; O 2042.64 H 2050.58 L 2040.88 C 2048.80, tickvol 4,222; not at a usual release time
+- gold spike: 2024-01-31 22:00 server (2024-01-31 15:00 New York): range 14.99 USD, 7.7 x the average; O 2044.94 H 2045.86 L 2030.87 C 2036.51, tickvol 4,193; not at a usual release time
+- gold spike: 2024-02-02 15:30 server (2024-02-02 08:30 New York): range 19.49 USD, 8.5 x the average; O 2052.39 H 2052.63 L 2033.14 C 2038.91, tickvol 4,770; at a usual US release time (time match only)
+- gold spike: 2024-02-07 16:30 server (2024-02-07 09:30 New York): range 9.14 USD, 6.3 x the average; O 2034.56 H 2041.85 L 2032.71 C 2040.33, tickvol 2,877; not at a usual release time
+- gold spike: 2024-02-09 15:30 server (2024-02-09 08:30 New York): range 11.27 USD, 7.6 x the average; O 2027.04 H 2037.20 L 2025.93 C 2029.34, tickvol 4,115; at a usual US release time (time match only)
+- gold spike: 2024-02-13 15:30 server (2024-02-13 08:30 New York): range 21.58 USD, 15.8 x the average; O 2029.22 H 2032.37 L 2010.79 C 2011.62, tickvol 4,423; at a usual US release time (time match only)
+- gold spike: 2024-02-13 15:45 server (2024-02-13 08:45 New York): range 9.64 USD, 6.2 x the average; O 2011.60 H 2012.62 L 2002.98 C 2004.39, tickvol 3,867; not at a usual release time
+- gold spike: 2024-02-15 15:30 server (2024-02-15 08:30 New York): range 8.45 USD, 5.4 x the average; O 1999.13 H 2004.27 L 1995.82 C 2003.42, tickvol 4,182; at a usual US release time (time match only)
+- gold spike: 2024-02-16 15:30 server (2024-02-16 08:30 New York): range 11.48 USD, 8.0 x the average; O 2006.41 H 2006.59 L 1995.11 C 1998.54, tickvol 4,076; at a usual US release time (time match only)
+- gold spike: 2024-02-16 17:00 server (2024-02-16 10:00 New York): range 7.86 USD, 5.1 x the average; O 1998.00 H 2005.28 L 1997.42 C 2004.50, tickvol 3,346; at a usual US release time (time match only)
+- gold spike: 2024-02-29 15:30 server (2024-02-29 08:30 New York): range 12.70 USD, 9.9 x the average; O 2032.11 H 2044.06 L 2031.36 C 2043.89, tickvol 4,411; at a usual US release time (time match only)
+- gold spike: 2024-03-01 17:00 server (2024-03-01 10:00 New York): range 8.92 USD, 5.5 x the average; O 2047.11 H 2056.03 L 2047.11 C 2055.70, tickvol 3,994; at a usual US release time (time match only)
+- gold spike: 2024-03-05 15:30 server (2024-03-05 08:30 New York): range 16.63 USD, 6.5 x the average; O 2131.76 H 2141.76 L 2125.13 C 2128.09, tickvol 4,277; at a usual US release time (time match only)
+- gold spike: 2024-03-06 17:00 server (2024-03-06 10:00 New York): range 13.26 USD, 5.5 x the average; O 2144.73 H 2145.61 L 2132.35 C 2141.39, tickvol 4,008; at a usual US release time (time match only)
+- gold spike: 2024-03-08 15:30 server (2024-03-08 08:30 New York): range 29.25 USD, 12.6 x the average; O 2164.02 H 2185.39 L 2156.14 C 2180.81, tickvol 4,816; at a usual US release time (time match only)
+- gold spike: 2024-03-12 15:30 server (2024-03-12 08:30 New York): range 21.76 USD, 10.5 x the average; O 2169.95 H 2182.04 L 2160.28 C 2179.69, tickvol 4,815; at a usual US release time (time match only)
+- gold spike: 2024-03-12 15:45 server (2024-03-12 08:45 New York): range 11.80 USD, 5.2 x the average; O 2179.57 H 2181.65 L 2169.85 C 2169.89, tickvol 3,725; not at a usual release time
+- gold spike: 2024-03-20 21:00 server (2024-03-20 14:00 New York): range 18.20 USD, 10.7 x the average; O 2157.37 H 2175.07 L 2156.87 C 2167.83, tickvol 4,376; at a usual US release time (time match only)
+- gold spike: 2024-03-20 21:30 server (2024-03-20 14:30 New York): range 14.18 USD, 7.3 x the average; O 2169.00 H 2176.53 L 2162.35 C 2174.32, tickvol 4,517; not at a usual release time
+- gold spike: 2024-03-20 21:45 server (2024-03-20 14:45 New York): range 11.08 USD, 5.4 x the average; O 2174.49 H 2183.75 L 2172.67 C 2181.94, tickvol 4,047; not at a usual release time
+- gold spike: 2024-03-21 01:15 server (2024-03-20 18:15 New York): range 29.68 USD, 11.8 x the average; O 2193.22 H 2222.65 L 2192.97 C 2208.12, tickvol 2,357; first hour after the 01:00 reopen
+- gold spike: 2024-03-26 12:30 server (2024-03-26 05:30 New York): range 10.13 USD, 5.2 x the average; O 2185.09 H 2195.22 L 2185.09 C 2191.95, tickvol 2,339; not at a usual release time
+- gold spike: 2024-03-26 16:30 server (2024-03-26 09:30 New York): range 11.56 USD, 5.2 x the average; O 2188.88 H 2189.99 L 2178.43 C 2180.95, tickvol 3,008; not at a usual release time
+- gold spike: 2024-03-27 12:30 server (2024-03-27 05:30 New York): range 14.49 USD, 5.6 x the average; O 2179.96 H 2193.99 L 2179.50 C 2189.01, tickvol 1,258; not at a usual release time
+- gold spike: 2024-04-08 05:30 server (2024-04-07 22:30 New York): range 26.42 USD, 6.0 x the average; O 2327.47 H 2353.89 L 2327.47 C 2344.72, tickvol 3,462; not at a usual release time
+- gold spike: 2024-04-09 17:30 server (2024-04-09 10:30 New York): range 18.98 USD, 5.7 x the average; O 2361.01 H 2364.23 L 2345.25 C 2346.43, tickvol 3,834; not at a usual release time
+- gold spike: 2024-04-10 15:30 server (2024-04-10 08:30 New York): range 21.84 USD, 6.6 x the average; O 2349.61 H 2349.61 L 2327.77 C 2338.57, tickvol 4,887; at a usual US release time (time match only)
+- gold spike: 2024-04-19 04:30 server (2024-04-18 21:30 New York): range 19.71 USD, 5.6 x the average; O 2395.75 H 2415.25 L 2395.54 C 2412.95, tickvol 4,573; not at a usual release time
+- gold spike: 2024-04-23 04:30 server (2024-04-22 21:30 New York): range 24.76 USD, 6.2 x the average; O 2329.79 H 2330.09 L 2305.33 C 2305.60, tickvol 4,162; not at a usual release time
+- gold spike: 2024-04-25 17:30 server (2024-04-25 10:30 New York): range 20.23 USD, 6.0 x the average; O 2324.90 H 2344.87 L 2324.64 C 2340.96, tickvol 4,486; not at a usual release time
+- gold spike: 2024-05-01 21:30 server (2024-05-01 14:30 New York): range 17.76 USD, 5.6 x the average; O 2313.45 H 2324.93 L 2307.17 C 2324.18, tickvol 4,862; not at a usual release time
+- gold spike: 2024-05-03 15:30 server (2024-05-03 08:30 New York): range 25.26 USD, 8.4 x the average; O 2295.44 H 2320.63 L 2295.37 C 2303.03, tickvol 8,072; at a usual US release time (time match only)
+- gold spike: 2024-05-03 16:30 server (2024-05-03 09:30 New York): range 27.33 USD, 8.5 x the average; O 2301.01 H 2304.44 L 2277.11 C 2286.39, tickvol 7,602; not at a usual release time
+- gold spike: 2024-05-09 15:30 server (2024-05-09 08:30 New York): range 14.98 USD, 6.3 x the average; O 2313.79 H 2328.77 L 2313.79 C 2327.52, tickvol 6,224; at a usual US release time (time match only)
+- gold spike: 2024-05-09 16:00 server (2024-05-09 09:00 New York): range 14.70 USD, 5.9 x the average; O 2326.74 H 2326.74 L 2312.04 C 2314.89, tickvol 6,265; not at a usual release time
+- gold spike: 2024-05-15 15:30 server (2024-05-15 08:30 New York): range 19.07 USD, 7.6 x the average; O 2360.73 H 2378.57 L 2359.50 C 2375.67, tickvol 8,284; at a usual US release time (time match only)
+- gold spike: 2024-05-22 17:00 server (2024-05-22 10:00 New York): range 18.27 USD, 6.1 x the average; O 2411.62 H 2411.63 L 2393.36 C 2393.83, tickvol 6,683; at a usual US release time (time match only)
+- gold spike: 2024-05-31 16:45 server (2024-05-31 09:45 New York): range 12.54 USD, 5.0 x the average; O 2353.02 H 2356.11 L 2343.57 C 2348.15, tickvol 4,496; not at a usual release time
+- gold spike: 2024-06-07 11:00 server (2024-06-07 04:00 New York): range 22.92 USD, 7.4 x the average; O 2373.56 H 2373.90 L 2350.98 C 2351.16, tickvol 3,984; not at a usual release time
+- gold spike: 2024-06-07 15:30 server (2024-06-07 08:30 New York): range 19.66 USD, 5.1 x the average; O 2332.84 H 2333.29 L 2313.63 C 2319.60, tickvol 5,467; at a usual US release time (time match only)
+- gold spike: 2024-06-12 15:30 server (2024-06-12 08:30 New York): range 18.21 USD, 8.0 x the average; O 2313.19 H 2330.54 L 2312.33 C 2329.46, tickvol 5,146; at a usual US release time (time match only)
+- gold spike: 2024-06-12 16:30 server (2024-06-12 09:30 New York): range 14.01 USD, 5.7 x the average; O 2340.37 H 2341.04 L 2327.03 C 2328.44, tickvol 5,059; not at a usual release time
+- gold spike: 2024-06-13 15:30 server (2024-06-13 08:30 New York): range 21.80 USD, 5.9 x the average; O 2307.22 H 2326.63 L 2304.83 C 2318.84, tickvol 4,964; at a usual US release time (time match only)
+- gold spike: 2024-06-21 16:45 server (2024-06-21 09:45 New York): range 14.70 USD, 5.5 x the average; O 2349.56 H 2349.56 L 2334.86 C 2340.45, tickvol 5,565; not at a usual release time
+- gold spike: 2024-07-05 15:30 server (2024-07-05 08:30 New York): range 26.26 USD, 14.8 x the average; O 2366.23 H 2376.21 L 2349.95 C 2373.04, tickvol 6,042; at a usual US release time (time match only)
+- gold spike: 2024-07-09 17:00 server (2024-07-09 10:00 New York): range 14.77 USD, 6.1 x the average; O 2367.73 H 2371.53 L 2356.76 C 2360.70, tickvol 5,065; at a usual US release time (time match only)
+- gold spike: 2024-07-11 15:30 server (2024-07-11 08:30 New York): range 30.70 USD, 14.4 x the average; O 2378.47 H 2408.42 L 2377.72 C 2407.78, tickvol 5,861; at a usual US release time (time match only)
+- gold spike: 2024-07-11 16:30 server (2024-07-11 09:30 New York): range 13.35 USD, 5.2 x the average; O 2408.35 H 2409.34 L 2395.99 C 2399.77, tickvol 5,711; not at a usual release time
+- gold spike: 2024-07-17 17:00 server (2024-07-17 10:00 New York): range 19.67 USD, 5.3 x the average; O 2482.99 H 2483.71 L 2464.04 C 2467.61, tickvol 5,248; at a usual US release time (time match only)
+- gold spike: 2024-07-25 04:30 server (2024-07-24 21:30 New York): range 18.86 USD, 5.6 x the average; O 2387.99 H 2389.34 L 2370.48 C 2377.71, tickvol 4,913; not at a usual release time
+- gold spike: 2024-08-02 15:30 server (2024-08-02 08:30 New York): range 21.62 USD, 5.4 x the average; O 2456.22 H 2477.62 L 2456.00 C 2471.00, tickvol 5,524; at a usual US release time (time match only)
+- gold spike: 2024-08-02 17:30 server (2024-08-02 10:30 New York): range 31.36 USD, 7.3 x the average; O 2464.54 H 2465.59 L 2434.23 C 2436.63, tickvol 6,006; not at a usual release time
+- gold spike: 2024-08-02 18:00 server (2024-08-02 11:00 New York): range 24.13 USD, 5.3 x the average; O 2431.56 H 2435.66 L 2411.53 C 2413.52, tickvol 5,441; not at a usual release time
+- gold spike: 2024-08-14 15:30 server (2024-08-14 08:30 New York): range 17.47 USD, 6.2 x the average; O 2470.99 H 2479.96 L 2462.49 C 2470.52, tickvol 5,677; at a usual US release time (time match only)
+- gold spike: 2024-08-14 16:15 server (2024-08-14 09:15 New York): range 16.31 USD, 5.5 x the average; O 2465.69 H 2465.79 L 2449.48 C 2450.88, tickvol 4,963; not at a usual release time
+- gold spike: 2024-08-15 15:30 server (2024-08-15 08:30 New York): range 16.56 USD, 5.5 x the average; O 2467.06 H 2467.06 L 2450.50 C 2453.27, tickvol 5,663; at a usual US release time (time match only)
+- gold spike: 2024-08-15 15:45 server (2024-08-15 08:45 New York): range 15.48 USD, 5.1 x the average; O 2453.32 H 2456.57 L 2441.09 C 2441.15, tickvol 5,288; not at a usual release time
+- gold spike: 2024-08-16 15:45 server (2024-08-16 08:45 New York): range 19.56 USD, 6.3 x the average; O 2475.23 H 2492.38 L 2472.82 C 2491.68, tickvol 4,701; not at a usual release time
+- gold spike: 2024-08-20 18:00 server (2024-08-20 11:00 New York): range 15.48 USD, 5.0 x the average; O 2523.86 H 2524.00 L 2508.52 C 2509.98, tickvol 4,172; not at a usual release time
+- gold spike: 2024-08-23 17:00 server (2024-08-23 10:00 New York): range 20.50 USD, 7.7 x the average; O 2498.18 H 2517.90 L 2497.40 C 2517.12, tickvol 6,158; at a usual US release time (time match only)
+- gold spike: 2024-08-29 15:30 server (2024-08-29 08:30 New York): range 15.06 USD, 5.4 x the average; O 2515.78 H 2519.76 L 2504.70 C 2505.21, tickvol 5,230; at a usual US release time (time match only)
+- gold spike: 2024-09-03 15:00 server (2024-09-03 08:00 New York): range 15.08 USD, 6.9 x the average; O 2489.70 H 2502.24 L 2487.16 C 2498.06, tickvol 4,543; not at a usual release time
+- gold spike: 2024-09-03 16:30 server (2024-09-03 09:30 New York): range 13.55 USD, 5.5 x the average; O 2492.98 H 2493.87 L 2480.32 C 2481.83, tickvol 4,915; not at a usual release time
+- gold spike: 2024-09-04 17:00 server (2024-09-04 10:00 New York): range 15.13 USD, 5.2 x the average; O 2485.16 H 2499.45 L 2484.32 C 2491.55, tickvol 5,827; at a usual US release time (time match only)
+- gold spike: 2024-09-06 15:30 server (2024-09-06 08:30 New York): range 22.05 USD, 9.7 x the average; O 2515.49 H 2529.28 L 2507.23 C 2524.74, tickvol 6,148; at a usual US release time (time match only)
+- gold spike: 2024-09-06 17:30 server (2024-09-06 10:30 New York): range 15.13 USD, 5.7 x the average; O 2505.23 H 2515.66 L 2500.53 C 2513.40, tickvol 5,648; not at a usual release time
+- gold spike: 2024-09-11 15:30 server (2024-09-11 08:30 New York): range 19.40 USD, 7.9 x the average; O 2518.42 H 2523.44 L 2504.04 C 2504.59, tickvol 6,411; at a usual US release time (time match only)
+- gold spike: 2024-09-12 16:00 server (2024-09-12 09:00 New York): range 20.32 USD, 8.0 x the average; O 2528.55 H 2542.45 L 2522.13 C 2538.21, tickvol 6,032; not at a usual release time
+- gold spike: 2024-09-18 21:00 server (2024-09-18 14:00 New York): range 24.44 USD, 10.2 x the average; O 2567.41 H 2591.48 L 2567.04 C 2588.76, tickvol 6,462; at a usual US release time (time match only)
+- gold spike: 2024-09-18 21:30 server (2024-09-18 14:30 New York): range 21.29 USD, 7.8 x the average; O 2594.47 H 2600.11 L 2578.82 C 2580.83, tickvol 6,311; not at a usual release time
+- gold spike: 2024-09-18 21:45 server (2024-09-18 14:45 New York): range 15.76 USD, 5.4 x the average; O 2580.59 H 2587.55 L 2571.79 C 2575.71, tickvol 6,297; not at a usual release time
+- gold spike: 2024-09-18 22:00 server (2024-09-18 15:00 New York): range 18.47 USD, 6.0 x the average; O 2575.59 H 2576.07 L 2557.60 C 2566.16, tickvol 6,543; not at a usual release time
+- gold spike: 2024-09-26 16:00 server (2024-09-26 09:00 New York): range 16.03 USD, 5.2 x the average; O 2677.32 H 2679.70 L 2663.67 C 2663.93, tickvol 5,628; not at a usual release time
+- gold spike: 2024-10-01 16:30 server (2024-10-01 09:30 New York): range 15.72 USD, 6.0 x the average; O 2654.00 H 2668.28 L 2652.56 C 2662.36, tickvol 6,100; not at a usual release time
+- gold spike: 2024-10-03 17:00 server (2024-10-03 10:00 New York): range 17.17 USD, 6.2 x the average; O 2646.92 H 2654.50 L 2637.33 C 2651.25, tickvol 5,650; at a usual US release time (time match only)
+- gold spike: 2024-10-04 15:30 server (2024-10-04 08:30 New York): range 19.38 USD, 7.3 x the average; O 2656.52 H 2656.61 L 2637.23 C 2640.98, tickvol 6,090; at a usual US release time (time match only)
+- gold spike: 2024-10-04 15:45 server (2024-10-04 08:45 New York): range 14.43 USD, 5.2 x the average; O 2640.99 H 2646.58 L 2632.15 C 2638.82, tickvol 6,176; not at a usual release time
+- gold spike: 2024-10-10 15:30 server (2024-10-10 08:30 New York): range 21.44 USD, 8.5 x the average; O 2612.60 H 2624.54 L 2603.10 C 2621.18, tickvol 6,408; at a usual US release time (time match only)
+- gold spike: 2024-11-06 08:15 server (2024-11-06 01:15 New York): range 20.17 USD, 5.6 x the average; O 2732.67 H 2735.77 L 2715.60 C 2717.13, tickvol 4,850; not at a usual release time
+- gold spike: 2024-11-06 08:30 server (2024-11-06 01:30 New York): range 19.35 USD, 5.1 x the average; O 2717.54 H 2720.75 L 2701.40 C 2704.21, tickvol 5,756; not at a usual release time
+- gold spike: 2024-11-25 01:00 server (2024-11-24 18:00 New York): range 23.80 USD, 6.3 x the average; O 2713.57 H 2714.85 L 2691.05 C 2713.61, tickvol 1,534; first hour after the 01:00 reopen
+- gold spike: 2024-11-25 05:15 server (2024-11-24 22:15 New York): range 35.58 USD, 8.0 x the average; O 2694.46 H 2694.53 L 2658.95 C 2671.42, tickvol 3,673; not at a usual release time
+- gold spike: 2024-12-06 03:00 server (2024-12-05 20:00 New York): range 17.73 USD, 5.8 x the average; O 2628.56 H 2630.51 L 2612.78 C 2615.69, tickvol 3,751; not at a usual release time
+- gold spike: 2024-12-18 21:00 server (2024-12-18 14:00 New York): range 20.61 USD, 8.8 x the average; O 2635.61 H 2635.92 L 2615.31 C 2616.65, tickvol 7,146; at a usual US release time (time match only)
+- gold spike: 2024-12-18 21:45 server (2024-12-18 14:45 New York): range 14.53 USD, 5.4 x the average; O 2618.24 H 2618.64 L 2604.11 C 2604.55, tickvol 6,390; not at a usual release time
+- gold spike: 2024-12-27 01:00 server (2024-12-26 18:00 New York): range 11.13 USD, 5.0 x the average; O 2632.92 H 2633.09 L 2621.96 C 2632.76, tickvol 1,046; first hour after the 01:00 reopen
+- gold spike: 2025-01-06 15:30 server (2025-01-06 08:30 New York): range 18.24 USD, 6.0 x the average; O 2642.40 H 2642.54 L 2624.30 C 2624.73, tickvol 6,482; at a usual US release time (time match only)
+- gold spike: 2025-01-07 17:00 server (2025-01-07 10:00 New York): range 15.71 USD, 5.8 x the average; O 2657.47 H 2657.47 L 2641.76 C 2648.52, tickvol 7,521; at a usual US release time (time match only)
+- gold spike: 2025-01-08 19:30 server (2025-01-08 12:30 New York): range 13.36 USD, 5.2 x the average; O 2662.81 H 2662.86 L 2649.50 C 2653.42, tickvol 4,639; not at a usual release time
+- gold spike: 2025-01-10 15:30 server (2025-01-10 08:30 New York): range 13.05 USD, 5.2 x the average; O 2676.75 H 2676.79 L 2663.74 C 2675.88, tickvol 5,350; at a usual US release time (time match only)
+- gold spike: 2025-01-29 21:30 server (2025-01-29 14:30 New York): range 13.03 USD, 5.8 x the average; O 2745.62 H 2757.80 L 2744.77 C 2754.48, tickvol 3,944; not at a usual release time
+- gold spike: 2025-02-07 15:30 server (2025-02-07 08:30 New York): range 18.21 USD, 6.2 x the average; O 2863.72 H 2870.80 L 2852.59 C 2863.06, tickvol 6,095; at a usual US release time (time match only)
+- gold spike: 2025-02-11 04:30 server (2025-02-10 21:30 New York): range 36.09 USD, 10.0 x the average; O 2939.86 H 2941.53 L 2905.44 C 2917.15, tickvol 4,869; not at a usual release time
+- gold spike: 2025-02-14 17:15 server (2025-02-14 10:15 New York): range 18.35 USD, 5.6 x the average; O 2914.48 H 2915.82 L 2897.47 C 2900.36, tickvol 5,242; not at a usual release time
+- gold spike: 2025-02-25 17:15 server (2025-02-25 10:15 New York): range 17.97 USD, 5.4 x the average; O 2927.80 H 2928.05 L 2910.08 C 2910.29, tickvol 5,264; not at a usual release time
+- gold spike: 2025-02-25 18:00 server (2025-02-25 11:00 New York): range 18.45 USD, 5.1 x the average; O 2905.85 H 2906.95 L 2888.50 C 2897.53, tickvol 4,966; not at a usual release time
+- gold spike: 2025-03-03 01:00 server (2025-03-02 18:00 New York): range 25.92 USD, 6.2 x the average; O 2853.35 H 2876.90 L 2850.98 C 2872.70, tickvol 3,107; first hour after the 01:00 reopen
+- gold spike: 2025-03-21 16:30 server (2025-03-21 09:30 New York): range 16.31 USD, 5.4 x the average; O 3029.83 H 3030.04 L 3013.73 C 3014.83, tickvol 5,499; not at a usual release time
+- gold spike: 2025-04-02 23:15 server (2025-04-02 16:15 New York): range 35.84 USD, 7.9 x the average; O 3117.44 H 3142.64 L 3106.80 C 3135.94, tickvol 4,319; not at a usual release time
+- gold spike: 2025-05-06 04:00 server (2025-05-05 21:00 New York): range 35.22 USD, 6.0 x the average; O 3329.64 H 3364.84 L 3329.62 C 3362.27, tickvol 5,137; not at a usual release time
+- gold spike: 2025-05-07 01:00 server (2025-05-06 18:00 New York): range 41.72 USD, 6.0 x the average; O 3435.34 H 3438.18 L 3396.46 C 3412.26, tickvol 3,938; first hour after the 01:00 reopen
+- gold spike: 2025-06-12 10:30 server (2025-06-12 03:30 New York): range 31.88 USD, 5.8 x the average; O 3369.95 H 3370.53 L 3338.65 C 3342.38, tickvol 4,373; not at a usual release time
+- gold spike: 2025-07-03 15:30 server (2025-07-03 08:30 New York): range 37.69 USD, 10.5 x the average; O 3349.29 H 3349.29 L 3311.60 C 3312.22, tickvol 6,050; at a usual US release time (time match only)
+- gold spike: 2025-07-07 04:00 server (2025-07-06 21:00 New York): range 16.89 USD, 5.6 x the average; O 3326.60 H 3327.75 L 3310.86 C 3311.11, tickvol 4,340; not at a usual release time
+- gold spike: 2025-07-16 17:45 server (2025-07-16 10:45 New York): range 18.52 USD, 5.5 x the average; O 3325.32 H 3342.59 L 3324.07 C 3338.14, tickvol 4,074; not at a usual release time
+- gold spike: 2025-07-16 18:15 server (2025-07-16 11:15 New York): range 24.42 USD, 6.7 x the average; O 3348.71 H 3371.35 L 3346.93 C 3363.49, tickvol 6,580; not at a usual release time
+- gold spike: 2025-07-16 18:30 server (2025-07-16 11:30 New York): range 20.02 USD, 5.3 x the average; O 3363.49 H 3377.46 L 3357.44 C 3360.56, tickvol 6,262; not at a usual release time
+- gold spike: 2025-07-16 18:45 server (2025-07-16 11:45 New York): range 30.33 USD, 7.8 x the average; O 3360.56 H 3366.40 L 3336.07 C 3343.46, tickvol 5,933; not at a usual release time
+- gold spike: 2025-07-28 16:45 server (2025-07-28 09:45 New York): range 20.76 USD, 5.4 x the average; O 3321.99 H 3322.65 L 3301.89 C 3302.36, tickvol 5,077; not at a usual release time
+- gold spike: 2025-08-01 15:30 server (2025-08-01 08:30 New York): range 39.56 USD, 10.9 x the average; O 3301.24 H 3340.80 L 3301.24 C 3339.15, tickvol 5,939; at a usual US release time (time match only)
+- gold spike: 2025-08-08 21:00 server (2025-08-08 14:00 New York): range 27.96 USD, 5.0 x the average; O 3382.41 H 3403.96 L 3376.00 C 3397.24, tickvol 7,010; at a usual US release time (time match only)
+- gold spike: 2025-08-22 17:00 server (2025-08-22 10:00 New York): range 27.54 USD, 10.3 x the average; O 3333.77 H 3361.31 L 3333.77 C 3359.01, tickvol 6,270; at a usual US release time (time match only)
+- gold spike: 2025-08-26 03:00 server (2025-08-25 20:00 New York): range 19.45 USD, 8.3 x the average; O 3354.93 H 3370.72 L 3351.27 C 3368.87, tickvol 3,468; not at a usual release time
+- gold spike: 2025-09-05 15:30 server (2025-09-05 08:30 New York): range 33.24 USD, 8.1 x the average; O 3553.62 H 3586.84 L 3553.60 C 3583.65, tickvol 6,229; at a usual US release time (time match only)
+- gold spike: 2025-09-09 17:00 server (2025-09-09 10:00 New York): range 32.18 USD, 6.8 x the average; O 3666.19 H 3674.22 L 3642.04 C 3651.75, tickvol 6,370; at a usual US release time (time match only)
+- gold spike: 2025-09-11 15:30 server (2025-09-11 08:30 New York): range 31.38 USD, 7.4 x the average; O 3622.51 H 3644.07 L 3612.69 C 3637.15, tickvol 5,854; at a usual US release time (time match only)
+- gold spike: 2025-09-17 21:00 server (2025-09-17 14:00 New York): range 55.75 USD, 15.8 x the average; O 3685.90 H 3707.56 L 3651.81 C 3687.78, tickvol 6,503; at a usual US release time (time match only)
+- gold spike: 2025-09-17 21:30 server (2025-09-17 14:30 New York): range 24.78 USD, 5.9 x the average; O 3682.44 H 3684.79 L 3660.01 C 3663.50, tickvol 6,380; not at a usual release time
+- gold spike: 2025-10-02 17:30 server (2025-10-02 10:30 New York): range 29.49 USD, 5.5 x the average; O 3863.94 H 3866.02 L 3836.53 C 3837.96, tickvol 5,625; not at a usual release time
+- gold spike: 2025-10-14 08:30 server (2025-10-14 01:30 New York): range 60.75 USD, 8.5 x the average; O 4179.25 H 4179.67 L 4118.92 C 4119.79, tickvol 6,014; not at a usual release time
+- gold spike: 2025-10-17 04:30 server (2025-10-16 21:30 New York): range 59.03 USD, 5.5 x the average; O 4334.09 H 4337.65 L 4278.62 C 4290.40, tickvol 5,555; not at a usual release time
+- gold spike: 2025-10-21 11:00 server (2025-10-21 04:00 New York): range 57.16 USD, 5.5 x the average; O 4298.51 H 4301.95 L 4244.79 C 4244.80, tickvol 5,881; not at a usual release time
+- gold spike: 2025-10-22 03:00 server (2025-10-21 20:00 New York): range 89.74 USD, 5.7 x the average; O 4093.15 H 4093.86 L 4004.12 C 4036.59, tickvol 5,947; not at a usual release time
+- gold spike: 2025-12-05 18:00 server (2025-12-05 11:00 New York): range 42.54 USD, 7.9 x the average; O 4243.79 H 4245.74 L 4203.20 C 4203.60, tickvol 8,628; not at a usual release time
+- gold spike: 2025-12-10 21:00 server (2025-12-10 14:00 New York): range 29.13 USD, 6.4 x the average; O 4194.23 H 4219.87 L 4190.74 C 4212.26, tickvol 7,270; at a usual US release time (time match only)
+- gold spike: 2025-12-10 21:30 server (2025-12-10 14:30 New York): range 33.20 USD, 6.6 x the average; O 4198.86 H 4214.84 L 4181.64 C 4187.78, tickvol 9,448; not at a usual release time
+- gold spike: 2025-12-10 21:45 server (2025-12-10 14:45 New York): range 30.92 USD, 5.7 x the average; O 4187.74 H 4217.45 L 4186.53 C 4216.51, tickvol 8,612; not at a usual release time
+- gold spike: 2025-12-12 17:15 server (2025-12-12 10:15 New York): range 46.76 USD, 6.9 x the average; O 4343.55 H 4345.43 L 4298.67 C 4300.82, tickvol 9,936; not at a usual release time
+- gold spike: 2025-12-12 17:45 server (2025-12-12 10:45 New York): range 38.96 USD, 5.3 x the average; O 4317.40 H 4322.04 L 4283.08 C 4290.25, tickvol 9,727; not at a usual release time
+- gold spike: 2025-12-18 16:30 server (2025-12-18 09:30 New York): range 29.68 USD, 5.1 x the average; O 4332.80 H 4341.22 L 4311.54 C 4314.21, tickvol 8,962; not at a usual release time
+- gold spike: 2025-12-18 18:00 server (2025-12-18 11:00 New York): range 30.15 USD, 5.1 x the average; O 4338.28 H 4368.05 L 4337.90 C 4362.33, tickvol 6,989; not at a usual release time
+- gold spike: 2025-12-18 19:00 server (2025-12-18 12:00 New York): range 40.87 USD, 6.6 x the average; O 4360.33 H 4363.48 L 4322.61 C 4328.54, tickvol 8,665; not at a usual release time
+- gold spike: 2025-12-29 02:15 server (2025-12-28 19:15 New York): range 41.58 USD, 5.0 x the average; O 4524.07 H 4524.09 L 4482.51 C 4486.98, tickvol 6,974; not at a usual release time
+- gold spike: 2025-12-31 07:45 server (2025-12-31 00:45 New York): range 51.63 USD, 5.1 x the average; O 4324.96 H 4327.89 L 4276.26 C 4286.02, tickvol 5,445; not at a usual release time
+- gold spike: 2026-01-16 17:15 server (2026-01-16 10:15 New York): range 53.00 USD, 7.7 x the average; O 4616.10 H 4617.69 L 4564.69 C 4565.35, tickvol 8,883; not at a usual release time
+- gold spike: 2026-01-19 01:00 server (2026-01-18 18:00 New York): range 43.37 USD, 5.1 x the average; O 4626.70 H 4662.11 L 4618.74 C 4654.11, tickvol 2,783; first hour after the 01:00 reopen
+- gold spike: 2026-01-29 01:30 server (2026-01-28 18:30 New York): range 108.19 USD, 6.2 x the average; O 5490.34 H 5597.41 L 5489.22 C 5531.16, tickvol 7,639; first hour after the 01:00 reopen
+- gold spike: 2026-01-29 17:15 server (2026-01-29 10:15 New York): range 284.78 USD, 10.6 x the average; O 5383.97 H 5386.07 L 5101.29 C 5189.15, tickvol 7,108; not at a usual release time
+- gold spike: 2026-01-29 17:30 server (2026-01-29 10:30 New York): range 152.74 USD, 5.1 x the average; O 5189.15 H 5257.10 L 5104.36 C 5121.71, tickvol 8,062; not at a usual release time
+- gold spike: 2026-02-10 01:00 server (2026-02-09 18:00 New York): range 88.03 USD, 5.6 x the average; O 5055.89 H 5075.45 L 4987.42 C 5013.09, tickvol 3,426; first hour after the 01:00 reopen
+- gold spike: 2026-02-11 15:30 server (2026-02-11 08:30 New York): range 66.90 USD, 5.3 x the average; O 5081.54 H 5085.24 L 5018.34 C 5060.35, tickvol 7,063; at a usual US release time (time match only)
+- gold spike: 2026-02-12 18:00 server (2026-02-12 11:00 New York): range 121.81 USD, 10.8 x the average; O 5060.56 H 5068.35 L 4946.54 C 4951.31, tickvol 5,854; not at a usual release time
+- gold spike: 2026-02-12 18:15 server (2026-02-12 11:15 New York): range 87.23 USD, 7.0 x the average; O 4951.31 H 4965.79 L 4878.56 C 4897.62, tickvol 7,084; not at a usual release time
+- gold spike: 2026-02-12 18:30 server (2026-02-12 11:30 New York): range 74.32 USD, 5.6 x the average; O 4897.62 H 4969.14 L 4894.82 C 4953.81, tickvol 6,846; not at a usual release time
+- gold spike: 2026-02-17 15:45 server (2026-02-17 08:45 New York): range 54.56 USD, 5.1 x the average; O 4921.76 H 4924.38 L 4869.82 C 4870.81, tickvol 4,548; not at a usual release time
+- gold spike: 2026-02-17 16:00 server (2026-02-17 09:00 New York): range 58.09 USD, 5.2 x the average; O 4870.81 H 4899.79 L 4841.70 C 4896.44, tickvol 5,357; not at a usual release time
+- gold spike: 2026-02-20 17:00 server (2026-02-20 10:00 New York): range 74.72 USD, 7.8 x the average; O 5054.45 H 5064.18 L 4989.46 C 5022.57, tickvol 6,842; at a usual US release time (time match only)
+- gold spike: 2026-03-02 01:00 server (2026-03-01 18:00 New York): range 96.96 USD, 10.0 x the average; O 5277.67 H 5373.82 L 5276.86 C 5348.18, tickvol 3,978; first hour after the 01:00 reopen
+- gold spike: 2026-03-03 13:00 server (2026-03-03 06:00 New York): range 103.98 USD, 5.4 x the average; O 5248.57 H 5264.13 L 5160.15 C 5198.85, tickvol 5,500; not at a usual release time
+- gold spike: 2026-03-05 15:15 server (2026-03-05 08:15 New York): range 78.45 USD, 5.8 x the average; O 5155.89 H 5159.98 L 5081.53 C 5121.99, tickvol 6,054; not at a usual release time
+- gold spike: 2026-03-09 01:00 server (2026-03-08 18:00 New York): range 77.38 USD, 5.5 x the average; O 5177.36 H 5198.04 L 5120.66 C 5158.59, tickvol 4,218; first hour after the 01:00 reopen
+- gold spike: 2026-03-23 14:00 server (2026-03-23 07:00 New York): range 193.26 USD, 5.8 x the average; O 4269.03 H 4462.29 L 4269.03 C 4456.64, tickvol 6,736; not at a usual release time
+- gold spike: 2026-04-17 16:00 server (2026-04-17 09:00 New York): range 54.43 USD, 6.5 x the average; O 4846.93 H 4889.98 L 4835.55 C 4883.74, tickvol 6,360; not at a usual release time
+- gold spike: 2026-04-23 03:15 server (2026-04-22 20:15 New York): range 48.08 USD, 6.8 x the average; O 4699.79 H 4742.70 L 4694.62 C 4741.65, tickvol 6,189; not at a usual release time
+- gold spike: 2026-04-28 08:30 server (2026-04-28 01:30 New York): range 34.12 USD, 5.5 x the average; O 4658.48 H 4658.78 L 4624.66 C 4625.15, tickvol 5,931; not at a usual release time
+- gold spike: 2026-06-05 15:45 server (2026-06-05 08:45 New York): range 44.36 USD, 5.7 x the average; O 4446.01 H 4449.12 L 4404.76 C 4406.15, tickvol 5,725; not at a usual release time
+- gold spike: 2026-06-17 21:00 server (2026-06-17 14:00 New York): range 102.61 USD, 15.7 x the average; O 4379.68 H 4379.68 L 4277.07 C 4284.42, tickvol 7,204; at a usual US release time (time match only)
+- gold spike: 2026-06-17 21:30 server (2026-06-17 14:30 New York): range 56.46 USD, 7.2 x the average; O 4292.69 H 4326.39 L 4269.93 C 4323.20, tickvol 7,267; not at a usual release time
+- gold spike: 2026-06-17 21:45 server (2026-06-17 14:45 New York): range 52.87 USD, 6.3 x the average; O 4323.20 H 4331.73 L 4278.86 C 4286.18, tickvol 6,826; not at a usual release time
+- gold spike: 2026-06-30 04:00 server (2026-06-29 21:00 New York): range 44.88 USD, 5.2 x the average; O 3987.33 H 3987.33 L 3942.45 C 3958.14, tickvol 6,290; not at a usual release time
+- gold spike: 2026-07-01 16:30 server (2026-07-01 09:30 New York): range 58.39 USD, 7.2 x the average; O 4046.95 H 4100.16 L 4041.77 C 4098.09, tickvol 6,290; not at a usual release time
+- gold spike: 2026-07-02 15:30 server (2026-07-02 08:30 New York): range 75.81 USD, 8.0 x the average; O 4064.48 H 4140.29 L 4064.48 C 4132.59, tickvol 6,701; at a usual US release time (time match only)
+- gold spike: 2026-07-10 17:30 server (2026-07-10 10:30 New York): range 34.80 USD, 5.5 x the average; O 4105.49 H 4107.83 L 4073.03 C 4099.25, tickvol 5,929; not at a usual release time
+- gold spike: 2026-07-14 15:30 server (2026-07-14 08:30 New York): range 72.97 USD, 9.6 x the average; O 4030.00 H 4102.75 L 4029.78 C 4092.86, tickvol 6,689; at a usual US release time (time match only)
+- gold spike: 2026-07-29 21:00 server (2026-07-29 14:00 New York): range 43.77 USD, 6.7 x the average; O 4044.16 H 4086.10 L 4042.33 C 4081.06, tickvol 6,658; at a usual US release time (time match only)
+- gold spike: 2026-08-07 15:30 server (2026-08-07 08:30 New York): range 61.32 USD, 6.6 x the average; O 4310.16 H 4370.60 L 4309.28 C 4366.97, tickvol 6,381; at a usual US release time (time match only)
+- gold spike: 2026-08-12 15:30 server (2026-08-12 08:30 New York): range 55.47 USD, 7.4 x the average; O 4426.22 H 4438.12 L 4382.65 C 4428.63, tickvol 6,166; at a usual US release time (time match only)
+- gold spike: 2026-08-19 15:30 server (2026-08-19 08:30 New York): range 51.87 USD, 6.5 x the average; O 4369.41 H 4420.55 L 4368.68 C 4417.51, tickvol 5,915; at a usual US release time (time match only)
+- gold spike: 2026-08-28 17:00 server (2026-08-28 10:00 New York): range 87.06 USD, 11.5 x the average; O 4604.84 H 4631.49 L 4544.43 C 4546.50, tickvol 6,734; at a usual US release time (time match only)
+- gold spike: 2026-09-04 15:30 server (2026-09-04 08:30 New York): range 95.24 USD, 12.3 x the average; O 4472.83 H 4473.85 L 4378.61 C 4394.00, tickvol 6,426; at a usual US release time (time match only)
+- gold spike: 2026-09-09 18:00 server (2026-09-09 11:00 New York): range 51.70 USD, 6.6 x the average; O 4418.72 H 4432.16 L 4380.46 C 4389.80, tickvol 6,197; not at a usual release time
+- gold spike: 2026-09-10 15:30 server (2026-09-10 08:30 New York): range 47.98 USD, 5.6 x the average; O 4362.96 H 4372.12 L 4324.14 C 4340.97, tickvol 6,055; at a usual US release time (time match only)
+- gold spike: 2026-09-11 15:30 server (2026-09-11 08:30 New York): range 74.04 USD, 7.6 x the average; O 4341.07 H 4362.46 L 4288.42 C 4353.91, tickvol 6,142; at a usual US release time (time match only)
+- gold spike: 2026-09-16 21:00 server (2026-09-16 14:00 New York): range 58.67 USD, 7.7 x the average; O 4357.68 H 4366.73 L 4308.06 C 4310.58, tickvol 6,411; at a usual US release time (time match only)
+- gold spike: 2026-09-16 21:30 server (2026-09-16 14:30 New York): range 61.21 USD, 7.4 x the average; O 4322.48 H 4323.62 L 4262.41 C 4301.36, tickvol 6,455; not at a usual release time
+- gold spike: 2026-09-16 21:45 server (2026-09-16 14:45 New York): range 50.50 USD, 5.7 x the average; O 4301.36 H 4307.50 L 4257.00 C 4261.13, tickvol 6,373; not at a usual release time
+- gold spike: 2026-09-16 22:00 server (2026-09-16 15:00 New York): range 51.94 USD, 5.6 x the average; O 4261.13 H 4287.18 L 4235.24 C 4252.84, tickvol 6,356; not at a usual release time
+- gold jump given back (possible bad price): 2023-10-23 01:00 server: previous close 1980.85, open 1961.93, jump -18.92 USD; next candle gives back 84%
+- gold jump: 2023-04-10 01:00 server: previous close 2007.62, open 1989.02, jump -18.60 USD; next candle gives back 68%
+- gold jump: 2023-10-09 01:00 server: previous close 1831.75, open 1845.14, jump +13.39 USD; next candle gives back -28%
+- gold jump: 2023-10-23 01:00 server: previous close 1980.85, open 1961.93, jump -18.92 USD; next candle gives back 84%
+- gold jump: 2025-05-12 01:00 server: previous close 3326.41, open 3287.02, jump -39.39 USD; next candle gives back -22%
+- gold jump: 2025-07-28 01:00 server: previous close 3336.74, open 3319.04, jump -17.70 USD; next candle gives back 65%
+- gold jump: 2026-04-13 01:00 server: previous close 4749.60, open 4684.67, jump -64.93 USD; next candle gives back -56%
+- gold jump: 2026-04-20 01:00 server: previous close 4832.75, open 4770.50, jump -62.25 USD; next candle gives back 24%
+- gold jump: 2026-07-13 01:00 server: previous close 4119.63, open 4083.43, jump -36.20 USD; next candle gives back 3%
+- gold jump: 2026-07-27 01:00 server: previous close 4052.80, open 4095.45, jump +42.65 USD; next candle gives back 21%
+- gold repeated candle: 2024-12-24 21:15: 2616.27, tickvol 3
+- DXY big day: 2024-08-02: close 103.210, change -1.159% (5.4 x the average); next day gives back -43%
+- DXY big day: 2024-11-06: close 105.090, change +1.615% (6.7 x the average); next day gives back 35%
+- DXY big day: 2025-04-03: close 102.070, change -1.676% (5.8 x the average); next day gives back 55%
+- DXY big day: 2025-04-10: close 100.870, change -1.973% (6.1 x the average); next day gives back -54%
+- SPX big day: 2024-11-06: close 5,929.040, change +2.530% (5.1 x the average); next day gives back -30%
+- SPX big day: 2024-12-18: close 5,872.160, change -2.949% (7.9 x the average); next day gives back -3%
+- SPX big day: 2025-04-04: close 5,074.080, change -5.975% (5.2 x the average); next day gives back -4%
+- SPX big day: 2025-04-09: close 5,456.900, change +9.515% (7.1 x the average); next day gives back 40%
+- SPX big day: 2025-10-10: close 6,552.510, change -2.711% (8.0 x the average); next day gives back 56%
+- SPX big day: 2026-01-20: close 6,796.860, change -2.063% (5.2 x the average); next day gives back 55%
+- SPX big day: 2026-06-05: close 7,383.740, change -2.645% (5.6 x the average); next day gives back 11%
+- TNX big day: 2022-11-10: close 3.829, change -0.322 points (5.7 x the average); next day gives back -5%
+- TNX big day: 2023-03-10: close 3.695, change -0.230 points (5.1 x the average); next day gives back -78%
+
+</details>
