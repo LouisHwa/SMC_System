@@ -1,0 +1,373 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Mark Tool</title>
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font: 14px sans-serif;
+    }
+
+    #bar {
+      padding: 8px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      border-bottom: 1px solid #ccc;
+      flex-wrap: wrap;
+    }
+
+    #chart {
+      height: calc(100vh - 80px);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="bar">
+    <input type="file" id="file" accept=".csv">
+    <label>Load marks <input type="file" id="marksFile" accept=".csv"></label>
+    <span id="importMsg"></span>
+    <span id="sel">Load a window CSV</span>
+    <span id="count"></span>
+    <button id="export">Export marks</button>
+    <label>Min gap (points) <input type="number" id="gapMin" value="0" style="width:70px"></label>
+    <span id="gapCount"></span>
+    <span>L = trend line (2 clicks), Z = undo last line</span>
+    <button id="clearLines">Clear lines</button>
+    <span id="drawMode"></span>
+    <span>Click a candle, then: B = bullish OB, S = bearish OB, U = bullish break, N = bearish break, X = clear
+      candle. After B or S, click the break the OB belongs to (Esc cancels)</span>
+    <span id="linkMsg"></span>
+  </div>
+  <div id="chart"></div>
+  <script>
+    const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+      timeScale: { timeVisible: true, secondsVisible: false },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    });
+    const series = chart.addCandlestickSeries();
+    // marks[t] = { brk: direction, ob: direction, link: time of the break the OB belongs to }
+    let name = '', rows = {}, marks = {}, selected = null, data = [];
+    // An OB waiting for its break to be clicked: { t, dir }
+    let pendingOb = null;
+    const STORE = 'marks_v3_';
+
+    // 1 point = 0.01 price (XAUUSD). Change if loading a symbol with a different point size.
+    const POINT = 0.01;
+    const GAP_COLOR = '#ffb300';
+    const GAP_BORDER_WIDTH = 2; // px
+
+    // Lightweight Charts has no candle border width option, so gap borders are drawn on top.
+    const gapBorders = {
+      candles: [],
+      attached(p) { gapBorders.requestUpdate = p.requestUpdate; },
+      updateAllViews() { },
+      paneViews: () => [{ zOrder: () => 'top', renderer: () => ({ draw: drawGapBorders }) }],
+    };
+    series.attachPrimitive(gapBorders);
+
+    function drawGapBorders(target) {
+      const ts = chart.timeScale();
+      const half = (ts.logicalToCoordinate(1) - ts.logicalToCoordinate(0)) * 0.4;
+      const pad = GAP_BORDER_WIDTH / 2;
+      target.useBitmapCoordinateSpace(({ context: ctx, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
+        ctx.strokeStyle = GAP_COLOR;
+        ctx.lineWidth = GAP_BORDER_WIDTH * hr;
+        gapBorders.candles.forEach(d => {
+          const x = ts.timeToCoordinate(d.time);
+          const top = series.priceToCoordinate(Math.max(d.open, d.close));
+          const bottom = series.priceToCoordinate(Math.min(d.open, d.close));
+          if (x === null || top === null || bottom === null) return;
+          ctx.strokeRect((x - half - pad) * hr, (top - pad) * vr, (2 * half + 2 * pad) * hr, (bottom - top + 2 * pad) * vr);
+        });
+      });
+    }
+
+    // A dashed vertical line where day 2 starts: the window's first day only sets SH and SL, with no break (S4).
+    const DAY_COLOR = '#7e57c2';
+    const firstDay = {
+      t: null, // the first candle of day 2
+      attached(p) { firstDay.requestUpdate = p.requestUpdate; },
+      updateAllViews() { },
+      paneViews: () => [{ zOrder: () => 'top', renderer: () => ({ draw: drawFirstDay }) }],
+    };
+    series.attachPrimitive(firstDay);
+
+    function drawFirstDay(target) {
+      if (firstDay.t === null) return;
+      const ts = chart.timeScale();
+      const x = ts.timeToCoordinate(firstDay.t);
+      if (x === null) return;
+      const left = x - (ts.logicalToCoordinate(1) - ts.logicalToCoordinate(0)) / 2; // between the two days
+      target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
+        ctx.strokeStyle = ctx.fillStyle = DAY_COLOR;
+        ctx.lineWidth = hr;
+        ctx.setLineDash([6 * hr, 4 * hr]);
+        ctx.beginPath();
+        ctx.moveTo(left * hr, 0);
+        ctx.lineTo(left * hr, bitmapSize.height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = `${12 * vr}px sans-serif`;
+        ctx.fillText('Day 2 starts', (left + 4) * hr, 14 * vr);
+      });
+    }
+
+    // CSV time is broker server time. It is shown exactly as stored.
+    const toSec = t => Date.parse(t.replace(' ', 'T') + 'Z') / 1000;
+
+    document.getElementById('file').onchange = async e => {
+      const file = e.target.files[0];
+      name = file.name.replace('.csv', '');
+      const lines = (await file.text()).trim().split('\n').slice(1);
+      rows = {};
+      data = lines.map(l => {
+        const [time, open, high, low, close] = l.split(',');
+        const t = toSec(time);
+        rows[t] = { time, open, high, low, close };
+        return { time: t, open: +open, high: +high, low: +low, close: +close };
+      });
+      highlightGaps();
+      const day1 = data.length ? rows[data[0].time].time.slice(0, 10) : '';
+      const day2 = data.find(d => rows[d.time].time.slice(0, 10) !== day1);
+      firstDay.t = day2 ? day2.time : null;
+      firstDay.requestUpdate && firstDay.requestUpdate();
+      marks = JSON.parse(localStorage.getItem(STORE + name) || '{}');
+      pendingOb = null;
+      draw();
+      clearLines();
+      document.getElementById('importMsg').textContent = '';
+    };
+
+    // Marks CSV (time,type,direction,break_time) is the master copy: it replaces all current marks.
+    // break_time is filled on OB rows only: the break candle the OB belongs to.
+    document.getElementById('marksFile').onchange = async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      const msg = document.getElementById('importMsg');
+      if (!file) return;
+      if (!data.length) { msg.textContent = 'Load a window CSV first'; return; }
+      const lines = (await file.text()).trim().split(/\r?\n/).slice(1).map(l => l.split(',').map(s => s.trim()));
+      const isDir = d => d === 'BULLISH' || d === 'BEARISH';
+      marks = {};
+      pendingOb = null;
+      let ok = 0, skipped = 0;
+      // Breaks first, so every OB can be checked against its break.
+      lines.forEach(([time, type, dir]) => {
+        if (type !== 'BREAK') return;
+        const t = toSec(time || '');
+        if (!rows[t] || !isDir(dir)) { skipped++; return; }
+        marks[t] = marks[t] || {};
+        marks[t].brk = dir;
+        ok++;
+      });
+      lines.forEach(([time, type, dir, breakTime]) => {
+        if (type === 'BREAK') return;
+        const t = toSec(time || ''), b = toSec(breakTime || '');
+        if (type !== 'OB' || !rows[t] || !isDir(dir) || linkProblem(t, dir, b)) { skipped++; return; }
+        marks[t] = marks[t] || {};
+        marks[t].ob = dir;
+        marks[t].link = b;
+        ok++;
+      });
+      save();
+      draw();
+      msg.textContent = `Imported ${ok}, skipped ${skipped}`;
+    };
+
+    function save() {
+      localStorage.setItem(STORE + name, JSON.stringify(marks));
+    }
+
+    // Why the OB at t (direction dir) cannot belong to the break at b, or '' if it can.
+    // Rule O5 gives each break at most one OB, and the OB comes before its break.
+    function linkProblem(t, dir, b) {
+      if (!marks[b] || marks[b].brk !== dir) return `Click a marked ${dir} break`;
+      if (b <= t) return 'The break must come after the OB candle';
+      const taken = Object.keys(marks).some(k => +k !== t && marks[k].link === b);
+      return taken ? 'That break already has an OB' : '';
+    }
+
+    // Removes the OBs linked to the break at b (when the break is cleared or changes direction).
+    function dropLinksTo(b) {
+      let n = 0;
+      Object.keys(marks).forEach(k => {
+        if (marks[k].link !== b) return;
+        delete marks[k].ob;
+        delete marks[k].link;
+        if (!marks[k].brk) delete marks[k];
+        n++;
+      });
+      return n;
+    }
+
+    function setLinkMsg(text) {
+      document.getElementById('linkMsg').textContent = text;
+    }
+
+    // Trend lines live on the chart only. They are not saved or exported.
+    let lines = [], drawing = false, firstPt = null;
+
+    function setDrawing(on) {
+      drawing = on;
+      firstPt = null;
+      document.getElementById('drawMode').textContent = on ? 'Trend line: click first point' : '';
+    }
+
+    function clearLines() {
+      lines.forEach(s => chart.removeSeries(s));
+      lines = [];
+    }
+
+    // Returns true if the click was used for drawing.
+    function handleDrawClick(p) {
+      if (!drawing) return false;
+      if (!p.point || p.time === undefined) return true;
+      const pt = { time: p.time, value: series.coordinateToPrice(p.point.y) };
+      if (!firstPt) {
+        firstPt = pt;
+        document.getElementById('drawMode').textContent = 'Trend line: click second point';
+      } else if (firstPt.time === pt.time) {
+        document.getElementById('drawMode').textContent = 'Pick a different candle for the second point';
+      } else {
+        const s = chart.addLineSeries({
+          color: '#455a64', lineWidth: 2, lastValueVisible: false,
+          priceLineVisible: false, crosshairMarkerVisible: false,
+        });
+        s.setData([firstPt, pt].sort((a, b) => a.time - b.time));
+        lines.push(s);
+        setDrawing(false);
+      }
+      return true;
+    }
+
+    document.getElementById('clearLines').onclick = clearLines;
+
+    // Highlight k, k+1, k+2 when the gap between k and k+2 exceeds the threshold.
+    // Bullish gap = low(k+2) - high(k), bearish gap = low(k) - high(k+2).
+    function highlightGaps() {
+      const min = +document.getElementById('gapMin').value * POINT;
+      const hit = new Array(data.length).fill(false);
+      let n = 0;
+      for (let k = 0; k + 2 < data.length; k++) {
+        const a = data[k], c = data[k + 2];
+        if (c.low - a.high > min || a.low - c.high > min) {
+          hit[k] = hit[k + 1] = hit[k + 2] = true;
+          n++;
+        }
+      }
+      series.setData(data);
+      gapBorders.candles = data.filter((d, i) => hit[i]);
+      gapBorders.requestUpdate && gapBorders.requestUpdate();
+      document.getElementById('gapCount').textContent = n + ' gaps';
+    }
+
+    document.getElementById('gapMin').oninput = () => data.length && highlightGaps();
+
+    // While an OB waits for its break, a click picks the break instead of selecting a candle.
+    function handleLinkClick(p) {
+      if (!pendingOb) return false;
+      if (p.time === undefined) return true;
+      const problem = linkProblem(pendingOb.t, pendingOb.dir, p.time);
+      if (problem) { setLinkMsg(problem + ' (Esc cancels)'); return true; }
+      marks[pendingOb.t] = marks[pendingOb.t] || {};
+      marks[pendingOb.t].ob = pendingOb.dir;
+      marks[pendingOb.t].link = p.time;
+      setLinkMsg(`OB ${rows[pendingOb.t].time} -> break ${rows[p.time].time}`);
+      pendingOb = null;
+      save();
+      draw();
+      return true;
+    }
+
+    chart.subscribeClick(p => {
+      if (handleDrawClick(p)) return;
+      if (handleLinkClick(p)) return;
+      selected = p.time === undefined ? null : p.time;
+      if (selected === null) { document.getElementById('sel').textContent = 'No candle selected'; return; }
+      const r = rows[selected];
+      const v = (label, val, color) => `<b style="color:${color}">${label} ${val}</b>`;
+      document.getElementById('sel').innerHTML = `Selected ${r.time} &nbsp;` + [
+        v('O', r.open, '#1e88e5'), v('H', r.high, '#2e7d32'),
+        v('L', r.low, '#c62828'), v('C', r.close, '#8e24aa'),
+      ].join(' &nbsp;');
+    });
+
+    document.onkeydown = e => {
+      if (e.target.tagName === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      if (k === 'escape') { pendingOb = null; setLinkMsg(''); return; }
+      if (k === 'l') return setDrawing(true);
+      if (k === 'z') { if (lines.length) chart.removeSeries(lines.pop()); return; }
+      if (selected === null) return;
+      pendingOb = null;
+      if (k === 'b' || k === 's') {
+        // The OB is saved once its break is clicked.
+        pendingOb = { t: selected, dir: k === 'b' ? 'BULLISH' : 'BEARISH' };
+        setLinkMsg(`OB ${rows[selected].time}: click the ${pendingOb.dir} break it belongs to`);
+        return;
+      }
+      let dropped = 0;
+      if (k === 'u' || k === 'n') {
+        const dir = k === 'u' ? 'BULLISH' : 'BEARISH';
+        if (marks[selected] && marks[selected].brk && marks[selected].brk !== dir) dropped = dropLinksTo(selected);
+        marks[selected] = marks[selected] || {};
+        marks[selected].brk = dir;
+      } else if (k === 'x') {
+        dropped = dropLinksTo(selected);
+        delete marks[selected];
+      } else return;
+      setLinkMsg(dropped ? `Also removed ${dropped} OB linked to that break` : '');
+      save();
+      draw();
+    };
+
+    // Each linked OB is joined to its break by a dashed line. These are redrawn with the marks.
+    let linkLines = [];
+
+    function draw() {
+      const out = [];
+      let n = 0;
+      linkLines.forEach(s => chart.removeSeries(s));
+      linkLines = [];
+      Object.keys(marks).map(Number).sort((a, b) => a - b).forEach(t => {
+        const m = marks[t];
+        if (m.ob === 'BULLISH') out.push({ time: t, position: 'belowBar', color: '#26a69a', shape: 'arrowUp', text: 'OB' });
+        if (m.ob === 'BEARISH') out.push({ time: t, position: 'aboveBar', color: '#ef5350', shape: 'arrowDown', text: 'OB' });
+        if (m.brk === 'BULLISH') out.push({ time: t, position: 'aboveBar', color: '#2962ff', shape: 'circle', text: 'BRK' });
+        if (m.brk === 'BEARISH') out.push({ time: t, position: 'belowBar', color: '#ff6d00', shape: 'circle', text: 'BRK' });
+        n += (m.ob ? 1 : 0) + (m.brk ? 1 : 0);
+        if (m.ob) {
+          const bull = m.ob === 'BULLISH';
+          const s = chart.addLineSeries({
+            color: bull ? '#26a69a' : '#ef5350', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed,
+            lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false,
+          });
+          s.setData([{ time: t, value: +(bull ? rows[t].low : rows[t].high) }, { time: m.link, value: +rows[m.link].close }]);
+          linkLines.push(s);
+        }
+      });
+      series.setMarkers(out);
+      document.getElementById('count').textContent = n + ' marks';
+    }
+
+    document.getElementById('export').onclick = () => {
+      const out = ['time,type,direction,break_time'];
+      Object.keys(marks).map(Number).sort((a, b) => a - b).forEach(t => {
+        const m = marks[t];
+        if (m.brk) out.push(`${rows[t].time},BREAK,${m.brk},`);
+        if (m.ob) out.push(`${rows[t].time},OB,${m.ob},${rows[m.link].time}`);
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([out.join('\n') + '\n'], { type: 'text/csv' }));
+      a.download = name + '_marks.csv';
+      a.click();
+    };
+  </script>
+</body>
+
+</html>
