@@ -1,6 +1,6 @@
 # Layer 1: Calibration Plan
 
-CP2, methodology Section 3.3.1. Updated 2 Nov 2026.
+CP2, methodology Section 3.3.1. Updated 9 Nov 2026.
 
 - **Goal:** choose the break cushion multiplier c and the minimum gap multiplier g, the two values Table 3.1 leaves to calibration. The rule tests (45 of 45 pass, `layer1/ruletest/`) show the code follows the rules, so the only open choice is how large a break and a gap must be.
 - **Reference:** the first marking window, with every M15 break and order block marked by eye following rules S1 to S8 and O1 to O6. The only judgement left to the marker is the one c and g stand for: is a close beyond a level large enough to be a real break, and is a gap large enough to be a real displacement.
@@ -78,9 +78,11 @@ Example of one row of the c table (made-up numbers, to show the layout):
 | `layer1/calibration/calibration_report.md` | The two sensitivity tables, the chosen values, and every unmatched break and order block at the chosen values (found but not marked, and marked but not found) |
 | `layer1/calibration/ob_selection_report.py`, `ob_selection_report.md` | For each break with an order block on either side: the move, every opposing candle checked against O1 to O5, and why the code's k was chosen and the marked k was or was not |
 | `layer1/calibration/code_breaks_c0.2_marks.csv`, `code_c0.2_g0.4_marks.csv` | The code's breaks (and order blocks) at the chosen values, in the marks format, to load into `mark_tool.html` for checking |
-| `layer1/manual/second_manual_M15_validation_marks.csv` | The hand marks of the second window |
-| `layer1/calibration/validate.py`, `validation_report.md` | Scores the second window at the values in `params.py` and lists every break and order block side by side with the marks |
-| `layer1/calibration/validation_ob_selection_report.md` | The same explanation as `ob_selection_report.md`, for the second window. Written by `ob_selection_report.py validation` |
+| `layer1/manual/second_manual_M15_validation_first_marks.csv`, `second_manual_M15_validation_second_marks.csv` | The hand marks of the second window: first iteration (blind), and second iteration (re-checked against the rules) |
+| `layer1/calibration/validate.py`, `validation_first_report.md`, `validation_second_report.md` | `validate.py first` or `second` scores that iteration's marks at the values in `params.py` and lists every break and order block side by side with the marks |
+| `layer1/calibration/validation_first_ob_selection_report.md`, `validation_second_ob_selection_report.md` | The same explanation as `ob_selection_report.md`, for each iteration. Written by `ob_selection_report.py validation_first` and `validation_second` |
+| `layer1/calibration/validation_iteration_difference.py`, `validation_iteration_difference_report.md` | Both iterations' scores, every mark that changed and the rule behind it, the cause of each first-iteration order block mismatch, and the break differences left |
+| `layer1/calibration/code_validation_marks.csv` | The code's breaks and order blocks on the second window, in the marks format. It is the same for both iterations |
 
 ## Status
 
@@ -90,4 +92,5 @@ Example of one row of the c table (made-up numbers, to show the layout):
 - **Order block rules refined (7 Nov 2026):** pattern B also needs k+2 to push away from k (O1), and the touch check starts at the candle that completes the gap, so k+2 is exempt in pattern B (O4). Rule tests RT-O1i and RT-O4c added (45 of 45 pass). Calibration re-run with the same marks: c = 0.2 (break F1 0.701, unchanged, as breaks do not depend on the order block rules), g = 0.2 (order block F1 0.387: 6 of 12 matched, 19 found).
 - **Order block marks corrected and B = 10% (8 Nov 2026):** the marker re-checked the order block marks against O1 to O5 (now 9: three removed, 2 Jun moved to 15:00), and B was set to 10% in `params.py` to remove doji-like candidates. Calibration re-run: c = 0.2 (break F1 0.701, unchanged), g = 0.4 (order block F1 0.522: 6 of 9 matched, 14 found). g = 0.2 is a near tie (F1 0.519).
 - **Written into `params.py` (8 Nov 2026):** c = 0.2, g = 0.4, and `main.py` re-run on the full data.
-- **Validation, first run (8 Nov 2026, marks of 56 breaks, 21 order blocks):** at c = 0.2, g = 0.4 the second window gives break F1 0.761 (43 of 56 matched, 57 found) and order block F1 0.298 (7 of 21 matched, 26 found). c and g were not changed by this result. No pass mark has been set.
+- **Validation, first iteration (8 Nov 2026, marks of 56 breaks, 21 order blocks):** at c = 0.2, g = 0.4 the second window gives break F1 0.761 (43 of 56 matched, 57 found) and order block F1 0.298 (7 of 21 matched, 26 found). c and g were not changed by this result. No pass mark has been set.
+- **Validation, second iteration (9 Nov 2026, marks of 55 breaks, 20 order blocks):** the marker re-checked the first marks against the rules, after the first score and after the code's marks for this window were available, so this iteration is not blind. Six order block rows were corrected (three k before the move start, two k not the earliest, one break on a wick), and four break marks were removed and three added. At the same c = 0.2, g = 0.4: break F1 0.804 (45 of 55 matched, 57 found) and order block F1 0.522 (12 of 20 matched, 26 found). Of the 23 first-iteration mismatches, 17 remain: 7 order blocks that pass O1 to O5 but are not marked, 5 marked gaps below G, and 5 that follow from a break on a different candle. c and g were not changed.
