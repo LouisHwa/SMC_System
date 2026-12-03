@@ -1,0 +1,143 @@
+{
+  "model": "Baseline B, categorical Naive Bayes on X1 and X2 (Section 3.5.2)",
+  "fitted_on": "train (152 orders)",
+  "VOL_MA": 20,
+  "alpha": 1,
+  "threshold": "1/3",
+  "X1_classes": [
+    "BULLISH_BOS",
+    "BEARISH_BOS",
+    "BULLISH_CHOCH",
+    "BEARISH_CHOCH"
+  ],
+  "X2_classes": [
+    "UP",
+    "DOWN"
+  ],
+  "class_counts": {
+    "win": 52,
+    "loss": 100
+  },
+  "prior": {
+    "win": "13/38",
+    "loss": "25/38"
+  },
+  "x1": {
+    "win": {
+      "BULLISH_BOS": {
+        "count": 26,
+        "p": "27/56"
+      },
+      "BEARISH_BOS": {
+        "count": 9,
+        "p": "5/28"
+      },
+      "BULLISH_CHOCH": {
+        "count": 9,
+        "p": "5/28"
+      },
+      "BEARISH_CHOCH": {
+        "count": 8,
+        "p": "9/56"
+      }
+    },
+    "loss": {
+      "BULLISH_BOS": {
+        "count": 39,
+        "p": "5/13"
+      },
+      "BEARISH_BOS": {
+        "count": 28,
+        "p": "29/104"
+      },
+      "BULLISH_CHOCH": {
+        "count": 17,
+        "p": "9/52"
+      },
+      "BEARISH_CHOCH": {
+        "count": 16,
+        "p": "17/104"
+      }
+    }
+  },
+  "x2": {
+    "win": {
+      "UP": {
+        "count": 29,
+        "p": "5/9"
+      },
+      "DOWN": {
+        "count": 23,
+        "p": "4/9"
+      }
+    },
+    "loss": {
+      "UP": {
+        "count": 58,
+        "p": "59/102"
+      },
+      "DOWN": {
+        "count": 42,
+        "p": "43/102"
+      }
+    }
+  },
+  "table": [
+    {
+      "X1": "BULLISH_BOS",
+      "X2": "UP",
+      "p_win": "25857/67157",
+      "p_win_decimal": 0.385023,
+      "decision": "ACCEPT"
+    },
+    {
+      "X1": "BULLISH_BOS",
+      "X2": "DOWN",
+      "p_win": "25857/63482",
+      "p_win_decimal": 0.407312,
+      "decision": "ACCEPT"
+    },
+    {
+      "X1": "BEARISH_BOS",
+      "X2": "UP",
+      "p_win": "11492/47423",
+      "p_win_decimal": 0.24233,
+      "decision": "REJECT"
+    },
+    {
+      "X1": "BEARISH_BOS",
+      "X2": "DOWN",
+      "p_win": "45968/176903",
+      "p_win_decimal": 0.259849,
+      "decision": "REJECT"
+    },
+    {
+      "X1": "BULLISH_CHOCH",
+      "X2": "UP",
+      "p_win": "5746/16897",
+      "p_win_decimal": 0.34006,
+      "decision": "ACCEPT"
+    },
+    {
+      "X1": "BULLISH_CHOCH",
+      "X2": "DOWN",
+      "p_win": "22984/63619",
+      "p_win_decimal": 0.361276,
+      "decision": "ACCEPT"
+    },
+    {
+      "X1": "BEARISH_CHOCH",
+      "X2": "UP",
+      "p_win": "1014/3079",
+      "p_win_decimal": 0.329328,
+      "decision": "REJECT"
+    },
+    {
+      "X1": "BEARISH_CHOCH",
+      "X2": "DOWN",
+      "p_win": "4056/11581",
+      "p_win_decimal": 0.350229,
+      "decision": "ACCEPT"
+    }
+  ]
+}
