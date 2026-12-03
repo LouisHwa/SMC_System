@@ -1,0 +1,40 @@
+{
+  "fitted_on": "train (152 orders)",
+  "std": "population (divide by n)",
+  "pooled": "one mean and std per sequence channel, over every step of every train order",
+  "SEQ_DAYS": 20,
+  "sequence_rule": "each series' own daily closes with available_from at or before the open of the confirmation candle; the last SEQ_DAYS + 1 of them",
+  "units": {
+    "dxy": "% change",
+    "spx": "% change",
+    "tnx": "change in yield points",
+    "zone_size_atr": "(high(k) - low(k)) / ATR14(k)"
+  },
+  "parameters": {
+    "dxy": {
+      "mean": -0.01569852729135346,
+      "std": 0.49043247838796056,
+      "n": 3040
+    },
+    "spx": {
+      "mean": 0.07039394571719482,
+      "std": 1.0341637612007113,
+      "n": 3040
+    },
+    "tnx": {
+      "mean": 0.002255262669764068,
+      "std": 0.06697234820505288,
+      "n": 3040
+    },
+    "zone_size_atr": {
+      "mean": 0.9956233691091548,
+      "std": 0.4288564243477772,
+      "n": 152
+    }
+  },
+  "not_scaled": [
+    "direction",
+    "origin",
+    "x2"
+  ]
+}

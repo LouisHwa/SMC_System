@@ -1,0 +1,177 @@
+{
+  "model": "Bi-LSTM filter, Algorithm 3.7 (Section 3.4.4, Table 3.2), run 2",
+  "change_from_run_1": "dense layer bias set to ln(train wins / train losses) after the model is built, in place, without a random draw; nothing else changed",
+  "init_bias": {
+    "rule": "ln(train wins / train losses)",
+    "train_wins": 52,
+    "train_losses": 100,
+    "value": -0.6539264674066639,
+    "sigmoid": 0.34210526315789475
+  },
+  "architecture": {
+    "input_channels": 3,
+    "sequence_steps": 20,
+    "hidden": 16,
+    "layers": 1,
+    "bidirectional": true,
+    "joined_state": "final forward state and final backward state, concatenated (2 x hidden)",
+    "static_inputs": [
+      "direction",
+      "origin",
+      "x2",
+      "z_zone_size_atr"
+    ],
+    "dense_inputs": 36,
+    "dropout": 0.3,
+    "output": "sigmoid = P(win)",
+    "weights": 2725
+  },
+  "sequence_columns": [
+    [
+      "z_dxy_01",
+      "z_spx_01",
+      "z_tnx_01"
+    ],
+    [
+      "z_dxy_02",
+      "z_spx_02",
+      "z_tnx_02"
+    ],
+    [
+      "z_dxy_03",
+      "z_spx_03",
+      "z_tnx_03"
+    ],
+    [
+      "z_dxy_04",
+      "z_spx_04",
+      "z_tnx_04"
+    ],
+    [
+      "z_dxy_05",
+      "z_spx_05",
+      "z_tnx_05"
+    ],
+    [
+      "z_dxy_06",
+      "z_spx_06",
+      "z_tnx_06"
+    ],
+    [
+      "z_dxy_07",
+      "z_spx_07",
+      "z_tnx_07"
+    ],
+    [
+      "z_dxy_08",
+      "z_spx_08",
+      "z_tnx_08"
+    ],
+    [
+      "z_dxy_09",
+      "z_spx_09",
+      "z_tnx_09"
+    ],
+    [
+      "z_dxy_10",
+      "z_spx_10",
+      "z_tnx_10"
+    ],
+    [
+      "z_dxy_11",
+      "z_spx_11",
+      "z_tnx_11"
+    ],
+    [
+      "z_dxy_12",
+      "z_spx_12",
+      "z_tnx_12"
+    ],
+    [
+      "z_dxy_13",
+      "z_spx_13",
+      "z_tnx_13"
+    ],
+    [
+      "z_dxy_14",
+      "z_spx_14",
+      "z_tnx_14"
+    ],
+    [
+      "z_dxy_15",
+      "z_spx_15",
+      "z_tnx_15"
+    ],
+    [
+      "z_dxy_16",
+      "z_spx_16",
+      "z_tnx_16"
+    ],
+    [
+      "z_dxy_17",
+      "z_spx_17",
+      "z_tnx_17"
+    ],
+    [
+      "z_dxy_18",
+      "z_spx_18",
+      "z_tnx_18"
+    ],
+    [
+      "z_dxy_19",
+      "z_spx_19",
+      "z_tnx_19"
+    ],
+    [
+      "z_dxy_20",
+      "z_spx_20",
+      "z_tnx_20"
+    ]
+  ],
+  "training": {
+    "loss": "BCE, mean over the batch, no class weighting",
+    "optimiser": "Adam",
+    "lr": 0.001,
+    "batch": 32,
+    "max_epochs": 100,
+    "patience": 10,
+    "improvement": "strictly lower validation loss",
+    "losses_logged": "train and validation, eval mode (no dropout), full set, from epoch 0",
+    "epoch_0": "before any training; logged only, never a candidate for the best epoch",
+    "restore": "weights of the best epoch",
+    "weights_updated_on": "train (152 orders)",
+    "early_stopping_on": "validation (32 orders)"
+  },
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "determinism": {
+    "seeded": [
+      "torch",
+      "numpy",
+      "random",
+      "batch order (torch.Generator)"
+    ],
+    "device": "cpu",
+    "use_deterministic_algorithms": true,
+    "threads": 1
+  },
+  "filter": {
+    "p_win": "64-bit average of the seeds' probabilities",
+    "threshold": "1/3",
+    "threshold_float": 0.3333333333333333,
+    "accept": "P(win) >= threshold_float"
+  },
+  "weights_files": [
+    "bilstm_seed_1.pt",
+    "bilstm_seed_2.pt",
+    "bilstm_seed_3.pt",
+    "bilstm_seed_4.pt",
+    "bilstm_seed_5.pt"
+  ],
+  "torch": "2.15.0+cpu"
+}
