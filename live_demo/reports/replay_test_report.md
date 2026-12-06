@@ -4,7 +4,7 @@ Written by `live_demo/checks/replay_test.py`. The live code (`warm_up()` and `pr
 
 ## 1. Test period through the live code: **PASS**
 
-- Warm-up: 2,014 candles, 2026-01-23 01:00:00 to 2026-02-23 23:45:00 server (one month); go-live at its last candle. Test period: 156 trading days (2026-02-24 to 2026-09-30), fed one day at a time. Runtime 1.9 minutes.
+- Warm-up: 2,014 candles, 2026-01-23 01:00:00 to 2026-02-23 23:45:00 server (one month); go-live at its last candle. Test period: 156 trading days (2026-02-24 to 2026-09-30), fed one day at a time. Runtime 0.7 minutes.
 - Decisions made: 57 (every new tradable order). Fills: 35. Orders decided that never filled: 22 (count only).
 - The back-test's 35 filled orders compared: 35. Accepted among them: B 5 (back-test 5), C 22 (back-test 22). Differences: 0.
 

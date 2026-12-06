@@ -1,5 +1,8 @@
 """
-The only file that talks to MT5 (Chapter 6). Batch 1: read-only.
+The only file that talks to MT5 (Chapter 6). Batch 1: read-only. Batch 3: the
+order functions (place a limit order, cancel it, close a position at market,
+list the program's own orders and positions, read a position's deals). Every
+order carries live_params.MAGIC and its order key as the MT5 comment.
 
 Clock: the broker's server time is New York + 7 hours (check V6; SERVER_SHIFT
 in data/interim/scripts/common.py), so it follows the US daylight-saving dates:
@@ -132,3 +135,83 @@ def get_closed_candles(from_utc, to_utc):
                         **{c: df[c].round(digits) for c in ("open", "high", "low", "close")},
                         "tickvol": df["tick_volume"].astype(int)})
     return closed_only(out, now)
+
+
+# ---------------------------------------------------------------- orders (Batch 3)
+
+def _server_text(seconds):
+    """An MT5 time (seconds, on the server clock like the candles) as server time text."""
+    return datetime.fromtimestamp(seconds, timezone.utc).strftime(FMT)
+
+
+def _filling():
+    """The filling mode the symbol allows: FOK, else IOC, else RETURN."""
+    flags = mt5.symbol_info(lp.SYMBOL).filling_mode
+    return mt5.ORDER_FILLING_FOK if flags & 1 else mt5.ORDER_FILLING_IOC if flags & 2 else mt5.ORDER_FILLING_RETURN
+
+
+def _send(request):
+    """order_send; returns ok, MT5's return code and reason, and the order, deal and price of the result."""
+    r = mt5.order_send(request)
+    if r is None:
+        return {"ok": False, "retcode": None, "reason": str(mt5.last_error()), "order": None, "deal": None, "price": None}
+    return {"ok": r.retcode == mt5.TRADE_RETCODE_DONE, "retcode": r.retcode, "reason": r.comment, "order": r.order,
+            "deal": r.deal, "price": r.price}
+
+
+def place_limit(key, direction, entry, sl, tp, lot):
+    """A buy limit (BULLISH) or sell limit (BEARISH) at entry with SL and TP, good till cancelled."""
+    return _send({"action": mt5.TRADE_ACTION_PENDING, "symbol": lp.SYMBOL, "volume": float(lot),
+                  "type": mt5.ORDER_TYPE_BUY_LIMIT if direction == "BULLISH" else mt5.ORDER_TYPE_SELL_LIMIT,
+                  "price": float(entry), "sl": float(sl), "tp": float(tp), "magic": lp.MAGIC, "comment": key,
+                  "type_time": mt5.ORDER_TIME_GTC, "type_filling": _filling()})
+
+
+def cancel_order(ticket):
+    """Delete a pending order."""
+    return _send({"action": mt5.TRADE_ACTION_REMOVE, "order": int(ticket)})
+
+
+def close_position(position_id):
+    """Close a whole position at market (bid for a buy, ask for a sell). position_id: the opening order's ticket."""
+    found = [p for p in (mt5.positions_get(symbol=lp.SYMBOL) or ()) if p.identifier == int(position_id)]
+    if not found:
+        return {"ok": False, "retcode": None, "reason": f"position not found ({mt5.last_error()})", "order": None,
+                "deal": None, "price": None}
+    p, tick = found[0], mt5.symbol_info_tick(lp.SYMBOL)
+    buy = p.type == mt5.POSITION_TYPE_BUY
+    return _send({"action": mt5.TRADE_ACTION_DEAL, "symbol": lp.SYMBOL, "volume": p.volume, "position": p.ticket,
+                  "type": mt5.ORDER_TYPE_SELL if buy else mt5.ORDER_TYPE_BUY, "price": tick.bid if buy else tick.ask,
+                  "deviation": lp.CLOSE_DEVIATION, "magic": lp.MAGIC, "comment": p.comment,
+                  "type_time": mt5.ORDER_TIME_GTC, "type_filling": _filling()})
+
+
+def my_orders_and_positions():
+    """The pending orders and open positions carrying MAGIC (no others). Times are server time. A position's id
+    is the ticket of the order that opened it (its MT5 identifier)."""
+    orders, positions = mt5.orders_get(symbol=lp.SYMBOL), mt5.positions_get(symbol=lp.SYMBOL)
+    if orders is None or positions is None:
+        raise ConnectionError(f"orders_get / positions_get failed: {mt5.last_error()}")
+    return {"orders": [{"ticket": o.ticket, "key": o.comment, "price": o.price_open, "sl": o.sl, "tp": o.tp,
+                        "lot": o.volume_current, "placed": _server_text(o.time_setup),
+                        "type": "buy limit" if o.type == mt5.ORDER_TYPE_BUY_LIMIT else "sell limit"}
+                       for o in orders if o.magic == lp.MAGIC],
+            "positions": [{"id": p.identifier, "key": p.comment, "price": p.price_open, "sl": p.sl, "tp": p.tp,
+                           "lot": p.volume, "opened": _server_text(p.time), "profit": p.profit,
+                           "type": "buy" if p.type == mt5.POSITION_TYPE_BUY else "sell"}
+                          for p in positions if p.magic == lp.MAGIC]}
+
+
+DEAL_REASONS = {mt5.DEAL_REASON_SL: "SL", mt5.DEAL_REASON_TP: "TP", mt5.DEAL_REASON_EXPERT: "program",
+                mt5.DEAL_REASON_CLIENT: "manual (desktop)", mt5.DEAL_REASON_MOBILE: "manual (mobile)",
+                mt5.DEAL_REASON_WEB: "manual (web)", mt5.DEAL_REASON_SO: "stop out"}
+
+
+def position_deals(ticket):
+    """The deals of the position opened by order `ticket` (on a hedging account the position id is that ticket)."""
+    deals = mt5.history_deals_get(position=int(ticket))
+    if deals is None:
+        raise ConnectionError(f"history_deals_get failed: {mt5.last_error()}")
+    return [{"deal": d.ticket, "entry": "in" if d.entry == mt5.DEAL_ENTRY_IN else "out", "time": _server_text(d.time),
+             "price": d.price, "lot": d.volume, "profit": d.profit, "commission": d.commission, "swap": d.swap,
+             "reason": DEAL_REASONS.get(d.reason, f"reason {d.reason}")} for d in deals]

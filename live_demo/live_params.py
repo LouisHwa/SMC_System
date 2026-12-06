@@ -28,9 +28,18 @@ EARLY_CLOSES = [                                   # (server date, close time HH
     ("2026-12-31", "22:00"),
 ]
 
-# Paper mode (Batch 2): every order gets the A, B and C decisions; only FILTER counts.
+# Decisions (Batch 2): every order gets the A, B and C decisions; only FILTER counts.
 FILTER = "bilstm"               # "all" (A), "naive_bayes" (B) or "bilstm" (C)
 SPREAD_POINTS = params.SPREAD_POINTS    # 8 points, the labelling rule's spread
+
+# Real orders on the Tickmill demo (Batch 3). "paper": decisions only, nothing is sent to MT5.
+# "live": the orders FILTER accepts are placed on MT5 and managed until they end.
+MODE = "live"                   # "live" or "paper"
+MAGIC = 260001                  # carried by every order of this program; the order key goes in the MT5 comment
+RISK_FRACTION = 0.01            # lot = 1% of the balance / the SL loss of one lot, rounded down to the lot step
+CLOSE_DEVIATION = 20            # points of slippage allowed when closing at market (max_hold)
+DECISION_TRIES = 3              # a failing decision (Yahoo or any other error) is tried 3 times,
+RETRY_WAIT_S = 60               # 1 minute apart, then that order is skipped
 
 # Cross-market data from Yahoo, the training tickers and download setting (data/raw/scripts/pull_raw_data.py)
 YAHOO_TICKERS = {"dxy": "DX-Y.NYB", "spx": "^GSPC", "tnx": "^TNX"}
