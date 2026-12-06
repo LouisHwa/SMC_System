@@ -1,26 +1,27 @@
 """
-Live demo, Batch 1 (Chapter 6): read-only MT5 connection, warm-up replay,
-scheduler loop and logging. No orders are sent.
+Live demo (Chapter 6), Batches 1 and 2: read-only MT5 connection, warm-up,
+scheduler loop, logging and paper-mode decisions. No orders are sent.
 
 Run from the repo root with .venv active:
     python -m live_demo.main
 
 1. Connect to the Tickmill demo account in .env (refuses any other account).
-2. Warm-up: the stored interim M15 (1 Jul 2022 to 30 Sep 2026) plus the MT5 M15
-   candles from 1 Oct 2026 up to the last closed one; the join is checked; H4
-   is rebuilt from the M15 with the interim stage's rebuild(); Layer 1's run()
-   replays the whole history silently.
-3. Go-live: zones from the replay are kept in Layer 1's state but never traded.
-   Only orders whose zone is confirmed after the go-live candle are tradable.
-4. Loop: after every M15 close (+ CLOSE_DELAY_S), fetch every candle closed
-   since the last handled one (so missed candles are caught up). A candle
-   outside scheduled trading hours (00:00-00:45 server time, weekends, at or
-   after an early close in live_params.EARLY_CLOSES) is logged as
-   candle_dropped and never reaches Layer 1. The rest are appended, Layer 1 is
-   re-run over the whole history (prefix-consistent: see
-   live_demo/reports/prefix_test_report.md) and log the candle and any
-   tradable order or cancel signal it produced. A candle is never processed
-   twice. MT5 disconnects are logged and retried; Ctrl+C shuts down cleanly.
+2. Warm-up: the last WARMUP_DAYS of MT5 M15 candles, with the drop rule; H4 is
+   rebuilt from the M15 with the interim stage's rebuild(); Layer 1's run()
+   replays them silently. Zones from the warm-up are never traded: only orders
+   whose zone is confirmed after the go-live candle are tradable.
+3. Loop: after every M15 close (+ CLOSE_DELAY_S), fetch every candle closed
+   since the last handled one (missed candles are caught up). A candle outside
+   scheduled trading hours (00:00-00:45 server time, weekends, at or after an
+   early close in live_params.EARLY_CLOSES) is logged as candle_dropped and
+   never reaches Layer 1. The rest are appended, Layer 1 is re-run over the
+   history (prefix-consistent: live_demo/reports/prefix_test_report.md), and
+   for each new candle, in order: the candle, Layer 1's new tradable orders
+   with their A, B and C decisions (paper mode, from Yahoo cross-market data),
+   cancel signals, Layer 1's simulated fills, and final outcomes (TP, SL or
+   max_hold, with R, by the labelling rule with the 8-point spread). A candle
+   is never processed twice. MT5 disconnects are logged and retried; Ctrl+C
+   shuts down cleanly.
 
 Logs (live_demo/logs/, git-ignored): events.jsonl (one JSON event per line,
 UTC times) and live.log (one readable line per event).
@@ -33,11 +34,15 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
+from backtest.simulate import r_multiple
 from data.interim.scripts.i4_rebuild_h4 import rebuild
 from layer1.scripts import params
 from layer1.scripts.main import run
+from layer2.labelling.algo3_6_triple_barrier import VERTICAL, label_order
+from live_demo import features
 from live_demo import live_params as lp
 from live_demo import mt5_gateway as gw
+from live_demo.filter import Filters
 
 FMT = "%Y-%m-%d %H:%M:%S"
 M15 = timedelta(minutes=15)
@@ -93,24 +98,10 @@ def drop_reason(server_time, early_closes=None):
     return None
 
 
-def join_gaps(times):
-    """Every step longer than 15 minutes that is not the daily 23:45 -> 01:00 break or the weekend."""
-    gaps = []
-    for a, b in zip(times, times[1:]):
-        ta, tb = datetime.strptime(a, FMT), datetime.strptime(b, FMT)
-        if tb - ta <= M15:
-            continue
-        daily = a[11:16] == "23:45" and b[11:16] == "01:00" and (tb.date() - ta.date()).days == 1
-        weekend = a[11:16] == "23:45" and b[11:16] == "01:00" and ta.weekday() == 4 and (tb.date() - ta.date()).days == 3
-        if not (daily or weekend):
-            gaps.append((a, b))
-    return gaps
-
-
 # ---------------------------------------------------------------- Layer 1
 
 def layer1(history):
-    """Layer 1's run() over the whole M15 history, with H4 rebuilt from it."""
+    """Layer 1's run() over the M15 history, with H4 rebuilt from it."""
     h4 = rebuild(history)
     h4[["open", "high", "low", "close"]] = h4[["open", "high", "low", "close"]].astype(float)
     rows = lambda df: list(df[["time", "open", "high", "low", "close"]].itertuples(index=False, name=None))
@@ -131,12 +122,51 @@ def signals(m15, orders, j, go_live):
     return placed, cancelled
 
 
-# ---------------------------------------------------------------- warm-up and loop
+# ---------------------------------------------------------------- paper mode
 
-def load_stored():
-    df = pd.read_csv(lp.STORED_M15, usecols=["time", "open", "high", "low", "close", "tickvol"])
-    return df.assign(time_utc=[gw.server_to_utc(datetime.strptime(t, FMT)).strftime(FMT) for t in df.time])
+class Paper:
+    """Decisions, fills and outcomes of the tradable orders. macro(confirm_time) gives the cross-market series."""
 
+    def __init__(self, filters, macro):
+        self.filters, self.macro, self.exited = filters, macro, set()
+
+    def decide(self, history, m15, o, brk, log):
+        """Any failure (Yahoo, features, models) logs an error and the order gets no decision; the loop goes on."""
+        f = order_fields(m15, o)
+        try:
+            series = self.macro(f["confirm_time"])
+            feat = features.order_features(history, m15, o.zone, brk, f["key"], series, self.filters.norm)
+            if feat is None:
+                raise ValueError("not enough history for the features")
+            d = self.filters.decide(feat)
+            macro = features.last_closes(series, f["confirm_time"])
+        except Exception as e:                            # noqa: BLE001
+            log("error", f"{f['key']}: no decision ({type(e).__name__}: {e})", where="decision", key=f["key"],
+                detail=f"{type(e).__name__}: {e}")
+            return
+        log("decision", f"{f['key']}: A {d['A']}, B {d['B']} (P {d['p_b_decimal']:.4f}), C {d['C']} "
+            f"(P {d['p_c']:.4f}); counts: {d['counts']} -> {d['decision']}; macro last closes "
+            + ", ".join(f"{c.upper()} {v[1]} ({v[0]})" for c, v in macro.items()),
+            **f, **d, macro_last_close={c: {"date": v[0], "close": v[1]} for c, v in macro.items()})
+
+    def outcomes(self, history, m15, orders, go_live):
+        """{candle index: [(order, label, exit, R)]} of the tradable filled orders whose outcome is now final."""
+        high, low, close = list(history.high), list(history.low), list(history.close)
+        spread = lp.SPREAD_POINTS * params.POINT
+        out = {}
+        for o in orders:
+            f = order_fields(m15, o)
+            if o.placed <= go_live or o.status != "FILLED" or f["key"] in self.exited:
+                continue
+            label, reason, k, _, cut = label_order(high, low, close, o.end, o.zone.direction, f["entry"],
+                                                   f["stop_loss"], f["take_profit"], spread, params.MAX_HOLD)
+            if reason != VERTICAL or not cut:             # final: a barrier hit, or MAX_HOLD candles held
+                r = r_multiple(reason, o.zone.direction, f["entry"], f["stop_loss"], close[k], spread)
+                out.setdefault(k, []).append((o, label, "max_hold" if reason == VERTICAL else reason, r))
+        return out
+
+
+# ---------------------------------------------------------------- warm-up and processing
 
 def drop_unscheduled(candles, log):
     """Log and remove the candles outside scheduled trading hours; they never reach Layer 1."""
@@ -152,44 +182,36 @@ def drop_unscheduled(candles, log):
     return candles[keep].reset_index(drop=True)
 
 
-def warm_up(log):
+def warm_up(log, fetched):
+    """fetched: the warm-up candles (time, time_utc, open, high, low, close, tickvol)."""
     started = time.time()
-    stored = load_stored()
-    fetched = gw.get_closed_candles(gw.server_to_utc(datetime.strptime(lp.LIVE_FROM_SERVER, FMT)),
-                                    datetime.now(timezone.utc))
-    live = drop_unscheduled(fetched, log)
-    history = pd.concat([stored, live[stored.columns]], ignore_index=True)
-    times = list(history.time)
-    increasing = all(a < b for a, b in zip(times, times[1:]))
-    gaps = join_gaps(times)
-    if not increasing or history.time.duplicated().any():
-        raise RuntimeError("the joined history is not strictly increasing or has duplicate candles")
+    history = drop_unscheduled(fetched, log)
     m15, ob, orders = layer1(history)
     go_live = len(history) - 1
     runtime = time.time() - started
     active = sum(z.status == "ACTIVE" for z in ob.zones)
     pending = sum(o.status == "PENDING" for o in orders)
-    log("warm_up_done", f"{len(history):,} candles ({len(stored):,} stored + {len(live):,} from MT5, "
-        f"{len(fetched) - len(live)} MT5 candles dropped), {times[0]} to {times[-1]} server; join: strictly "
-        f"increasing, no duplicates, {len(gaps)} gaps besides the daily break and weekends; {len(orders)} orders "
-        f"replayed; {runtime:.1f} s",
-        candles=len(history), stored=len(stored), from_mt5=len(live), mt5_dropped=len(fetched) - len(live),
-        first=times[0], last=times[-1], join_increasing=increasing, join_duplicates=0, gaps=gaps,
-        orders_replayed=len(orders), runtime_s=round(runtime, 1))
-    log("go_live", f"go-live at candle {times[-1]} server: {active} active zones and {pending} pending orders from "
-        "replay ignored (never traded)", go_live_candle=times[-1], go_live_candle_utc=history.time_utc.iloc[-1],
+    first, last = history.time.iloc[0], history.time.iloc[-1]
+    log("warm_up_done", f"{len(history):,} candles kept ({len(fetched) - len(history)} dropped), {first} to {last} "
+        f"server; {len(orders)} orders replayed; {runtime:.1f} s", candles=len(history),
+        dropped=len(fetched) - len(history), first=first, last=last, orders_replayed=len(orders),
+        runtime_s=round(runtime, 1))
+    log("go_live", f"go-live at candle {last} server: {active} active zones and {pending} pending orders from "
+        "warm-up ignored (never traded)", go_live_candle=last, go_live_candle_utc=history.time_utc.iloc[-1],
         active_zones_ignored=active, pending_orders_ignored=pending)
-    last_seen = max(times[-1], fetched.time.iloc[-1]) if len(fetched) else times[-1]
+    last_seen = fetched.time.iloc[-1] if len(fetched) else last
     return history, go_live, last_seen
 
 
-def process(history, fresh, go_live, log):
-    """Append the new candles, re-run Layer 1 once, log each new candle and its signals in order."""
+def process(history, fresh, go_live, log, paper):
+    """Append the new candles, re-run Layer 1 once, log each new candle and what happened on it, in order."""
     start = len(history)
     history = pd.concat([history, fresh[history.columns]], ignore_index=True)
     t0 = time.time()
     m15, ob, orders = layer1(history)
     runtime = round(time.time() - t0, 1)
+    breaks = {b["index"]: b for b in m15.breaks}
+    exits = paper.outcomes(history, m15, orders, go_live)
     for j in range(start, len(history)):
         c = history.iloc[j]
         log("candle", f"{c.time} server ({c.time_utc} UTC) O {c.open} H {c.high} L {c.low} C {c.close}",
@@ -200,9 +222,19 @@ def process(history, fresh, go_live, log):
             f = order_fields(m15, o)
             log("layer1_order", f"{f['direction']} limit {f['entry']} SL {f['stop_loss']} TP {f['take_profit']} "
                 f"(k {f['k_time']}, confirmed {f['confirm_time']})", **f)
+            paper.decide(history, m15, o, breaks[o.zone.break_index], log)
         for o in cancelled:
             f = order_fields(m15, o)
             log("layer1_cancel", f"{f['key']}: {o.status} on {c.time}", **f, status=o.status, candle_time=c.time)
+        for o in orders:
+            if o.placed > go_live and o.status == "FILLED" and o.end == j:
+                f = order_fields(m15, o)
+                log("layer1_fill", f"{f['key']}: filled at {f['entry']} on {c.time}", **f, fill_time=c.time)
+        for o, label, reason, r in exits.get(j, []):
+            f = order_fields(m15, o)
+            paper.exited.add(f["key"])
+            log("layer1_exit", f"{f['key']}: {reason} on {c.time}, label {label}, R {r:+.2f}", **f,
+                exit=reason, label=label, r_multiple=round(r, 4), close_time=c.time, fill_time=m15.time[o.end])
     return history
 
 
@@ -227,9 +259,13 @@ def main():
         gw.connect()
         acc, specs = gw.account_summary(), gw.symbol_specs()
         log("startup", f"symbol {lp.SYMBOL}; login matches .env: {'yes' if acc['login_matches_env'] else 'NO'}; "
-            f"server {acc['server']}; balance {acc['balance']:,.2f} {acc['currency']}; leverage 1:{acc['leverage']}",
-            **acc, specs=specs, c=params.c, g=params.g, B=params.B, P=params.P, E=params.E)
-        history, go_live, last_seen = warm_up(log)        # last_seen: newest candle handled, kept or dropped
+            f"server {acc['server']}; balance {acc['balance']:,.2f} {acc['currency']}; leverage 1:{acc['leverage']}; "
+            f"filter that counts: {lp.FILTER} (paper mode)", **acc, specs=specs, filter=lp.FILTER,
+            c=params.c, g=params.g, B=params.B, P=params.P, E=params.E)
+        paper = Paper(Filters(), lambda confirm_time: features.fetch_macro())
+        # warm-up from 00:00 server time WARMUP_DAYS ago, so Layer 1's first day (rule S4) is a whole day
+        start = (gw.server_now() - timedelta(days=lp.WARMUP_DAYS)).replace(hour=0, minute=0, second=0, microsecond=0)
+        history, go_live, last_seen = warm_up(log, gw.get_closed_candles(gw.server_to_utc(start), datetime.now(timezone.utc)))
         while True:
             target = next_m15_close(datetime.now(timezone.utc)) + timedelta(seconds=lp.CLOSE_DELAY_S)
             time.sleep(max(0.0, (target - datetime.now(timezone.utc)).total_seconds()))
@@ -247,7 +283,7 @@ def main():
             last_seen = fresh.time.iloc[-1]
             kept = drop_unscheduled(fresh, log)
             if not kept.empty:
-                history = process(history, kept, go_live, log)
+                history = process(history, kept, go_live, log, paper)
     except KeyboardInterrupt:
         log("shutdown", "Ctrl+C: shutting down cleanly")
     except Exception as e:                                # noqa: BLE001

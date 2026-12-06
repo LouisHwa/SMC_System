@@ -1,6 +1,6 @@
 # Live demo: Live Check (Tickmill demo)
 
-Written by `live_demo/checks/live_check.py`, run 2026-12-03 15:02 UTC (server 2026-12-03 17:02). Read-only. The login number is never shown; only whether it matches `.env`.
+Written by `live_demo/checks/live_check.py`, run 2026-12-05 17:54 UTC (server 2026-12-05 19:54). Read-only. The login number is never shown; only whether it matches `.env`.
 
 ## 1. Connection, account and symbol
 
@@ -20,15 +20,15 @@ Written by `live_demo/checks/live_check.py`, run 2026-12-03 15:02 UTC (server 20
 | Lot step | 0.01 |
 | Stops level (points) | 0 |
 
-Last 5 closed M15 candles at server time 2026-12-03 17:02:06 (the candle still forming is never included):
+Last 5 closed M15 candles at server time 2026-12-05 19:54:42 (the candle still forming is never included):
 
 | Server time | UTC | Open | High | Low | Close | Tick volume |
 |---|---|---|---|---|---|---|
-| 2026-12-03 15:45:00 | 2026-12-03 13:45:00 | 3761.49 | 3763.12 | 3749.08 | 3749.8 | 4885 |
-| 2026-12-03 16:00:00 | 2026-12-03 14:00:00 | 3749.8 | 3753.9 | 3735.63 | 3741.63 | 5030 |
-| 2026-12-03 16:15:00 | 2026-12-03 14:15:00 | 3741.63 | 3751.89 | 3738.47 | 3751.06 | 4512 |
-| 2026-12-03 16:30:00 | 2026-12-03 14:30:00 | 3751.06 | 3769.83 | 3747.55 | 3757.82 | 5407 |
-| 2026-12-03 16:45:00 | 2026-12-03 14:45:00 | 3757.82 | 3766.87 | 3752.93 | 3762.31 | 5189 |
+| 2026-12-04 22:45:00 | 2026-12-04 20:45:00 | 3784.26 | 3789.79 | 3782.09 | 3786.36 | 4339 |
+| 2026-12-04 23:00:00 | 2026-12-04 21:00:00 | 3786.13 | 3786.86 | 3780.63 | 3783.79 | 2405 |
+| 2026-12-04 23:15:00 | 2026-12-04 21:15:00 | 3783.79 | 3786.99 | 3783.01 | 3783.79 | 1511 |
+| 2026-12-04 23:30:00 | 2026-12-04 21:30:00 | 3783.79 | 3792.37 | 3783.79 | 3789.89 | 2129 |
+| 2026-12-04 23:45:00 | 2026-12-04 21:45:00 | 3789.92 | 3796.01 | 3788.66 | 3793.48 | 2457 |
 
 ## 2. Known-window fetches (get_closed_candles asks MT5 in server time)
 

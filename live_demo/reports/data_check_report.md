@@ -1,6 +1,6 @@
 # Live demo: Data Check (MT5 against the stored data)
 
-Written by `live_demo/checks/data_check.py`, run 2026-12-03 15:02 UTC. Read-only. Every MT5 M15 candle of September 2026 (server time), fetched with `get_closed_candles`, against the stored interim M15 (`data/interim/data_interim/XAUUSD_M15_20220701_20260930.csv`, the data the warm-up replays), candle by candle: timestamp, open, high, low and close.
+Written by `live_demo/checks/data_check.py`, run 2026-12-05 17:54 UTC. Read-only. Every MT5 M15 candle of September 2026 (server time), fetched with `get_closed_candles`, against the stored interim M15 (`data/interim/data_interim/XAUUSD_M15_20220701_20260930.csv`, the data the warm-up replays), candle by candle: timestamp, open, high, low and close.
 
 **Result: PASS.** The only difference is the Mon 2026-09-07 21:30:00 candle, which MT5 has and the stored data does not because the interim stage dropped it on purpose (step I3, outside trading hours); nothing else differs.
 

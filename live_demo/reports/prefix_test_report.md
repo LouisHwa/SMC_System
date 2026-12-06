@@ -2,7 +2,7 @@
 
 Written by `live_demo/checks/prefix_test.py`. Read-only on the stored interim data. The live loop re-runs Layer 1's `run()` (`layer1/scripts/main.py`) over the whole history after each new candle, so this test checks that a longer history never changes what was decided on a shorter one.
 
-**Result: PASS.** 50 cuts, 100 runs, 9.1 minutes; 0 problems.
+**Result: PASS.** 50 cuts, 100 runs, 6.4 minutes; 0 problems.
 
 ## Method
 

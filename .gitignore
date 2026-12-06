@@ -37,23 +37,37 @@ credentials.json
 config.local.*
 
 # ---------- Generated market data ----------
-# Re-fetchable with scripts/fetch_data.py
+# CP1 prototype data, written by fetch() in data/mt5_client.py
 data/cache/*.csv
 data/cache/*.parquet
 data/cache/*.pkl
+
+# CP2 data set - re-pullable with data/raw/scripts/pull_raw_data.py, derived from raw/.
+# Only the pulled data files are ignored; the check code, calendars, second
+# sources, notes and reports under data/raw/ are kept.
+data/raw/mt5/
+data/raw/yahoo/
+data/processed/
+layer1/manual/first_manual_M15_calibration_marks_breaksonly.csv
+layer1/manual/second_manual_M15_validation_marks_breaksonly.csv
 
 # ---------- Generated charts ----------
 # Written by scripts/verify_visual.py
 chart_*.html
 *.png
 !docs/**/*.png
+!layer2/bilstm/**/*.png
+!backtest/charts/*.png
+
+# ---------- Live demo logs (Chapter 6) ----------
+live_demo/logs/
 
 # ---------- Runtime execution output ----------
 # Appended every run; local trading record, not source
 execution/audit_log.csv
 execution/*.jsonl
 backtest/results/
-reports/
+/reports/
 
 # ---------- Editors / IDE ----------
 .vscode/

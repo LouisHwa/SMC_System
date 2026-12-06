@@ -25,6 +25,7 @@ from live_demo import mt5_gateway as gw
 
 REPORT = lp.REPORT_DIR / "data_check_report.md"
 INTERIM_REPORT = lp.ROOT / "data" / "interim" / "interim_report.md"
+STORED_M15 = lp.ROOT / "data" / "interim" / "data_interim" / "XAUUSD_M15_20220701_20260930.csv"
 OHLC = ["open", "high", "low", "close"]
 
 
@@ -51,7 +52,7 @@ def main():
         mt5 = gw.get_closed_candles(gw.server_to_utc(datetime(2026, 9, 1)), gw.server_to_utc(datetime(2026, 9, 30, 23, 45)))
     finally:
         gw.shutdown()
-    stored = pd.read_csv(lp.STORED_M15, usecols=["time"] + OHLC)
+    stored = pd.read_csv(STORED_M15, usecols=["time"] + OHLC)
     stored = stored[(stored.time >= "2026-09-01") & (stored.time < "2026-10-01")]
     both = stored.merge(mt5[["time", "tickvol"] + OHLC], on="time", how="outer", suffixes=("_stored", "_mt5"), indicator=True)
     matched = both[both._merge == "both"]

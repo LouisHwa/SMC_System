@@ -9,7 +9,8 @@ replaced, to show the paths a short live run cannot produce on demand:
     loop 3: the same batch again -> nothing processed (no candle twice)
     loop 4: Ctrl+C (KeyboardInterrupt during the sleep) -> shutdown
 
-The warm-up gets no MT5 candles, so the history ends at the stored 30 Sep 2026 23:45.
+The warm-up gets one month of stored candles (31 Aug to 30 Sep 2026) in place of MT5, and the
+cross-market data comes from the stored interim series in place of Yahoo.
 Logs go to a temporary folder, not live_demo/logs/.
 
 Run from the repo root with .venv active:
@@ -40,14 +41,29 @@ EXPECTED = ["startup", "warm_up_done", "go_live", "mt5_disconnect", "mt5_reconne
 BATCH = ["2026-10-01 00:15:00", "2026-10-01 01:00:00", "2026-10-01 01:15:00"]
 
 
+DATA = lp.ROOT / "data" / "interim" / "data_interim"
+
+
+def warm_month():
+    m = pd.read_csv(DATA / "XAUUSD_M15_20220701_20260930.csv", usecols=["time", "open", "high", "low", "close", "tickvol"])
+    m = m[m.time >= "2026-08-31"].reset_index(drop=True)
+    m.insert(1, "time_utc", [real_gw.server_to_utc(datetime.strptime(t, "%Y-%m-%d %H:%M:%S")).strftime("%Y-%m-%d %H:%M:%S")
+                             for t in m.time])
+    return m
+
+
+def stored_series():
+    return [list(pd.read_csv(DATA / f"{c}_D1_20220701_20260930.csv", usecols=["Date", "available_from", "Close"])
+                 .itertuples(index=False, name=None)) for c in ("DXY", "SPX", "TNX")]
+
+
 def fake_gateway():
     calls = {"fetch": 0, "connected": 0}
-    cols = ["time", "time_utc", "open", "high", "low", "close", "tickvol"]
 
     def get_closed_candles(from_utc, to_utc):
         calls["fetch"] += 1
-        if calls["fetch"] == 1:                               # warm-up: nothing after the stored history
-            return pd.DataFrame(columns=cols)
+        if calls["fetch"] == 1:                               # warm-up: one month of stored candles
+            return warm_month()
         return pd.DataFrame({"time": BATCH,
                              "time_utc": [real_gw.server_to_utc(datetime.strptime(t, "%Y-%m-%d %H:%M:%S")).strftime("%Y-%m-%d %H:%M:%S") for t in BATCH],
                              "open": [4158.13, 4159.00, 4161.20], "high": [4158.50, 4162.40, 4163.10],
@@ -78,6 +94,8 @@ def main():
 
     original_log = m.EventLog
     m.gw = fake_gateway()
+    series = stored_series()
+    m.features.fetch_macro = lambda: series                  # no Yahoo call in the simulation
     m.time = types.SimpleNamespace(time=time.time, sleep=sleep)
     m.EventLog = lambda: original_log(folder)
     m.main()
