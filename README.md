@@ -98,5 +98,81 @@ smc_system/
 │       ├── rt_order_blocks.py         rule tests for Algorithm 3.3
 │       ├── rt_orders.py               rule tests for Algorithms 3.3 to 3.5
 │       └── ruletest_report.md
+├── layer2/
+│   ├── baseline_b/
+│   │   ├── features.py                X1 (market structure) and X2 (volume movement) of one order
+│   │   ├── naive_bayes.py             categorical Naive Bayes by hand, exact fractions, and the measures
+│   │   ├── run_baseline_b.py          features, fit on train, frozen model, validation scores
+│   │   ├── baseline_b_tests.py        tests for the features, the model and the measures
+│   │   ├── features.csv               train and validation rows only
+│   │   ├── baseline_b_model.json      the frozen model and its 8-row decision table
+│   │   ├── baseline_b_report.md
+│   │   └── baseline_b_test_report.md
+│   ├── bilstm/
+│   │   ├── data.py                    the 20 x 3 sequence and 4 statics from bilstm_features.csv
+│   │   ├── model.py                   Algorithm 3.7, the Bi-LSTM filter
+│   │   ├── train.py                   seeded deterministic training with early stopping
+│   │   ├── filter.py                  5-seed average P(win) and ACCEPT / REJECT
+│   │   ├── run_bilstm.py              train the 5 seeds (run 2), freeze, score validation
+│   │   ├── bilstm_tests.py            tests for the reshape, model, training, filter and run 2 bias
+│   │   ├── bilstm_test_report.md
+│   │   ├── run1/                      run 1, kept unchanged (accepted every validation order)
+│   │   └── run2/                      run 2, final: dense bias starts at ln(train wins / losses)
+│   │       ├── bilstm_seed_1.pt ... _5.pt   the frozen weights, one per seed
+│   │       ├── config.json                  every setting
+│   │       ├── epoch_log_seed_1.csv ... _5.csv   from epoch 0, with mean P(win)
+│   │       ├── loss_curves.png
+│   │       ├── validation_predictions.csv
+│   │       └── bilstm_report.md
+│   ├── bilstm_features/
+│   │   ├── sequence.py                the 20 x 3 cross-market sequence of one order
+│   │   ├── static.py                  direction, origin, X2 flags and zone size in ATR (Layer 1 ATR code)
+│   │   ├── normalise.py               z-scores fitted on the train split only
+│   │   ├── run_bilstm_features.py     build every train and validation row, fit and write
+│   │   ├── bilstm_features_tests.py   tests for the sequence, static features and normalisation
+│   │   ├── bilstm_features.csv        train and validation rows only, raw and normalised
+│   │   ├── normalisation.json         the frozen normalisation parameters
+│   │   ├── bilstm_features_report.md
+│   │   └── bilstm_features_test_report.md
+│   └── labelling/
+│       ├── algo3_6_triple_barrier.py  Algorithm 3.6, triple-barrier label of one order
+│       ├── label_orders.py            label every filled order, write labels.csv and the report
+│       ├── label_tests.py             label tests for Algorithm 3.6
+│       ├── labels.csv
+│       ├── labelling_report.md
+│       └── label_test_report.md
+├── backtest/                          Chapter 5, run once on the test split
+│   ├── test_features.py               X1, X2 and the Bi-LSTM inputs of the test orders (frozen code)
+│   ├── decisions.py                   A, B and C accept or reject each test order
+│   ├── simulate.py                    trades and equity curve per configuration and spread
+│   ├── metrics.py                     Table 1 measures
+│   ├── significance.py                Table 2: z-test and paired bootstrap
+│   ├── charts.py                      the four charts
+│   ├── backtest_tests.py              hand-worked tests, run before the real run
+│   ├── run_backtest.py                runs everything once, in order
+│   ├── test_features.csv
+│   ├── decisions.csv
+│   ├── config_a/, config_b/, config_c/   trades_<spread>.csv, equity_<spread>.csv
+│   ├── charts/                        equity_curves, drawdown, order_strip, spread_check (.png)
+│   ├── reports/                       backtest_test_report.md, check_report.md
+│   └── main_report.md                 Table 1, Table 2 and the decision check
+├── live_demo/                         Chapter 6, the live demo on the Tickmill MT5 demo account
+│   ├── main.py                        warm-up, M15 loop, decisions, real orders, restart take-over
+│   ├── live_params.py                 live-only settings (MODE, MAGIC, risk, retries); strategy values from params.py
+│   ├── mt5_gateway.py                 the only file that talks to MT5: clock, candles, orders, positions, deals
+│   ├── features.py                    Yahoo cross-market data and the features of one live order
+│   ├── filter.py                      A, B and C decisions of one order with the frozen models
+│   ├── run_live.bat                   started by Task Scheduler at logon; restarts after a crash
+│   ├── VM_SETUP.md                    step-by-step Google Cloud Windows VM setup
+│   ├── logs/                          events.jsonl and live.log (git-ignored)
+│   ├── checks/
+│   │   ├── live_tests.py              unit tests: clock, M15 close, catch-up, drop rule
+│   │   ├── live_check.py              read-only MT5 connection and candle check
+│   │   ├── data_check.py              MT5 candles against the stored interim candles
+│   │   ├── prefix_test.py             Layer 1 re-run on a growing history gives the same orders
+│   │   ├── replay_test.py             the live code on stored data against the back-test
+│   │   ├── loop_sim.py                the loop, and real orders against a fake MT5 broker (9 scenarios)
+│   │   └── order_test.py              one pending order and one market position on the real demo server
+│   └── reports/                       one report per check
 └── requirements.txt
 ```

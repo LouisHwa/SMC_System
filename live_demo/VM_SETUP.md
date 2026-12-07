@@ -17,7 +17,7 @@ in MT5 server time.
 
 You need:
 - the Google Cloud project, with billing on;
-- the GitHub login for `LouisHwa/SMC_System` (a private repo);
+- the repo `LouisHwa/SMC_System` (public, so no GitHub login is needed);
 - the three `.env` values from your laptop;
 - the Tickmill demo login.
 
@@ -70,8 +70,7 @@ You need:
 8. **Git for Windows**:
    - Download it from https://git-scm.com/download/win and install with the default
      options.
-   - The repo is private: on the first `git clone` a browser window opens to sign in to
-     GitHub. Sign in and authorise Git Credential Manager.
+   - The repo is public, so `git clone` and `git pull` need no sign-in.
 9. **Python 3.12.0, 64-bit: exactly the version on the laptop**, so that the pinned packages
    (`torch==2.15.0+cpu` and the rest of `requirements.txt`) install the same builds as on the
    laptop. Don't install a newer 3.12.x or 3.13.

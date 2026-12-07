@@ -4,6 +4,12 @@ order functions (place a limit order, cancel it, close a position at market,
 list the program's own orders and positions, read a position's deals). Every
 order carries live_params.MAGIC and its order key as the MT5 comment.
 
+Comments are kept at 27 characters or fewer, the length of a live order key
+("2026-09-01 10:15:00 BULLISH"), which the real server accepted. A
+31-character comment was refused by the MetaTrader5 package before it reached
+the server (-2, 'Invalid "comment" argument'), although MT5 documents 31 as
+the limit.
+
 Clock: the broker's server time is New York + 7 hours (check V6; SERVER_SHIFT
 in data/interim/scripts/common.py), so it follows the US daylight-saving dates:
 GMT+3 from the second Sunday of March to the first Sunday of November, GMT+2

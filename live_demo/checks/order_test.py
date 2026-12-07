@@ -12,7 +12,8 @@ gateway's own order functions. Run on a trading day when the market is open
    (my_orders_and_positions, which lists only orders carrying MAGIC).
 3. Delete it (cancel_order).
 4. Confirm it is gone and never filled (my_orders_and_positions, position_deals).
-5. Open a 0.01 lot market buy with MAGIC and a test comment, in the symbol's
+5. Open a 0.01 lot market buy with MAGIC and a test comment (26 characters;
+   see the comment note in mt5_gateway.py), in the symbol's
    filling mode (a test-only request, sent with the gateway's _send).
 6. Confirm my_orders_and_positions lists the position and position_deals shows
    one "in" deal with its price.
@@ -84,7 +85,7 @@ def main():
             step("4. gone", not left and not deals, f"{'still listed' if left else 'no longer listed'}; "
                  f"{len(deals)} deals (never filled)" if not deals else f"{len(deals)} deals: it filled")
 
-        key = f"order_test buy {gw.server_now():%Y-%m-%d %H:%M}"         # 31 characters
+        key = f"order_test buy {gw.server_now():%m-%d %H:%M}"            # 26 characters (31 was refused)
         ask = gw.mt5.symbol_info_tick(lp.SYMBOL).ask
         r = gw._send({"action": gw.mt5.TRADE_ACTION_DEAL, "symbol": lp.SYMBOL, "volume": LOT,
                       "type": gw.mt5.ORDER_TYPE_BUY, "price": ask, "deviation": lp.CLOSE_DEVIATION, "magic": lp.MAGIC,
