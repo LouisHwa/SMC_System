@@ -45,8 +45,8 @@ data/cache/*.pkl
 # CP2 data set - re-pullable with data/raw/scripts/pull_raw_data.py, derived from raw/.
 # Only the pulled data files are ignored; the check code, calendars, second
 # sources, notes and reports under data/raw/ are kept.
-data/raw/mt5/
-data/raw/yahoo/
+# data/raw/mt5/
+# data/raw/yahoo/
 data/processed/
 layer1/manual/first_manual_M15_calibration_marks_breaksonly.csv
 layer1/manual/second_manual_M15_validation_marks_breaksonly.csv

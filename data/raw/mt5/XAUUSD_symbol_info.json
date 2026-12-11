@@ -1,0 +1,15 @@
+{
+  "symbol": "XAUUSD",
+  "description": "Gold vs US Dollar ",
+  "digits": 2,
+  "point": 0.01,
+  "trade_tick_size": 0.01,
+  "trade_tick_value": 1.0,
+  "trade_contract_size": 100.0,
+  "volume_min": 0.01,
+  "volume_step": 0.01,
+  "volume_max": 100.0,
+  "spread_at_pull_points": 24,
+  "server": "Tickmill-Demo",
+  "pulled_at_local": "2026-10-08 21:40:35 +08"
+}
