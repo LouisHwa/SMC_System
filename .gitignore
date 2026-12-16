@@ -60,7 +60,7 @@ chart_*.html
 !backtest/charts/*.png
 
 # ---------- Live demo logs (Chapter 6) ----------
-live_demo/logs/
+# live_demo/logs/
 
 # ---------- Runtime execution output ----------
 # Appended every run; local trading record, not source
